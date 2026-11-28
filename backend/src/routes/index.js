@@ -11,6 +11,7 @@ import { dashboardRouter } from './dashboard.routes.js';
 import { reportsRouter } from './reports.routes.js';
 import { classesRouter } from './classes.routes.js';
 import { reservationsRouter } from './reservations.routes.js';
+import { privacyNoticeRouter } from './privacyNotice.routes.js';
 
 export const apiRouter = Router();
 
@@ -19,6 +20,7 @@ apiRouter.get('/health', (req, res) => {
 });
 
 apiRouter.use('/auth', authRouter);
+apiRouter.use('/privacy-notice', privacyNoticeRouter);
 apiRouter.use('/users', usersRouter);
 apiRouter.use('/membership-types', membershipTypesRouter);
 apiRouter.use('/memberships', membershipsRouter);

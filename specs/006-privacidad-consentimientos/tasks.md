@@ -197,7 +197,7 @@ inicio de sesión, el pie, el alta y el registro facial.
 
 ### Pruebas de la historia 1
 
-- [ ] T012 [P] [US1] Escribir `backend/tests/privacy-notice.test.js` con:
+- [X] T012 [P] [US1] Escribir `backend/tests/privacy-notice.test.js` con:
   - `el_aviso_vigente_se_consulta_sin_autenticacion`: `GET /api/privacy-notice` responde 200 con
     `version: '1.0'`, `vigente_desde` y `texto`, sin cabecera `Authorization` (US1-1).
   - `el_aviso_sustituye_los_datos_del_responsable`: con `PRIVACY_CONTROLLER_NAME` y `_ADDRESS`
@@ -210,7 +210,7 @@ inicio de sesión, el pie, el alta y el registro facial.
   - `el_aviso_menciona_datos_biometricos_y_su_finalidad_de_acceso` (US1-8).
 
   **Atiende**: US1-1, US1-6 a US1-8, FR-001 a FR-003. **Verificación**: fallan antes de T014.
-- [ ] T013 [P] [US1] Escribir `frontend/src/tests/PrivacyNotice.test.jsx`:
+- [X] T013 [P] [US1] Escribir `frontend/src/tests/PrivacyNotice.test.jsx`:
   - `muestra_version_fecha_y_secciones_del_aviso`: las líneas `## ` se pintan como encabezados y el
     resto como párrafos, sin HTML interpretado.
   - `el_pie_y_el_inicio_de_sesion_enlazan_al_aviso`.
@@ -219,7 +219,7 @@ inicio de sesión, el pie, el alta y el registro facial.
 
 ### Implementación de la historia 1
 
-- [ ] T014 [US1] Crear `backend/src/services/privacyNotice.service.js` con `getCurrentNotice()`,
+- [X] T014 [US1] Crear `backend/src/services/privacyNotice.service.js` con `getCurrentNotice()`,
   que sustituye los marcadores y calcula `responsable_configurado`.
   - Lee `process.env.PRIVACY_CONTROLLER_NAME` y `process.env.PRIVACY_CONTROLLER_ADDRESS` **en cada
     llamada**, con una función `controllerData()` del servicio. No los lee del objeto congelado
@@ -228,7 +228,7 @@ inicio de sesión, el pie, el alta y el registro facial.
   - Así T012 prueba los dos casos en el mismo proceso: asigna las variables en la prueba y las
     restaura en `afterEach`. **Atiende**: FR-001, FR-003, R-04.
   **Verificación**: T012.
-- [ ] T015 [US1] Crear `backend/src/controllers/privacyNotice.controller.js` y
+- [X] T015 [US1] Crear `backend/src/controllers/privacyNotice.controller.js` y
   `backend/src/routes/privacyNotice.routes.js` con `GET /` público. Montarlo en
   `backend/src/routes/index.js` como `/privacy-notice`. **Atiende**: FR-001. **Verificación**:
   T012 en verde.
