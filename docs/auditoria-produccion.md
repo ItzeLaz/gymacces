@@ -19,7 +19,7 @@ comprobarlo.
 | AU-09 | MySQL 8+ | consultas de reportes y dashboard | Compatibilidad con `ONLY_FULL_GROUP_BY` de MySQL 8 (R-06). Se comprueba ejecutando la suite contra el MySQL de Railway. Riesgo: Medio | Pendiente hasta la tarea T053 | Comando de T053 en `specs/007-despliegue-produccion/tasks.md` |
 | AU-10 | Configuración | `railway.json` | US4-3 (una migración que falla detiene el despliegue) **no se verificó en producción**: no se despliega una migración rota a propósito. Está cubierto en local por la prueba de migración fallida (`db:migrate` sale con 1 y no registra la migración). Riesgo: Bajo | Riesgo aceptado | `npm test` (`database.test.js`, `una_migracion_que_falla_no_se_registra_y_el_comando_sale_con_error`) |
 | AU-11 | Rendimiento | `backend/src/services/faces.service.js` | Con 1 000 rostros en caché, la identificación responde en menos de 200 ms en local. La cifra del servidor se mide con `measure:access` (SC-005). Riesgo: Bajo | Corregido en local; pendiente en servidor (T055) | `npm test` (`access-performance.test.js`) y `npm run measure:access --prefix backend` con `railway ssh` |
-| AU-12 | Dependencias | `backend/package-lock.json` | `npm audit --omit=dev` reporta 2 vulnerabilidades transitivas de Express: `body-parser` 2.0.0–2.3.0 (alta, DoS con cuerpos comprimidos) y `qs` 6.7.0–6.16.0 (moderada, DoS en `stringify`). `frontend/` y `database/` no tienen ninguna. Se corrigen actualizando el lock con `npm audit fix`, sin dependencias nuevas. Riesgo: Medio | Pendiente (deuda técnica) | `cd backend; npm audit --omit=dev` |
+| AU-12 | Dependencias | `backend/package-lock.json` | `npm audit --omit=dev` reportaba 2 vulnerabilidades transitivas de Express: `body-parser` 2.3.0 (alta, DoS con cuerpos comprimidos) y `qs` 6.16.0 (moderada, DoS en `stringify`). Se corrigió con `npm audit fix` (sin `--force`, sin dependencias nuevas): `body-parser` 2.4.0 y `qs` 6.17.1. La suite del backend sigue en verde (396 de 396). `frontend/` y `database/` no tienen vulnerabilidades. Riesgo: Medio antes de corregir | Corregido | `cd backend; npm audit --omit=dev` (0 vulnerabilidades) |
 
 ## Deuda técnica
 
@@ -31,7 +31,6 @@ comprobarlo.
 | Respaldos | Manuales (`db:backup`), antes de cada despliegue y una vez por semana; no hay respaldos programados | Pendiente (deuda técnica) |
 | Plan gratuito de Railway | Al terminar la prueba de 30 días los recursos bajan y el servicio puede tardar más | Riesgo aceptado (R-01) |
 | Tamaño del frontend | Vite avisa de un bloque de más de 500 kB por la librería de reconocimiento facial | Pendiente (deuda técnica): dividir el código con importaciones dinámicas |
-| Vulnerabilidades de `npm audit` | AU-12 | Pendiente (deuda técnica) |
 
 ## Decisiones de despliegue
 
