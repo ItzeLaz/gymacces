@@ -711,7 +711,7 @@ solo para el administrador; filtro "Consentimiento pendiente".
   `database` `npm run db:migrate && npm run db:check-encoding` (sin `db:reset`). Comprobar que
   `schema_migrations` lista `008_consentimientos.sql` en `gym_access`. **Atiende**: principio II y
   IV. **Verificación**: 0 fallidas y un total mayor que la línea base de T001.
-- [ ] T053 Recorrer a mano las secciones 3.1 a 3.7 de [quickstart.md](./quickstart.md) y medir
+- [X] T053 Recorrer a mano las secciones 3.1 a 3.7 de [quickstart.md](./quickstart.md) y medir
   SC-005, SC-006 y SC-007. Registrar fecha, secciones aprobadas y tiempos en una sección nueva
   "Resultados de validación" de ese archivo. **Atiende**: SC-005 a SC-007. **Verificación**:
   revisión de la sección.

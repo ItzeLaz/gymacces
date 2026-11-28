@@ -93,3 +93,22 @@ y, en el revocado, la fecha, el usuario y el motivo. Como recepcionista solo se 
 | SC-005 | Abrir `/privacy` sin sesión y cronometrar hasta ver el texto (menos de 2 s) |
 | SC-006 | Desde "Iniciar sesión" hasta la página principal tras aceptar (menos de 1 minuto) |
 | SC-007 | Desde la lista de clientes hasta ver el historial de uno (menos de 30 s) |
+
+## 5. Resultados de validación
+
+**Fecha**: 2026-11-28 · **Navegador**: Google Chrome · **Recorrido**: la autora, a mano (T053).
+
+| Sección | Qué se comprobó | Resultado |
+|---|---|---|
+| 3.1 Aviso público | El aviso se abre en `/privacy` sin iniciar sesión | Aprobada |
+| 3.2 Aceptación del personal | Al iniciar sesión, el administrador y la recepcionista ven la pantalla de aceptación y, tras aceptar, entran al sistema | Aprobada |
+| 3.3 Alta de cliente | Guardar queda bloqueado sin la casilla del aviso | Aprobada |
+| 3.5 Consentimiento biométrico | La cámara no se activa sin registrar el consentimiento biométrico; con él, el registro procede y la estación reconoce al cliente | Aprobada |
+| 3.6 Revocación | El administrador revoca con motivo; se elimina el rostro y la estación responde "Acceso no autorizado"; la membresía y los pagos se conservan; después, la recepcionista registra un consentimiento nuevo y un nuevo registro facial | Aprobada |
+| 3.6 Permisos | La recepcionista no ve el botón "Revocar consentimiento biométrico" | Aprobada |
+| 3.7 Historial | La ficha muestra fecha, versión y estado de cada consentimiento, y el administrador ve el historial | Aprobada |
+
+No se registraron por separado:
+
+- La sección 3.4 (cliente existente pendiente). La cubren las pruebas automáticas de `ClientForm.test.jsx` y `consents-clients.test.js`.
+- Los tiempos de SC-005, SC-006 y SC-007. Durante el recorrido no hubo demoras perceptibles, pero no se cronometraron.
