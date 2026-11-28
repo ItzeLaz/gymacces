@@ -1,9 +1,23 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Reports from '../pages/Reports.jsx';
+import { setUnauthenticatedHandler } from '../api/client.js';
+import { downloadBlob } from '../utils/download.js';
+import { buildFinancialPdf } from '../utils/reportPdf.js';
 
 // Página de reportes (feature 005, historias 1, 2 y 4)
+
+// La descarga y el PDF se simulan: aquí solo importa qué se descarga y con qué nombre
+vi.mock('../utils/download.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  downloadBlob: vi.fn(),
+}));
+
+vi.mock('../utils/reportPdf.js', () => ({
+  buildFinancialPdf: vi.fn(async () => new Blob(['pdf'], { type: 'application/pdf' })),
+  buildAccessPdf: vi.fn(async () => new Blob(['pdf'], { type: 'application/pdf' })),
+}));
 
 vi.mock('../context/AuthContext.jsx', () => ({
   useAuth: () => ({ user: { id_usuario: 1, nombre: 'Administrador', rol: 'administrador' } }),
@@ -206,5 +220,85 @@ describe('reporte de accesos en pantalla', () => {
 
     expect(await screen.findByText('No hay registros para este periodo.')).toBeInTheDocument();
     expect(screen.queryByText('Hora pico')).not.toBeInTheDocument();
+  });
+});
+
+function mockSequence(...respuestas) {
+  const fetchMock = vi.fn();
+  respuestas.forEach(([status, body]) =>
+    fetchMock.mockResolvedValueOnce({ ok: status >= 200 && status < 300, status, json: () => Promise.resolve(body) }),
+  );
+  globalThis.fetch = fetchMock;
+}
+
+const EXPORT_META = {
+  total: 3,
+  formato: 'pdf',
+  generado_en: '2026-11-27T18:05:11.000Z',
+  generado_por: { id_usuario: 1, nombre: 'Administrador' },
+  incluye_detalle: true,
+};
+
+describe('exportación desde la pantalla de reportes', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('los_botones_de_exportacion_se_desactivan_sin_registros', async () => {
+    mockApi(200, { data: EMPTY, meta: { page: 1, limit: 50, total: 0 } });
+    renderReports();
+    generate();
+
+    expect(await screen.findByRole('button', { name: 'Exportar PDF' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Exportar CSV' })).toBeDisabled();
+  });
+
+  it('desactiva_exportar_csv_con_mas_de_100000_registros_y_muestra_el_mensaje', async () => {
+    mockApi(200, { data: { ...FINANCIAL, cantidad: 100001 }, meta: { page: 1, limit: 50, total: 100001 } });
+    renderReports();
+    generate();
+
+    expect(await screen.findByRole('button', { name: 'Exportar CSV' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Exportar PDF' })).toBeEnabled();
+    expect(
+      screen.getByText('El reporte tiene demasiados registros para exportar. Reduce el periodo.'),
+    ).toBeInTheDocument();
+  });
+
+  it('nombra_el_archivo_con_el_tipo_y_el_periodo', async () => {
+    const periodo = { desde: '2026-11-01', hasta: '2026-11-30' };
+    mockSequence(
+      [200, { data: { ...FINANCIAL, periodo }, meta: { page: 1, limit: 50, total: 3 } }],
+      [200, { data: { ...FINANCIAL, periodo }, meta: EXPORT_META }],
+    );
+    renderReports();
+    fireEvent.change(screen.getByLabelText('Desde'), { target: { value: '2026-11-01' } });
+    fireEvent.change(screen.getByLabelText('Hasta'), { target: { value: '2026-11-30' } });
+    generate();
+    fireEvent.click(await screen.findByRole('button', { name: 'Exportar PDF' }));
+
+    await waitFor(() => expect(downloadBlob).toHaveBeenCalledTimes(1));
+    expect(downloadBlob.mock.calls[0][1]).toBe('reporte-ingresos_2026-11-01_2026-11-30.pdf');
+    const exportUrl = new URL(globalThis.fetch.mock.calls[1][0]);
+    expect(exportUrl.pathname).toBe('/api/reports/financial/export');
+    expect(exportUrl.searchParams.get('formato')).toBe('pdf');
+    expect(exportUrl.searchParams.get('desde')).toBe('2026-11-01');
+  });
+
+  it('no_descarga_nada_si_la_sesion_expira_al_exportar', async () => {
+    const onUnauthenticated = vi.fn();
+    setUnauthenticatedHandler(onUnauthenticated);
+    mockSequence(
+      [200, { data: FINANCIAL, meta: { page: 1, limit: 50, total: 3 } }],
+      [401, { error: { code: 'UNAUTHENTICATED', message: 'Tu sesión no es válida o expiró. Inicia sesión de nuevo.' } }],
+    );
+    renderReports();
+    generate();
+    fireEvent.click(await screen.findByRole('button', { name: 'Exportar PDF' }));
+
+    await waitFor(() => expect(onUnauthenticated).toHaveBeenCalledTimes(1));
+    expect(downloadBlob).not.toHaveBeenCalled();
+    expect(buildFinancialPdf).not.toHaveBeenCalled();
+    setUnauthenticatedHandler(null);
   });
 });

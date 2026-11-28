@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import AccessReport from '../components/AccessReport.jsx';
+import ExportButtons from '../components/ExportButtons.jsx';
 import FinancialReport from '../components/FinancialReport.jsx';
 
 const TABS = [
@@ -36,8 +37,12 @@ export default function Reports() {
       </div>
 
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
-        {tab === 'ingresos' && <FinancialReport />}
-        {tab === 'accesos' && <AccessReport />}
+        {tab === 'ingresos' && (
+          <FinancialReport renderActions={({ filtros, meta }) => <ExportButtons tipo="ingresos" filtros={filtros} meta={meta} />} />
+        )}
+        {tab === 'accesos' && (
+          <AccessReport renderActions={({ filtros, meta }) => <ExportButtons tipo="accesos" filtros={filtros} meta={meta} />} />
+        )}
       </div>
     </section>
   );
