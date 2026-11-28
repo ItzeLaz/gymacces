@@ -1,7 +1,11 @@
 import { useState } from 'react';
+import AccessReport from '../components/AccessReport.jsx';
 import FinancialReport from '../components/FinancialReport.jsx';
 
-const TABS = [{ value: 'ingresos', label: 'Ingresos' }];
+const TABS = [
+  { value: 'ingresos', label: 'Ingresos' },
+  { value: 'accesos', label: 'Accesos' },
+];
 
 // Reportes del administrador (feature 005): ingresos y accesos de un periodo, con exportación
 export default function Reports() {
@@ -33,6 +37,7 @@ export default function Reports() {
 
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
         {tab === 'ingresos' && <FinancialReport />}
+        {tab === 'accesos' && <AccessReport />}
       </div>
     </section>
   );

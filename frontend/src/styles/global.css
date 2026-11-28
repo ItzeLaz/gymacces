@@ -356,6 +356,11 @@ section + .card {
   margin-bottom: var(--space-3);
 }
 
+/* Franja de hora pico: además del color lleva el texto "Hora pico" (principio XIV) */
+.table tbody tr.row-highlight td {
+  background: var(--accent-orange-soft);
+}
+
 /* Botones */
 .btn {
   display: inline-block;

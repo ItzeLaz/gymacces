@@ -130,3 +130,81 @@ describe('reporte financiero en pantalla', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 });
+
+const MOTIVOS = [
+  'rostro_no_identificado',
+  'cliente_inactivo',
+  'sin_membresia_vigente',
+  'membresia_vencida',
+  'membresia_suspendida',
+  'membresia_cancelada',
+];
+
+const horas = (pico) =>
+  Array.from({ length: 24 }, (_, hora) => ({ hora, cantidad: hora === pico ? 6 : 0, pico: hora === pico }));
+
+const ACCESS = {
+  periodo: { desde: '2026-11-01', hasta: '2026-11-27' },
+  filtros: { id_cliente: null, resultado: null },
+  totales: { total: 8, autorizados: 5, rechazados: 3 },
+  rechazos_por_motivo: MOTIVOS.map((motivo) => ({ motivo, cantidad: motivo === 'membresia_vencida' ? 2 : 0 })),
+  por_hora: horas(7),
+  detalle: [
+    { id_acceso: 3, fecha_hora: '2026-11-20T14:00:00.000Z', cliente: null, resultado: 'rechazado', motivo: 'rostro_no_identificado' },
+    {
+      id_acceso: 2,
+      fecha_hora: '2026-11-20T13:00:00.000Z',
+      cliente: { id_cliente: 4, nombre: 'Ana', apellido: 'Pérez' },
+      resultado: 'autorizado',
+      motivo: null,
+    },
+  ],
+};
+
+const ACCESS_EMPTY = {
+  ...ACCESS,
+  totales: { total: 0, autorizados: 0, rechazados: 0 },
+  rechazos_por_motivo: MOTIVOS.map((motivo) => ({ motivo, cantidad: 0 })),
+  por_hora: horas(-1),
+  detalle: [],
+};
+
+async function openAccessTab() {
+  renderReports();
+  fireEvent.click(screen.getByRole('tab', { name: 'Accesos' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Generar reporte de accesos' }));
+}
+
+describe('reporte de accesos en pantalla', () => {
+  beforeEach(() => vi.restoreAllMocks());
+
+  it('muestra_totales_motivos_y_24_franjas_con_la_hora_pico', async () => {
+    mockApi(200, { data: ACCESS, meta: { page: 1, limit: 50, total: 8 } });
+    await openAccessTab();
+
+    expect(await screen.findByText('Accesos autorizados')).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: 'Membresía vencida' })).toBeInTheDocument();
+    const franjas = screen.getByRole('table', { name: 'Accesos por hora' });
+    expect(franjas.querySelectorAll('tbody tr')).toHaveLength(24);
+    const pico = screen.getByRole('row', { name: /07:00–07:59/ });
+    expect(pico).toHaveTextContent('Hora pico');
+    expect(screen.getByRole('row', { name: /08:00–08:59/ })).not.toHaveTextContent('Hora pico');
+    expect(new URL(globalThis.fetch.mock.calls[0][0]).pathname).toBe('/api/reports/access');
+  });
+
+  it('muestra_no_identificado_en_el_detalle_sin_cliente', async () => {
+    mockApi(200, { data: ACCESS, meta: { page: 1, limit: 50, total: 8 } });
+    await openAccessTab();
+
+    expect(await screen.findByRole('cell', { name: 'No identificado' })).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: 'Ana Pérez' })).toBeInTheDocument();
+  });
+
+  it('muestra_no_hay_registros_para_este_periodo_en_accesos', async () => {
+    mockApi(200, { data: ACCESS_EMPTY, meta: { page: 1, limit: 50, total: 0 } });
+    await openAccessTab();
+
+    expect(await screen.findByText('No hay registros para este periodo.')).toBeInTheDocument();
+    expect(screen.queryByText('Hora pico')).not.toBeInTheDocument();
+  });
+});
