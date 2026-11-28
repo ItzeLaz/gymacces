@@ -15,6 +15,26 @@ es 008_consentimientos.sql. Importante: el backend tiene una caché en memoria d
 descifrados (faces.service.js, feature 005); al revocar el consentimiento biométrico también debe
 sacarse el rostro de esa caché para que la persona deje de ser reconocida de inmediato."
 
+## Clarifications
+
+### Session 2026-11-28
+
+- Q: ¿Qué pasa con el acceso facial de los clientes que ya tenían rostro registrado antes de esta
+  feature, cuyo consentimiento solo es la casilla del Sprint 2 sin versión del aviso? → A: El
+  acceso sigue funcionando; su consentimiento queda como versión "Previa al aviso" con estado "Por
+  actualizar" y se pide uno nuevo al modificar o volver a registrar el rostro. Sin periodo de
+  gracia ni bloqueo.
+- Q: ¿Al modificar la ficha de un cliente sin consentimiento de datos personales de la versión
+  vigente, el sistema debe impedir guardar los cambios hasta marcar la aceptación? → A: No bloquear:
+  el formulario muestra un aviso y la casilla; si se marca, el consentimiento se registra junto con
+  los cambios, y si no, los cambios se guardan y el cliente sigue pendiente.
+- Q: ¿Dónde se configuran el nombre y el domicilio del responsable que aparecen en el aviso de
+  privacidad? → A: En la configuración del servidor (variables de entorno documentadas en
+  `.env.example`); cambiarlos requiere reiniciar el backend y no hay pantalla para editarlos.
+- Q: ¿Los usuarios con rol cliente también deben aceptar el aviso vigente al iniciar sesión, como
+  el personal? → A: No: el consentimiento del cliente solo lo registra el personal, en el alta, en
+  la modificación de su ficha o en el registro facial.
+
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
 GymAccess guarda datos personales de clientes y del personal (nombre, teléfono, correo, dirección)
@@ -90,10 +110,14 @@ casilla, desde la interfaz y directamente contra la API, y comprobar el rechazo.
 5. Cuando se da de alta un cliente, el sistema DEBE guardar el cliente y su consentimiento juntos:
    si uno de los dos falla, ninguno queda guardado.
 6. Mientras un cliente no tenga consentimiento de datos personales vigente de la versión actual, el
-   sistema DEBE pedir la aceptación en el formulario de modificación del cliente.
-7. Si se intenta modificar un cliente sin consentimiento de datos personales de la versión actual y
-   sin enviar la aceptación, entonces el sistema DEBE responder 400 con el mensaje "El cliente debe
-   aceptar el aviso de privacidad." y no guardar los cambios.
+   sistema DEBE mostrar en el formulario de modificación el aviso "Este cliente no ha aceptado el
+   aviso de privacidad vigente" y la casilla de aceptación sin marcar.
+7. Cuando se modifica un cliente con la casilla de aceptación marcada, el sistema DEBE guardar los
+   cambios y registrar el consentimiento de datos personales de la versión vigente en una sola
+   operación.
+8. Cuando se modifica un cliente sin consentimiento vigente de la versión actual y sin marcar la
+   casilla, el sistema DEBE guardar los cambios y mantener al cliente como pendiente de
+   consentimiento.
 
 ---
 
@@ -243,8 +267,8 @@ completo; filtrar la lista de clientes por consentimiento pendiente.
   recepcionista llena un alta, el envío con la versión anterior se rechaza (historia 2, criterio
   4) y el formulario muestra la versión vigente para aceptarla de nuevo.
 - **Consentimientos de una versión anterior**: siguen vigentes y no impiden el acceso, pero se
-  muestran como "Por actualizar" y se pide la versión actual en la siguiente modificación del
-  cliente o del registro facial (RN-S5-04).
+  muestran como "Por actualizar" y se ofrece la versión actual en la siguiente modificación del
+  cliente y se exige en el siguiente registro facial (RN-S5-04).
 - **Clientes registrados antes de esta feature**: no tienen consentimiento de datos personales; se
   muestran como "Sin consentimiento" y aparecen en el filtro "Consentimiento pendiente".
 - **Rostros registrados antes de esta feature**: el Sprint 2 ya exigía una casilla de
@@ -264,8 +288,9 @@ completo; filtrar la lista de clientes por consentimiento pendiente.
 - **Cliente inactivo**: se puede revocar su consentimiento biométrico; no se puede registrar un
   consentimiento biométrico nuevo porque el registro facial ya exige un cliente activo.
 - **Usuario del personal desactivado**: conserva su historial de aceptaciones.
-- **Usuarios con rol cliente**: no se les pide aceptación al iniciar sesión; su consentimiento se
-  registra en el alta o en la modificación de su ficha.
+- **Usuarios con rol cliente**: no se les pide aceptación al iniciar sesión ni se les bloquea la
+  API por falta de consentimiento; su consentimiento lo registra el personal en el alta, en la
+  modificación de su ficha o en el registro facial.
 - **Aviso sin datos del responsable configurados**: se muestra el marcador "[Responsable por
   configurar]" (historia 1, criterio 7).
 
@@ -279,8 +304,9 @@ completo; filtrar la lista de clientes por consentimiento pendiente.
   versión y fecha de vigencia) sin requerir autenticación.
 - **FR-002**: El sistema DEBE conservar todas las versiones publicadas del aviso, con su texto, y
   cada consentimiento DEBE apuntar a la versión aceptada.
-- **FR-003**: El nombre y el domicilio del responsable DEBEN poder configurarse sin modificar el
-  texto del aviso; si faltan, se muestra "[Responsable por configurar]".
+- **FR-003**: El nombre y el domicilio del responsable DEBEN configurarse en la configuración del
+  servidor, sin modificar el texto del aviso ni existir una pantalla para editarlos; cambiarlos
+  requiere reiniciar el servidor. Si faltan, se muestra "[Responsable por configurar]".
 - **FR-004**: La interfaz DEBE enlazar el aviso desde el inicio de sesión, el pie de la aplicación,
   el alta de clientes y el registro facial.
 
@@ -292,7 +318,8 @@ completo; filtrar la lista de clientes por consentimiento pendiente.
 - **FR-006**: El alta de un cliente DEBE exigir, validado en el backend, la aceptación de la versión
   vigente del aviso, y guardar el cliente y su consentimiento en una sola operación (RN-S5-01).
 - **FR-007**: La modificación de un cliente sin consentimiento de datos personales de la versión
-  actual DEBE exigir la aceptación (RN-S5-04).
+  actual DEBE ofrecer la aceptación sin exigirla: si se marca, se registra junto con los cambios; si
+  no, los cambios se guardan y el cliente sigue pendiente (RN-S5-04).
 - **FR-008**: El registro de información facial DEBE exigir, validado en el backend, un
   consentimiento biométrico vigente de la versión actual, independiente del de datos personales
   (RN-S5-02).
@@ -387,14 +414,15 @@ Decisiones provisionales tomadas de la sección 9 de `docs/sprint-5.md`; se conf
 - **Quién otorga el consentimiento del cliente**: el personal marca la casilla en nombre del
   titular, en su presencia y después de mostrarle el aviso; queda registrado qué usuario lo marcó.
   No hay firma en un dispositivo del cliente (la firma está fuera de alcance).
-- **Clientes y rostros existentes**: no se bloquea el acceso facial. Los rostros conservan el
+- **Clientes y rostros existentes** (confirmado en Clarifications): no se bloquea el acceso facial. Los rostros conservan el
   consentimiento del Sprint 2 como versión "Previa al aviso" y quedan "Por actualizar" (FR-021).
   No hay periodo de gracia con fecha límite.
 - **Dónde vive el aviso**: el texto de cada versión se publica junto con el sistema (por el equipo
   de desarrollo) y no se edita desde la interfaz; no hay un editor del aviso para el administrador.
 - **Revocación de datos personales**: fuera de esta feature. Cancelar los datos personales choca con
   la conservación del historial financiero (RN-06) y se atiende fuera del sistema.
-- **Responsable del gimnasio**: su nombre y domicilio son configurables (FR-003); el texto del aviso
+- **Responsable del gimnasio** (confirmado en Clarifications): su nombre y domicilio se fijan en la
+  configuración del servidor (FR-003); el texto del aviso
   es una propuesta académica que debe revisar el responsable del proyecto.
 
 Otros supuestos:
@@ -402,7 +430,7 @@ Otros supuestos:
 - Un intento de acceso de una persona revocada se rechaza como "Rostro no identificado" porque el
   sistema ya no tiene con qué identificarla; no se agrega un motivo de rechazo nuevo.
 - Los usuarios con rol cliente no aceptan el aviso al iniciar sesión; su consentimiento lo registra
-  el personal.
+  el personal (confirmado en Clarifications).
 - La consulta general de la auditoría no tiene pantalla propia en el sistema; el historial de
   consentimientos de la ficha del cliente sirve para demostrar el cumplimiento, y la auditoría
   queda en la base de datos.
