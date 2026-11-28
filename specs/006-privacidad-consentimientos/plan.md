@@ -84,7 +84,7 @@ decenas de usuarios del personal, 7 endpoints nuevos o modificados y 4 pantallas
 | I. Stack fijo | Cumple. No hay frameworks ni dependencias nuevas |
 | II. Pruebas obligatorias | Cumple. Cada regla (RN-S5-01 a 07) lleva prueba de caso válido y de rechazo; el bloqueo del personal se prueba sin romper el resto gracias al helper `createUser` (R-05) |
 | III. Seguridad | Cumple. Todas las validaciones y permisos están en el backend; no se expone información facial; el aviso público no revela datos internos |
-| IV. Datos y migraciones | Cumple. Migración nueva 008 sin tocar 001 a 007; la desarrollo se actualiza con `db:migrate`; los datos existentes se migran en la propia 008 (R-07) |
+| IV. Datos y migraciones | Cumple. Migración nueva 008 sin tocar 001 a 007; la base de desarrollo se actualiza con `db:migrate`; los datos existentes se migran en la propia 008 (R-07) |
 | V. Estilo de código | Cumple. Identificadores en inglés, y comentarios y mensajes en español |
 | VI. Requisitos en EARS | Cumple. El spec está en EARS; los criterios nuevos de la pregunta 2 también |
 | VII. Trazabilidad | Cumple. Un commit por paso de Spec Kit y por grupo de tareas, sin squash |
