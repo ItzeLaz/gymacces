@@ -666,11 +666,11 @@ solo para el administrador; filtro "Consentimiento pendiente".
     entrenador en `clients.controller.js` o el servicio.
 
   **Atiende**: US6-1 a US6-4, FR-017, FR-018. **Verificación**: T044 en verde.
-- [ ] T047 [P] [US6] Agregar a `frontend/src/tests/ConsentSection.test.jsx`
+- [X] T047 [P] [US6] Agregar a `frontend/src/tests/ConsentSection.test.jsx`
   `el_administrador_ve_el_historial_con_revocaciones`. Agregar una prueba del filtro en una prueba
   nueva `frontend/src/tests/Clients.test.jsx`: `el_filtro_consentimiento_pendiente_envia_el_parametro`.
   **Atiende**: US6-2, US6-4. **Verificación**: fallan antes de T048.
-- [ ] T048 [US6] Mostrar el historial en `ConsentSection.jsx` (tabla con tipo, versión, estado,
+- [X] T048 [US6] Mostrar el historial en `ConsentSection.jsx` (tabla con tipo, versión, estado,
   aceptado el, registrado por, revocado el, por quién y motivo; solo para el administrador). Agregar
   el selector "Consentimiento: Todos / Pendiente" en `frontend/src/pages/Clients.jsx` para el
   administrador y el recepcionista. **Atiende**: US6-2, US6-4, SC-007. **Verificación**: T047 en

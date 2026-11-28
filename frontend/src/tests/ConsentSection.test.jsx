@@ -75,4 +75,43 @@ describe('sección de consentimientos de la ficha', () => {
     expect(screen.queryByRole('button', { name: 'Revocar consentimiento biométrico' })).toBeNull();
     expect(globalThis.fetch).not.toHaveBeenCalled();
   });
+
+  // Feature 006 (US6-2): historial completo, solo para el administrador
+  it('el_administrador_ve_el_historial_con_revocaciones', async () => {
+    mockApi([
+      {
+        id_consentimiento: 7,
+        tipo: 'datos_biometricos',
+        version: '1.0',
+        estado: 'revocado',
+        aceptado_en: '2026-11-28T16:00:00.000Z',
+        registrado_por: { id_usuario: 2, nombre: 'Recepción' },
+        reemplazado_en: null,
+        revocado_en: '2026-11-28T18:00:00.000Z',
+        revocado_por: { id_usuario: 1, nombre: 'Administración' },
+        motivo_revocacion: 'El cliente lo solicitó.',
+      },
+      {
+        id_consentimiento: 3,
+        tipo: 'datos_personales',
+        version: '1.0',
+        estado: 'vigente',
+        aceptado_en: '2026-11-28T15:00:00.000Z',
+        registrado_por: { id_usuario: 2, nombre: 'Recepción' },
+        reemplazado_en: null,
+        revocado_en: null,
+        revocado_por: null,
+        motivo_revocacion: null,
+      },
+    ]);
+    renderSection();
+    const tabla = await screen.findByRole('table', { name: 'Historial de consentimientos' });
+    const filas = within(tabla).getAllByRole('row');
+    expect(filas).toHaveLength(3);
+    expect(filas[1]).toHaveTextContent('Datos biométricos');
+    expect(filas[1]).toHaveTextContent('Revocado');
+    expect(filas[1]).toHaveTextContent('Administración');
+    expect(filas[1]).toHaveTextContent('El cliente lo solicitó.');
+    expect(filas[2]).toHaveTextContent('Datos personales');
+  });
 });

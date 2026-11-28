@@ -35,6 +35,8 @@ export default function Clients() {
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
   const [estado, setEstado] = useState('');
+  // Filtro "Consentimiento pendiente" (feature 006, FR-018); el entrenador no lo tiene
+  const [consentimiento, setConsentimiento] = useState('');
   const [page, setPage] = useState(1);
   const [clients, setClients] = useState([]);
   const [total, setTotal] = useState(0);
@@ -54,7 +56,7 @@ export default function Clients() {
     setLoading(true);
     setError('');
     try {
-      const { data, meta } = await listClients({ search: query, estado, page, limit: LIMIT });
+      const { data, meta } = await listClients({ search: query, estado, consentimiento, page, limit: LIMIT });
       setClients(data);
       setTotal(meta.total);
     } catch (err) {
@@ -62,7 +64,7 @@ export default function Clients() {
     } finally {
       setLoading(false);
     }
-  }, [query, estado, page]);
+  }, [query, estado, consentimiento, page]);
 
   useEffect(() => {
     load();
@@ -109,6 +111,22 @@ export default function Clients() {
             <option value="inactivo">Inactivo</option>
           </select>
         </div>
+        {canWrite && (
+          <div className="field">
+            <label htmlFor="client-consentimiento">Consentimiento</label>
+            <select
+              id="client-consentimiento"
+              value={consentimiento}
+              onChange={(event) => {
+                setConsentimiento(event.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">Todos</option>
+              <option value="pendiente">Pendiente</option>
+            </select>
+          </div>
+        )}
       </div>
 
       {loading ? (

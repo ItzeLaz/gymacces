@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { revokeBiometricConsent } from '../api/consents.js';
+import { useCallback, useEffect, useState } from 'react';
+import { getConsentHistory, revokeBiometricConsent } from '../api/consents.js';
 import ConfirmDialog from './ConfirmDialog.jsx';
 import Message from './Message.jsx';
 import ReasonDialog from './ReasonDialog.jsx';
@@ -26,6 +26,46 @@ const STATE_BADGES = {
   sin_consentimiento: 'inactivo',
 };
 
+const TYPE_LABELS = Object.fromEntries(TYPES);
+
+const HISTORY_STATES = { vigente: 'Vigente', reemplazado: 'Reemplazado', revocado: 'Revocado' };
+
+// Historial completo del cliente, del más reciente al más antiguo (US6-2, solo administrador)
+function ConsentHistory({ filas }) {
+  if (filas.length === 0) return <p role="status">Sin consentimientos registrados.</p>;
+  return (
+    <table className="table">
+      <caption>Historial de consentimientos</caption>
+      <thead>
+        <tr>
+          <th scope="col">Tipo</th>
+          <th scope="col">Versión</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Aceptado el</th>
+          <th scope="col">Registrado por</th>
+          <th scope="col">Revocado el</th>
+          <th scope="col">Revocado por</th>
+          <th scope="col">Motivo</th>
+        </tr>
+      </thead>
+      <tbody>
+        {filas.map((fila) => (
+          <tr key={fila.id_consentimiento}>
+            <td>{TYPE_LABELS[fila.tipo] ?? fila.tipo}</td>
+            <td>{fila.version === 'previa' ? 'Previa al aviso' : fila.version}</td>
+            <td>{HISTORY_STATES[fila.estado] ?? fila.estado}</td>
+            <td>{formatDateTime(fila.aceptado_en)}</td>
+            <td>{fila.registrado_por?.nombre ?? '—'}</td>
+            <td>{formatDateTime(fila.revocado_en)}</td>
+            <td>{fila.revocado_por?.nombre ?? '—'}</td>
+            <td>{fila.motivo_revocacion ?? '—'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 const versionLabel = (version) => (version === 'previa' ? 'Previa al aviso' : `Versión ${version}`);
 
 function ConsentState({ consentimiento }) {
@@ -49,6 +89,18 @@ export default function ConsentSection({ clientId, consentimientos, isAdmin, onC
   const [step, setStep] = useState(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState({ type: 'success', text: '' });
+  const [history, setHistory] = useState(null);
+
+  const loadHistory = useCallback(() => {
+    if (!isAdmin) return;
+    getConsentHistory(clientId)
+      .then(setHistory)
+      .catch((error) => setMessage({ type: 'error', text: error.message }));
+  }, [clientId, isAdmin]);
+
+  useEffect(() => {
+    loadHistory();
+  }, [loadHistory]);
 
   const biometrico = consentimientos?.datos_biometricos;
   const canRevoke = isAdmin && ['vigente', 'por_actualizar'].includes(biometrico?.estado);
@@ -60,6 +112,7 @@ export default function ConsentSection({ clientId, consentimientos, isAdmin, onC
       await revokeBiometricConsent(clientId, motivo);
       setMessage({ type: 'success', text: 'Consentimiento revocado e información facial eliminada.' });
       onChange?.();
+      loadHistory();
     } catch (error) {
       setMessage({ type: 'error', text: error.message });
     } finally {
@@ -93,6 +146,7 @@ export default function ConsentSection({ clientId, consentimientos, isAdmin, onC
           ))}
         </dl>
       )}
+      {isAdmin && history && <ConsentHistory filas={history} />}
 
       <ConfirmDialog
         open={step === 'confirm'}
