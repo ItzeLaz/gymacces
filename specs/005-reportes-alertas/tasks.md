@@ -99,12 +99,7 @@ periodo y routers vacíos.
   - `dias_restantes_es_0_cuando_vence_hoy_y_5_en_el_limite`.
 
   **Atiende**: FR-008, FR-016, R-08. **Verificación**: pruebas unitarias en verde.
-- [ ] T007 Mover la condición `EXPIRING_WHERE` de `backend/src/models/dashboard.model.js` a `backend/src/models/membership.model.js` (exportada) y agregar el filtro de cliente activo. La condición queda así:
-  - `m.estado = 'activa' AND m.fecha_inicio <= ? AND m.fecha_fin BETWEEN ? AND ?`.
-  - `AND c.estado = 'activo'`, con un `JOIN clientes c` en cada consulta que la use.
-  - `AND NOT EXISTS (SELECT 1 FROM membresias n WHERE n.id_cliente = m.id_cliente AND n.estado <> 'cancelada' AND n.fecha_inicio > m.fecha_fin)`.
-
-  Actualizar `membershipCounts` y `expiringSoon` de `dashboard.model.js` para que la importen y unan `clientes`. No cambiar todavía la ventana del dashboard (eso es T051). **Atiende**: R-08, FR-016. **Verificación**: `npm test` en verde. Las pruebas actuales del dashboard siguen pasando, salvo las que usen un cliente inactivo por vencer; si alguna falla por eso, se ajusta en T049.
+- [ ] T007 Mover sin cambios la condición `EXPIRING_WHERE` de `backend/src/models/dashboard.model.js` a `backend/src/models/membership.model.js` (exportada), y hacer que `membershipCounts` y `expiringSoon` de `dashboard.model.js` la importen. Es un traslado sin cambio de comportamiento: la condición sigue siendo `m.estado = 'activa' AND m.fecha_inicio <= ? AND m.fecha_fin BETWEEN ? AND ? AND NOT EXISTS (SELECT 1 FROM membresias n WHERE n.id_cliente = m.id_cliente AND n.estado <> 'cancelada' AND n.fecha_inicio > m.fecha_fin)`. El filtro de cliente activo se agrega en T045, después de sus pruebas (T039 y T044), y la ventana de 5 días en T048. **Atiende**: R-08, FR-016. **Verificación**: `npm test` en verde, sin cambiar ninguna prueba existente del dashboard.
 - [ ] T008 [P] Crear `backend/src/validators/reports.validator.js` siguiendo `validators/common.js`. Exporta:
   - `reportPeriodQuery()`:
     - `desde` obligatoria; si falta, "La fecha inicial es obligatoria."; si no es válida, "La fecha inicial debe ser una fecha válida con formato AAAA-MM-DD.".
@@ -188,8 +183,9 @@ Todas en el archivo nuevo `backend/tests/reports-financial.test.js`, con `resetT
   - `muestra_total_y_desgloses_del_reporte_financiero`.
   - `muestra_no_hay_registros_para_este_periodo_cuando_no_hay_pagos`, que también comprueba que la página no se rompe.
   - `muestra_el_mensaje_del_servidor_cuando_el_periodo_es_invalido`.
+  - `si_el_servidor_falla_muestra_un_mensaje_claro_y_ningun_total`: la API simulada responde 500 con "Ocurrió un error inesperado. Intenta de nuevo más tarde."; se muestra ese mensaje y no aparece ninguna tarjeta de totales ni tabla.
 
-  **Atiende**: US1-1, US1-8, US1-9. **Verificación**: `cd frontend && npm test` en rojo.
+  **Atiende**: US1-1, US1-8, US1-9, casos límite (falla de la consulta). **Verificación**: `cd frontend && npm test` en rojo.
 - [ ] T024 [US1] Crear `frontend/src/pages/Reports.jsx` con la pestaña **Ingresos**:
   - Fechas `desde` y `hasta`, propuestas del día 1 del mes a hoy.
   - Selector de método (todos, efectivo, tarjeta, transferencia) y botón **Generar reporte financiero**.
@@ -262,7 +258,7 @@ Todas en el archivo nuevo `backend/tests/reports-access.test.js`, con `createAcc
 
   **Atiende**: US2-3, US2-4, US2-5, US2-8. **Verificación**: `cd frontend && npm test` en rojo.
 - [ ] T037 [US2] Agregar a `frontend/src/pages/Reports.jsx` la pestaña **Accesos**:
-  - Mismas fechas, un buscador de cliente que reutiliza `getClients` de `frontend/src/api/clients.js` y un selector de resultado (todos, autorizado, rechazado).
+  - Mismas fechas, un buscador de cliente que reutiliza `listClients(query)` de `frontend/src/api/clients.js` y un selector de resultado (todos, autorizado, rechazado).
   - Botón **Generar reporte de accesos**.
   - Tarjetas de totales y tabla de motivos con `ACCESS_REASON_LABELS`.
   - Tabla de 24 franjas con el formato `HH:00–HH:59` y la etiqueta de texto "Hora pico" en las que tienen `pico`; reutilizar `BarChart` si acepta los datos sin cambios.
@@ -293,13 +289,17 @@ Todas en el archivo nuevo `backend/tests/memberships-expiring.test.js`, salvo T0
 - [ ] T041 [US3] Prueba `sin_membresias_por_vencer_devuelve_lista_vacia`: `data: []` con código 200. **Atiende**: US3-9. **Verificación**: `npm test` en rojo.
 - [ ] T042 [US3] Prueba `solo_administrador_y_recepcionista_ven_las_alertas`: administrador y recepcionista → 200; entrenador y cliente → 403 "No tienes permiso para realizar esta acción."; sin token → 401. **Atiende**: US3-10, FR-008, SC-004. **Verificación**: `npm test` en rojo.
 - [ ] T043 [US3] Prueba `la_membresia_del_cliente_indica_por_vencer_y_dias_restantes`: `GET /clients/:id/memberships` devuelve `por_vencer: true, dias_restantes: 2` para una membresía que vence en 2 días, y `por_vencer: false, dias_restantes: null` para una que vence en 6 días y para una ya renovada. **Atiende**: US3-8, FR-009, data-model 3.7. **Verificación**: `npm test` en rojo.
-- [ ] T044 [US3] Prueba `el_dashboard_cuenta_y_lista_las_mismas_membresias_que_las_alertas`: con datos en hoy, hoy + 5, hoy + 6 y un cliente inactivo, `membresias.por_vencer` de `GET /dashboard` es igual al número de clientes de `GET /memberships/expiring`, y los `id_cliente` de la lista `por_vencer` del dashboard son los mismos. **Atiende**: US3-12, FR-016. **Verificación**: `npm test` en rojo.
+- [ ] T044 [US3] Dos pruebas sobre el dashboard:
+  - `el_dashboard_cuenta_los_mismos_clientes_que_las_alertas`: con datos en hoy, hoy + 5, hoy + 6 y un cliente inactivo, `membresias.por_vencer` de `GET /dashboard` es igual a `data.length` de `GET /memberships/expiring`.
+  - `el_dashboard_lista_las_primeras_20_alertas_en_el_mismo_orden`: con 22 clientes por vencer, los `id_cliente` de la lista `por_vencer` del dashboard son los primeros 20 de `GET /memberships/expiring`, en el mismo orden.
+
+  **Atiende**: US3-12, US3-13, FR-016. **Verificación**: `npm test` en rojo.
 
 ### Implementación de la historia 3
 
-- [ ] T045 [US3] Agregar `findExpiring(hoy, limite)` a `backend/src/models/membership.model.js`:
-  - Usa `EXPIRING_WHERE` (T007) con `JOIN clientes c` y `tipos_membresia t`.
-  - Agrupa por cliente y toma la membresía de `MIN(m.fecha_fin)`.
+- [ ] T045 [US3] Agregar el filtro de cliente activo a `EXPIRING_WHERE` en `backend/src/models/membership.model.js` (`AND c.estado = 'activo'`, con `JOIN clientes c` en cada consulta que la use, incluidas `membershipCounts` y `expiringSoon` de `dashboard.model.js`). Después, agregar `findExpiring(hoy, limite)`:
+  - Usa `EXPIRING_WHERE` con `JOIN clientes c` y `tipos_membresia t`.
+  - Elige una membresía por cliente con una subconsulta que calcula `ROW_NUMBER() OVER (PARTITION BY m.id_cliente ORDER BY m.fecha_fin, m.id_membresia) AS n` y filtra `n = 1` (data-model 3.6). No usar `GROUP BY` con `MIN(fecha_fin)`.
   - Selecciona `m.id_cliente, m.id_membresia, c.nombre, c.apellido, c.telefono, t.nombre AS tipo, DATE_FORMAT(m.fecha_fin, '%Y-%m-%d') AS fecha_fin`.
   - Ordena por `fecha_fin, c.apellido, c.id_cliente`.
 
@@ -317,8 +317,9 @@ Todas en el archivo nuevo `backend/tests/memberships-expiring.test.js`, salvo T0
   - `muestra_sin_telefono_cuando_no_hay`.
   - `muestra_la_leyenda_cuando_no_hay_membresias_por_vencer`: el texto exacto es "No hay membresías por vencer en los próximos 5 días".
   - `cada_alerta_enlaza_a_la_ficha_del_cliente`.
+  - `si_el_servidor_falla_muestra_un_mensaje_claro_y_ninguna_alerta`: con un 500 simulado, se muestra el mensaje de error y no aparece la tabla ni la leyenda de "sin alertas".
 
-  **Atiende**: US3-2, US3-3, US3-9, US3-11. **Verificación**: `cd frontend && npm test` en rojo.
+  **Atiende**: US3-2, US3-3, US3-9, US3-11, casos límite (falla de la consulta). **Verificación**: `cd frontend && npm test` en rojo.
 - [ ] T051 [US3] Crear `frontend/src/components/ExpiringAlerts.jsx`:
   - Panel con el título "Alertas de vencimiento próximo" y una tabla con nombre, teléfono ("Sin teléfono" si es `null`), tipo, fecha de fin y días restantes ("Vence hoy" si es 0).
   - Cada fila tiene la clase `row-warning` y un enlace a `/clients/:id_cliente`.
@@ -331,7 +332,7 @@ Todas en el archivo nuevo `backend/tests/memberships-expiring.test.js`, salvo T0
   - No mostrarlo para `entrenador` ni `cliente`.
 
   Agregar a `frontend/src/tests/` (archivo de pruebas de `Home`, o uno nuevo `Home.test.jsx`) la prueba `el_panel_de_alertas_solo_aparece_para_administrador_y_recepcion`. **Atiende**: US3-1, US3-10. **Verificación**: `cd frontend && npm test` en verde.
-- [ ] T053 [US3] En `frontend/src/components/MembershipsSection.jsx`, cuando una membresía tenga `por_vencer`, aplicar `row-warning` a su fila y mostrar `StatusBadge` con el texto "Por vencer" (y los días restantes). Agregar la prueba `destaca_en_amarillo_con_texto_por_vencer_la_membresia_que_vence_pronto` en el archivo de pruebas de la ficha del cliente que ya exista en `frontend/src/tests/`. **Atiende**: US3-8, FR-009, principio XIV. **Verificación**: `cd frontend && npm test` en verde.
+- [ ] T053 [US3] En `frontend/src/components/MembershipsSection.jsx`, cuando una membresía tenga `por_vencer`, aplicar `row-warning` a su fila y mostrar `StatusBadge` con el texto "Por vencer" (y los días restantes). Crear `frontend/src/tests/MembershipsSection.test.jsx` (hoy no hay pruebas de la ficha del cliente ni de `MembershipsSection`), con la API simulada, y agregar las pruebas `destaca_en_amarillo_con_texto_por_vencer_la_membresia_que_vence_pronto` y `no_destaca_una_membresia_que_no_esta_por_vencer`. **Atiende**: US3-8, FR-009, principio XIV. **Verificación**: `cd frontend && npm test` en verde.
 - [ ] T054 [US3] Cambiar en `frontend/src/pages/Dashboard.jsx` los textos "En los próximos 7 días, sin renovación" por "En los próximos 5 días, sin renovación", y "No hay membresías por vencer en los próximos 7 días." por "No hay membresías por vencer en los próximos 5 días.". Actualizar las aserciones de esos textos en `frontend/src/tests/Dashboard.test.jsx`. **Atiende**: FR-016. **Verificación**: `cd frontend && npm test` en verde.
 
 **Punto de control**: las tres historias P1 funcionan; validar con la sección 3.3 del quickstart.
@@ -357,7 +358,16 @@ pantalla; el CSV se abre en Excel con tildes correctas y tiene una fila por regi
   - `formato=csv` → los 5 001 registros.
 
   **Atiende**: US4-12, FR-007. **Verificación**: `npm test` en rojo.
-- [ ] T058 [US4] Prueba en `reports-export.test.js`: `rechaza_csv_con_mas_de_100000_registros`. Debe simular el conteo, sin insertar 100 001 filas: exportar desde `reports.service.js` las constantes `PDF_DETAIL_LIMIT = 5000` y `CSV_DETAIL_LIMIT = 100000` y probar con `mock.method` sobre `reportModel.countAccesses`, de modo que devuelva 100 001. El resultado esperado es 422 "El reporte tiene demasiados registros para exportar. Reduce el periodo." y ninguna fila nueva en `auditoria`. **Atiende**: US4-13, FR-007. **Verificación**: `npm test` en rojo.
+- [ ] T058 [US4] Probar el límite del CSV sin insertar 100 001 filas. `mock.method` no sirve aquí: el objeto de un `import * as` en ES Modules es de solo lectura, y el proyecto solo usa `mock.method` sobre `console`. Por eso se prueba una función pura:
+  - Crear `backend/tests/reports-limits.unit.test.js` con la prueba `decide_el_contenido_de_la_exportacion_segun_el_numero_de_registros`, sobre `checkExportLimit(total, formato)` exportada por `reports.service.js` (T064):
+    - `(5000, 'pdf')` → `{ incluye_detalle: true }`.
+    - `(5001, 'pdf')` y `(100001, 'pdf')` → `{ incluye_detalle: false }`.
+    - `(100000, 'csv')` → `{ incluye_detalle: true }`.
+    - `(100001, 'csv')` lanza un `AppError` con `status` 422 y el mensaje "El reporte tiene demasiados registros para exportar. Reduce el periodo.".
+    - Comprueba también que `PDF_DETAIL_LIMIT` es 5000 y `CSV_DETAIL_LIMIT` es 100000.
+  - Agregar a `reports-export.test.js` la prueba `un_csv_rechazado_por_tamano_no_se_audita`: con un límite menor pasado como opción `{ csvLimit: 3 }` a `exportAccessReport` (llamada directa al servicio con 4 accesos sembrados), se lanza el 422 y no hay filas nuevas en `auditoria`.
+
+  **Atiende**: US4-13, FR-007, FR-010. **Verificación**: `npm test` en rojo.
 - [ ] T059 [US4] Prueba en `reports-export.test.js`: `registra_auditoria_de_cada_exportacion`. Cada `export` agrega una fila `reporte.exportar` con `entidad = 'reportes'`, `id_registro = 0` y una descripción con el tipo ("Ingresos" o "Accesos"), el formato en mayúsculas y el periodo, sin montos ni nombres. **Atiende**: US4-10, FR-010. **Verificación**: `npm test` en rojo.
 - [ ] T060 [P] [US4] Agregar a `backend/tests/reports-security.test.js` la prueba `solo_el_administrador_exporta_reportes`: recepcionista, entrenador y cliente → 403 en las dos rutas `/export`, sin filas nuevas en `auditoria`. **Atiende**: US4-11, SC-004. **Verificación**: `npm test` en rojo.
 - [ ] T061 [P] [US4] Crear `frontend/src/tests/csv.test.js` con estas pruebas:
@@ -382,16 +392,21 @@ pantalla; el CSV se abre en Excel con tildes correctas y tiene una fila por regi
   - `los_botones_de_exportacion_se_desactivan_sin_registros`.
   - `desactiva_exportar_csv_con_mas_de_100000_registros_y_muestra_el_mensaje`.
   - `nombra_el_archivo_con_el_tipo_y_el_periodo`: con `download.js` simulado, el nombre es `reporte-ingresos_2026-11-01_2026-11-30.pdf`.
+  - `no_descarga_nada_si_la_sesion_expira_al_exportar`: la API simulada responde 401 en `exportFinancialReport`; `downloadBlob` no se llama, no se construye el PDF y se ejecuta el manejador de sesión inválida de `api/client.js`.
 
-  **Atiende**: US4-6, US4-8, US4-13. **Verificación**: `cd frontend && npm test` en rojo.
+  **Atiende**: US4-6, US4-8, US4-13, casos límite (sesión expirada). **Verificación**: `cd frontend && npm test` en rojo.
 
 ### Implementación de la historia 4
 
-- [ ] T064 [US4] En `backend/src/services/reports.service.js`, exportar `PDF_DETAIL_LIMIT = 5000` y `CSV_DETAIL_LIMIT = 100000` e implementar `exportFinancialReport(filtros, formato, user)` y `exportAccessReport(filtros, formato, user)`:
+- [ ] T064 [US4] En `backend/src/services/reports.service.js`, exportar `PDF_DETAIL_LIMIT = 5000`, `CSV_DETAIL_LIMIT = 100000` y la función pura `checkExportLimit(total, formato, { pdfLimit = PDF_DETAIL_LIMIT, csvLimit = CSV_DETAIL_LIMIT } = {})`:
+  - Con CSV y `total > csvLimit`, lanza `businessRule('El reporte tiene demasiados registros para exportar. Reduce el periodo.')`.
+  - En otro caso devuelve `{ incluye_detalle }`: `false` con PDF y `total > pdfLimit`, y `true` en los demás casos.
+
+  Implementar también `exportFinancialReport(filtros, formato, user, limites = {})` y `exportAccessReport(filtros, formato, user, limites = {})`:
   1. Calculan los totales y desgloses con las mismas funciones de US1 y US2.
   2. Cuentan el detalle.
-  3. Si `formato === 'csv'` y el conteo supera `CSV_DETAIL_LIMIT`, lanzan `businessRule('El reporte tiene demasiados registros para exportar. Reduce el periodo.')` sin auditar.
-  4. Si `formato === 'pdf'` y el conteo supera `PDF_DETAIL_LIMIT`, devuelven `detalle: []` e `incluye_detalle: false`; en otro caso, el detalle completo (`listAll...`).
+  3. Llaman a `checkExportLimit(total, formato, limites)` antes de auditar, de modo que un CSV rechazado no deja auditoría.
+  4. Si `incluye_detalle` es `false`, devuelven `detalle: []`; en otro caso, el detalle completo (`listAll...`).
   5. Registran `AUDIT_ACTIONS.REPORT_EXPORT`, con la descripción `"<Ingresos|Accesos> <PDF|CSV> <desde> a <hasta>; <filtros>"`, antes de responder.
   6. Devuelven `meta: { total, formato, generado_en, generado_por: { id_usuario, nombre }, incluye_detalle }`.
 
@@ -448,8 +463,10 @@ los reportes responden rápido con el volumen de referencia.
   - Mide 20 `POST /access/attempts` con `performance.now()` alrededor de la solicitud de `supertest`.
   - Exige un percentil 95 menor a 200 ms e imprime la mediana y el p95 con `t.diagnostic`.
 
+  **Desviación aceptada en la medición**: US5-1 pide medir "en el servidor, desde que recibe el intento hasta que envía la respuesta". Esta prueba mide desde el cliente de `supertest`, así que también suma la conexión local (loopback) y la serialización del descriptor de 1 024 números. Por eso la medición es **más estricta** que la del criterio: si pasa aquí, también cumple medido en el servidor. Se acepta para no agregar instrumentación de tiempos al backend solo para la prueba. Explicarlo en un comentario de la prueba.
+
   **Atiende**: US5-1, FR-012, SC-006. **Verificación**: `npm test` en rojo con el código actual (unos 770 ms por intento).
-- [ ] T072 [P] [US5] Crear `backend/tests/reports-volume.test.js` con el patrón de `dashboard-volume.test.js` (`bulkInsert` en lotes de 1 000): 1 000 clientes, 3 000 membresías, 10 000 pagos y 100 000 accesos repartidos en 12 meses. Debe exigir que `GET /reports/financial` del mes actual y `GET /reports/access` del mes actual respondan en menos de 2 000 ms. **Atiende**: SC-001, US5. **Verificación**: `npm test`; si ya pasa, se deja como prueba de regresión.
+- [ ] T072 [P] [US5] Crear `backend/tests/reports-volume.test.js` con el patrón de `dashboard-volume.test.js` (`bulkInsert` en lotes de 1 000): 1 000 clientes, 3 000 membresías, 10 000 pagos y 100 000 accesos repartidos en 12 meses. Debe exigir que `GET /reports/financial` del mes actual y `GET /reports/access` del mes actual respondan en menos de 2 000 ms. Esta prueba solo mide la API. SC-001 cuenta "desde que pulsa Generar", lo que incluye la pantalla; esa parte se mide a mano en T087. **Atiende**: SC-001 (parte de la API), US5. **Verificación**: `npm test`; si ya pasa, se deja como prueba de regresión.
 
 ### Implementación de la historia 5
 
@@ -523,7 +540,7 @@ documentación.
 - [ ] T084 Ejecutar `cd backend && npm test` y `cd frontend && npm test` completos. **Atiende**: principio II. **Verificación**: 0 pruebas fallidas en ambas carpetas; el total supera la línea base de T001.
 - [ ] T085 Comprobar que la base se reconstruye desde cero con las migraciones 001 a 007. `npm test` ya recrea `gym_access_test` con `resetTestDatabase`; además, ejecutar `cd database && npm run db:migrate && npm run db:check-encoding` en la base de desarrollo. **No ejecutar `db:reset` en `gym_access` sin confirmarlo con la autora**, porque borra los datos de desarrollo (mismo criterio de T103 de la feature 004). **Atiende**: US5-4, principio IV. **Verificación**: los comandos terminan sin errores y `schema_migrations` lista `007_reportes_indices.sql`.
 - [ ] T086 Construir el frontend con `cd frontend && npm run build` y comprobar en la salida de Vite que `jspdf` queda en un fragmento aparte (carga bajo demanda) y no en el paquete inicial. **Atiende**: R-04, US6-4. **Verificación**: la salida de `vite build` lista un fragmento separado para `jspdf`.
-- [ ] T087 Recorrer a mano las secciones 3.1 a 3.7 de `specs/005-reportes-alertas/quickstart.md` y medir SC-003, SC-007 y SC-008. Registrar el resultado (fecha, secciones aprobadas y tiempos) en una sección nueva "Resultados de validación" de ese archivo. Incluir la apertura del CSV en Excel (tildes) y del PDF en un visor. **Atiende**: SC-003, SC-007, SC-008, principio II. **Verificación**: revisión de la sección.
+- [ ] T087 Recorrer a mano las secciones 3.1 a 3.7 de `specs/005-reportes-alertas/quickstart.md` y medir SC-001 (en pantalla: desde que se pulsa "Generar reporte financiero" hasta que se ven los totales del mes, con el volumen de referencia de T072), SC-003, SC-007 y SC-008. Registrar el resultado (fecha, secciones aprobadas y tiempos) en una sección nueva "Resultados de validación" de ese archivo. Incluir la apertura del CSV en Excel (tildes) y del PDF en un visor. **Atiende**: SC-003, SC-007, SC-008, principio II. **Verificación**: revisión de la sección.
 - [ ] T088 [P] Actualizar la documentación del proyecto:
   - En `docs/project-context.md`, sección 18 ("Decisiones técnicas pendientes"), marcar como resueltos "Formato de los reportes" y "Formato de exportación de reportes", con enlace a `specs/005-reportes-alertas/research.md`.
   - En la sección 7.9 ("Reportes"), mencionar el reporte financiero, el de accesos y la exportación PDF/CSV.
@@ -556,7 +573,8 @@ Fase 1 ──▶ Fase 2 ──┬──▶ Fase 3 (US1) ──┐
   esos archivos se tocan en orden de ID. El frontend (T037) depende de T024 (mismo archivo
   `Reports.jsx`) y de T010.
 - **Fase 5 (US3)**: depende de la Fase 2 (T006 y T007). Es independiente de US1 y US2. T045 →
-  T046 → T047. T048 y T049 juntas (el dashboard cambia junto con sus pruebas). T050 → T051 →
+  T046 → T047. T045 agrega el filtro de cliente activo, también en `dashboard.model.js`, después
+  de que T039 y T044 estén en rojo. T048 y T049 juntas (el dashboard cambia junto con sus pruebas). T050 → T051 →
   T052. T053 y T054 son independientes entre sí.
 - **Fase 6 (US4)**: depende de US1 y US2 (T020, T034, T024 y T037). T064 → T065. T066, T067 y
   T068 en paralelo; T069 depende de las tres.
