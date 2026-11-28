@@ -8,7 +8,8 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "test": "node --import ./tests/helpers/setup-env.js --test --test-concurrency=1 \"tests/**/*.test.js\""
+    "test": "node --import ./tests/helpers/setup-env.js --test --test-concurrency=1 \"tests/**/*.test.js\"",
+    "measure:access": "node scripts/measure-access.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

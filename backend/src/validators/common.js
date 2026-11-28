@@ -1,5 +1,7 @@
 import { body, param, query } from 'express-validator';
 import { daysBetween, isValidDate } from '../utils/dates.js';
+import { env } from '../config/env.js';
+import { isForbiddenProductionPassword } from '../utils/passwords.js';
 import { compareAmounts, fromCents, isValidAmount, MAX_AMOUNT, toCents } from '../utils/money.js';
 
 export const PASSWORD_MESSAGE =
@@ -15,7 +17,8 @@ export const emailField = (field = 'correo') =>
     .isEmail({ allow_utf8_local_part: false })
     .withMessage('El correo no tiene un formato válido.');
 
-export const passwordField = (field = 'password') =>
+// production es inyectable solo para las pruebas; en producción Admin1234 no se acepta (feature 007)
+export const passwordField = (field = 'password', { production = env.isProduction } = {}) =>
   body(field)
     .isString()
     .withMessage(PASSWORD_MESSAGE)
@@ -27,7 +30,10 @@ export const passwordField = (field = 'password') =>
     .withMessage(PASSWORD_MESSAGE)
     .bail()
     .matches(/\d/)
-    .withMessage(PASSWORD_MESSAGE);
+    .withMessage(PASSWORD_MESSAGE)
+    .bail()
+    .custom((value) => !(production && isForbiddenProductionPassword(value)))
+    .withMessage('Esa contraseña no está permitida en producción.');
 
 export const idParam = (field = 'id') =>
   param(field).isInt({ min: 1 }).withMessage('El identificador no es válido.').toInt();

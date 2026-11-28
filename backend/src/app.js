@@ -21,6 +21,7 @@ export const app = express();
 
 app.disable('x-powered-by');
 app.use(helmet());
+// Un solo origen permitido, ya sin barra final; en producción env.js exige HTTPS (feature 007, R-10)
 app.use(cors({ origin: env.corsOrigin }));
 app.use(express.json({ limit: '100kb', verify: rejectInvalidUtf8 }));
 

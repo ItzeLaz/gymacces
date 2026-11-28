@@ -1,17 +1,28 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
+import { isValidProductionOrigin, normalizeOrigin } from '../utils/origin.js';
 
 const backendDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 // Carga backend/.env sin sobrescribir variables ya definidas en el entorno
 dotenv.config({ path: path.join(backendDir, '.env') });
 
+const isProduction = process.env.NODE_ENV === 'production';
+
 const REQUIRED = ['DB_HOST', 'DB_PORT', 'DB_USER', 'DB_NAME', 'JWT_SECRET', 'CORS_ORIGIN', 'FACE_DATA_KEY'];
+// En producción no hay valores por omisión aceptables para estas (feature 007, FR-001 y FR-003)
+if (isProduction) REQUIRED.push('DB_PASSWORD', 'PRIVACY_CONTROLLER_NAME', 'PRIVACY_CONTROLLER_ADDRESS');
 
 const missing = REQUIRED.filter((name) => !process.env[name]);
 if (missing.length > 0) {
   console.error(`Faltan variables de entorno obligatorias: ${missing.join(', ')}. Revisa backend/.env.`);
+  process.exit(1);
+}
+
+// El navegador del frontend desplegado siempre usa HTTPS (feature 007, FR-002)
+if (isProduction && !isValidProductionOrigin(process.env.CORS_ORIGIN)) {
+  console.error('CORS_ORIGIN debe ser la URL HTTPS del frontend desplegado, sin localhost. Revisa backend/.env.');
   process.exit(1);
 }
 
@@ -52,6 +63,7 @@ const isTest = process.env.NODE_ENV === 'test';
 export const env = Object.freeze({
   nodeEnv: process.env.NODE_ENV || 'development',
   isTest,
+  isProduction,
   port: Number(process.env.PORT) || 3000,
   db: Object.freeze({
     host: process.env.DB_HOST,
@@ -62,7 +74,7 @@ export const env = Object.freeze({
   }),
   jwtSecret: process.env.JWT_SECRET,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '8h',
-  corsOrigin: process.env.CORS_ORIGIN,
+  corsOrigin: normalizeOrigin(process.env.CORS_ORIGIN),
   face: Object.freeze({
     key: faceKey,
     threshold: numberSetting('FACE_MATCH_THRESHOLD', 0.6, { min: 0, max: 1 }),

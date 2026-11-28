@@ -17,6 +17,9 @@ collation `utf8mb4_unicode_ci`, disponible en ambos motores.
 | `npm run db:seed` | Crea el administrador inicial si todavía no existe ninguno. |
 | `npm run db:reset` | Borra y recrea la base aplicando todas las migraciones. Prohibido con `NODE_ENV=production`. |
 | `npm run db:check-encoding` | Lista los textos guardados con `�` (tildes o ñ perdidas). Termina con código 1 si encuentra alguno. |
+| `npm run db:create-admin -- --env .env.production` | Crea el administrador de producción. Pide la contraseña oculta (solo PowerShell o CMD) y exige al menos 12 caracteres con mayúscula, minúscula y número, distinta de `Admin1234`. |
+| `npm run db:backup -- [--env <archivo>] [--out <carpeta>]` | Respalda la base en un `.sql.gz` fuera del repositorio (por omisión `~/gymaccess-respaldos`). |
+| `npm run db:restore -- --file <respaldo> --target <base> [--replace]` | Restaura un respaldo en una base nueva. Se niega con la base de la aplicación o la de pruebas, y con una base que ya tiene tablas sin `--replace`. |
 
 La tabla `schema_migrations` guarda qué migraciones se aplicaron; ejecutar los comandos más de una
 vez no duplica nada.

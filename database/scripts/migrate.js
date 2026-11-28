@@ -6,7 +6,11 @@ import { createConnection, getDatabaseName, isMainModule } from './connection.js
 const migrationsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'migrations');
 
 // Aplica en orden las migraciones pendientes y devuelve los nombres aplicados
-export async function runMigrations(databaseName = getDatabaseName(), { silent = false } = {}) {
+// migrationsDir solo existe para la prueba de migración fallida (feature 007, historia 4)
+export async function runMigrations(
+  databaseName = getDatabaseName(),
+  { silent = false, migrationsDir: dir = migrationsDir } = {},
+) {
   const log = silent ? () => {} : console.log;
 
   const server = await createConnection({ withoutDatabase: true });
@@ -30,11 +34,11 @@ export async function runMigrations(databaseName = getDatabaseName(), { silent =
 
     const [rows] = await connection.query('SELECT nombre FROM schema_migrations');
     const done = new Set(rows.map((row) => row.nombre));
-    const files = (await fs.readdir(migrationsDir)).filter((file) => file.endsWith('.sql')).sort();
+    const files = (await fs.readdir(dir)).filter((file) => file.endsWith('.sql')).sort();
 
     for (const file of files) {
       if (done.has(file)) continue;
-      const sql = await fs.readFile(path.join(migrationsDir, file), 'utf8');
+      const sql = await fs.readFile(path.join(dir, file), 'utf8');
       await connection.query(sql);
       await connection.execute('INSERT INTO schema_migrations (nombre) VALUES (?)', [file]);
       applied.push(file);

@@ -23,8 +23,9 @@ export function checkEnv() {
   }
 }
 
-// Crea una conexión; con withoutDatabase se conecta al servidor sin elegir base
-export async function createConnection({ database, withoutDatabase = false } = {}) {
+// Crea una conexión; con withoutDatabase se conecta al servidor sin elegir base. dateStrings lo usa
+// db:backup para copiar las fechas tal cual (feature 007)
+export async function createConnection({ database, withoutDatabase = false, dateStrings = false } = {}) {
   checkEnv();
   return mysql.createConnection({
     host: process.env.DB_HOST,
@@ -34,6 +35,7 @@ export async function createConnection({ database, withoutDatabase = false } = {
     database: withoutDatabase ? undefined : (database ?? getDatabaseName()),
     multipleStatements: true,
     charset: 'utf8mb4',
+    dateStrings,
   });
 }
 

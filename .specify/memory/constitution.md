@@ -22,8 +22,17 @@ para el desarrollo.
   (`"type": "module"` e `import`/`export`). NO DEBE usarse CommonJS
   (`require()` ni `module.exports`). Esto aplica también a los scripts
   JavaScript de `database/`.
-- Base de datos: MySQL (MySQL 8 o MariaDB 10.4+ en ejecución local, por
-  ejemplo el servidor de XAMPP), con el driver `mysql2`.
+- Base de datos: MySQL con el driver `mysql2`.
+  - El desarrollo y las pruebas DEBEN usar MySQL 8 o MariaDB 10.4+ en
+    ejecución local (por ejemplo, el servidor de XAMPP).
+  - Solo el entorno de producción PUEDE usar MySQL 8+ administrado en la nube
+    (Railway, plan sin costo). En ese caso DEBE:
+    - Trabajar con la zona horaria del gimnasio en las conexiones, de modo que
+      las fechas registradas y agrupadas coincidan con las del desarrollo
+      local.
+    - Guardar los respaldos fuera del repositorio.
+  - El código y las migraciones DEBEN funcionar sin cambios en las dos
+    opciones: el desarrollo local y la base administrada de producción.
 - Frontend: React con JavaScript, construido y servido con Vite.
 - La comunicación entre frontend y backend DEBE realizarse mediante una API
   REST con autenticación JWT.
@@ -36,7 +45,9 @@ para el desarrollo.
 
 **Razón:** un stack fijo y conocido por todo el equipo evita que cada feature
 introduzca herramientas distintas, reduce la curva de aprendizaje y mantiene
-el proyecto fácil de instalar, probar y mantener.
+el proyecto fácil de instalar, probar y mantener. Permitir la base administrada
+solo en producción hace posible un despliegue público con HTTPS sin cambiar el
+entorno de desarrollo ni las pruebas.
 
 ### II. Pruebas obligatorias (NO NEGOCIABLE)
 
@@ -326,7 +337,11 @@ consultar y registrar información rápidamente.
 - Frontend: React con Vite.
 - Lenguaje principal: JavaScript.
 - Backend: Node.js con Express.js, con ES Modules.
-- Base de datos: MySQL 8 o MariaDB 10.4+ local (XAMPP), InnoDB, `utf8mb4`.
+- Base de datos: MySQL 8 o MariaDB 10.4+ local (XAMPP) para desarrollo y
+  pruebas; MySQL 8+ administrado en Railway solo en producción (principio I).
+  InnoDB y `utf8mb4`.
+- Hosting de producción: frontend en Vercel (plan Hobby) y backend + MySQL en
+  Railway, con costo $0.
 - Migraciones: scripts SQL numerados en `database/migrations/`.
 - Estructura del repositorio: `frontend/`, `backend/` y `database/`.
 - Autenticación: JWT.
@@ -396,8 +411,15 @@ aprobadas por el equipo antes de considerarse definitivas:
 - Estrategia para registrar fotografías o datos faciales.
 - Forma de generar reportes.
 - Implementación de gráficas para el módulo financiero.
-- Método de despliegue del sistema.
-- Servicio de hosting, en caso de realizar una demostración en línea.
+
+### Decisiones resueltas
+
+- **Método de despliegue y servicio de hosting** (aprobados por el equipo el
+  2026-11-28):
+  - Frontend en Vercel con el plan Hobby.
+  - Backend y MySQL 8+ en Railway, con un solo proceso del backend.
+  - Costo $0 y sin registrar tarjeta.
+  - Detalle en `specs/007-despliegue-produccion/research.md`.
 
 ## Gobernanza
 
@@ -419,4 +441,4 @@ aprobadas por el equipo antes de considerarse definitivas:
 - Toda desviación DEBE justificarse en el `plan.md` y ser conocida por el
   equipo.
 
-**Versión**: 2.1.0 | **Ratificada**: 2026-10-08 | **Última enmienda**: 2026-10-16
+**Versión**: 2.2.0 | **Ratificada**: 2026-10-08 | **Última enmienda**: 2026-11-28
