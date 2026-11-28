@@ -530,24 +530,24 @@ backend con `NODE_ENV=production` y entra al sistema.
 **Propósito**: seguridad, criterios de éxito, reconstrucción de la base y cierre de la
 documentación.
 
-- [ ] T082 [P] Hacer tres revisiones:
+- [X] T082 [P] Hacer tres revisiones:
   - `grep -rn "NOW()\|CURDATE()\|similitud" backend/src/models/report.model.js` no debe devolver resultados.
   - Ninguna consulta nueva de `report.model.js` ni de `membership.model.js` concatena valores del usuario (salvo `LIMIT` y `OFFSET` convertidos con `Number`).
   - `grep -rn "node:fs\|writeFile\|createWriteStream" backend/src/services/reports.service.js backend/src/controllers/reports.controller.js backend/src/routes/reports.routes.js` no debe devolver resultados: el servidor no escribe archivos al exportar.
 
   **Atiende**: principio III, FR-011, R-07, US4-9, RN-S4-03. **Verificación**: los comandos no devuelven resultados; revisión del código.
-- [ ] T083 [P] Agregar a `backend/tests/biometric-exposure.test.js` la prueba `reportes_exportaciones_y_alertas_no_exponen_datos_biometricos_ni_secretos`. Recorre las respuestas de las cinco rutas nuevas y busca recursivamente las llaves `similitud`, `descriptor_cifrado`, `iv`, `auth_tag`, `muestras`, `password` y `token`. **Atiende**: FR-011, RN-S4-05. **Verificación**: `npm test` en verde.
-- [ ] T084 Ejecutar `cd backend && npm test` y `cd frontend && npm test` completos. **Atiende**: principio II. **Verificación**: 0 pruebas fallidas en ambas carpetas; el total supera la línea base de T001.
-- [ ] T085 Comprobar que la base se reconstruye desde cero con las migraciones 001 a 007. `npm test` ya recrea `gym_access_test` con `resetTestDatabase`; además, ejecutar `cd database && npm run db:migrate && npm run db:check-encoding` en la base de desarrollo. **No ejecutar `db:reset` en `gym_access` sin confirmarlo con la autora**, porque borra los datos de desarrollo (mismo criterio de T103 de la feature 004). **Atiende**: US5-4, principio IV. **Verificación**: los comandos terminan sin errores y `schema_migrations` lista `007_reportes_indices.sql`.
-- [ ] T086 Construir el frontend con `cd frontend && npm run build` y comprobar en la salida de Vite que `jspdf` queda en un fragmento aparte (carga bajo demanda) y no en el paquete inicial. **Atiende**: R-04, US6-4. **Verificación**: la salida de `vite build` lista un fragmento separado para `jspdf`.
+- [X] T083 [P] Agregar a `backend/tests/biometric-exposure.test.js` la prueba `reportes_exportaciones_y_alertas_no_exponen_datos_biometricos_ni_secretos`. Recorre las respuestas de las cinco rutas nuevas y busca recursivamente las llaves `similitud`, `descriptor_cifrado`, `iv`, `auth_tag`, `muestras`, `password` y `token`. **Atiende**: FR-011, RN-S4-05. **Verificación**: `npm test` en verde.
+- [X] T084 Ejecutar `cd backend && npm test` y `cd frontend && npm test` completos. **Atiende**: principio II. **Verificación**: 0 pruebas fallidas en ambas carpetas; el total supera la línea base de T001.
+- [X] T085 Comprobar que la base se reconstruye desde cero con las migraciones 001 a 007. `npm test` ya recrea `gym_access_test` con `resetTestDatabase`; además, ejecutar `cd database && npm run db:migrate && npm run db:check-encoding` en la base de desarrollo. **No ejecutar `db:reset` en `gym_access` sin confirmarlo con la autora**, porque borra los datos de desarrollo (mismo criterio de T103 de la feature 004). **Atiende**: US5-4, principio IV. **Verificación**: los comandos terminan sin errores y `schema_migrations` lista `007_reportes_indices.sql`.
+- [X] T086 Construir el frontend con `cd frontend && npm run build` y comprobar en la salida de Vite que `jspdf` queda en un fragmento aparte (carga bajo demanda) y no en el paquete inicial. **Atiende**: R-04, US6-4. **Verificación**: la salida de `vite build` lista un fragmento separado para `jspdf`.
 - [ ] T087 Recorrer a mano las secciones 3.1 a 3.7 de `specs/005-reportes-alertas/quickstart.md` y medir SC-001 (en pantalla: desde que se pulsa "Generar reporte financiero" hasta que se ven los totales del mes, con el volumen de referencia de T072), SC-003, SC-007 y SC-008. Registrar el resultado (fecha, secciones aprobadas y tiempos) en una sección nueva "Resultados de validación" de ese archivo. Incluir la apertura del CSV en Excel (tildes) y del PDF en un visor. **Atiende**: SC-003, SC-007, SC-008, principio II. **Verificación**: revisión de la sección.
-- [ ] T088 [P] Actualizar la documentación del proyecto:
+- [X] T088 [P] Actualizar la documentación del proyecto:
   - En `docs/project-context.md`, sección 18 ("Decisiones técnicas pendientes"), marcar como resueltos "Formato de los reportes" y "Formato de exportación de reportes", con enlace a `specs/005-reportes-alertas/research.md`.
   - En la sección 7.9 ("Reportes"), mencionar el reporte financiero, el de accesos y la exportación PDF/CSV.
   - En la sección 16, agregar el sprint de reportes con su objetivo y sus funcionalidades.
 
   **Atiende**: principio VIII, plan ("Cambios que afectan a features anteriores"). **Verificación**: revisión contra `spec.md`.
-- [ ] T089 [P] Cambiar el estado de `specs/005-reportes-alertas/spec.md` de "Borrador" a "Implementada" y marcar como `[X]` las tareas terminadas de este archivo. **Atiende**: principio VII. **Verificación**: revisión.
+- [X] T089 [P] Cambiar el estado de `specs/005-reportes-alertas/spec.md` de "Borrador" a "Implementada" y marcar como `[X]` las tareas terminadas de este archivo. **Atiende**: principio VII. **Verificación**: revisión.
 
 ---
 

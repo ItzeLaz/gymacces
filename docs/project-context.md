@@ -298,6 +298,16 @@ Permitirá consultar información relacionada con:
 
 Los reportes se generarán utilizando la información almacenada en la base de datos.
 
+Implementado en la feature `005-reportes-alertas` (solo para el administrador):
+
+* **Reporte financiero de ingresos**: total, desglose por método de pago y por tipo de membresía,
+  y detalle de los pagos no anulados de un periodo de hasta un año.
+* **Reporte de accesos**: autorizados y rechazados, rechazos por motivo, 24 franjas horarias con
+  la hora pico y detalle, con filtros por cliente y resultado.
+* **Exportación a PDF y CSV** generada en el navegador, sin guardar archivos en el servidor. Cada
+  exportación queda en la auditoría. El PDF incluye el detalle hasta 5 000 registros y el CSV
+  admite hasta 100 000.
+
 ---
 
 ## 7.10 Auditoría
@@ -945,6 +955,28 @@ El detalle está en `docs/sprint-4.md` y en `specs/004-reservas-clases/`.
 
 ---
 
+## Sprint 4 - Reportes, alertas de vencimiento y despliegue
+
+### Objetivo
+
+Dar al administrador reportes de ingresos y de accesos exportables, avisar a la recepción de las
+membresías que están por vencer y dejar el sistema listo para desplegarse.
+
+### Funcionalidades principales
+
+* Reporte financiero de ingresos por periodo, con desgloses por método de pago y tipo de membresía.
+* Reporte de accesos por periodo, con rechazos por motivo y horas pico.
+* Exportación de ambos reportes a PDF y CSV.
+* Alertas de membresías que vencen en 5 días o menos, para el administrador y la recepción, y
+  resaltado en la ficha del cliente.
+* Índices de base de datos (migración `007_reportes_indices.sql`) y caché de rostros para que el
+  acceso facial responda en menos de 200 ms.
+* Documentación de despliegue en el `README.md`.
+
+El detalle está en `docs/sprint-4-reportes.md` y en `specs/005-reportes-alertas/`.
+
+---
+
 # 17. Criterios generales para considerar terminado el MVP
 
 El MVP se considerará terminado cuando:
@@ -980,8 +1012,12 @@ Siguen pendientes:
 * Librería de componentes para React.
 * Manejo de estado en React.
 * Diseño definitivo del dashboard.
-* Formato de los reportes.
-* Formato de exportación de reportes.
+
+Resueltas en la feature 005 (ver `specs/005-reportes-alertas/research.md`):
+
+* ~~Formato de los reportes~~: reportes en pantalla con totales, desgloses y detalle paginado.
+* ~~Formato de exportación de reportes~~: PDF con `jspdf` y `jspdf-autotable`, y CSV en UTF-8 con
+  BOM, ambos generados en el navegador.
 
 ---
 

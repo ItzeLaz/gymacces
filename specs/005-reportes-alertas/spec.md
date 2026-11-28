@@ -4,7 +4,7 @@
 
 **Creada**: 2026-11-27
 
-**Estado**: Borrador
+**Estado**: Implementada (falta la validación manual de T087)
 
 **Entrada**: Descripción del usuario: "Sprint 4 de reportes de GymAccess según
 docs/sprint-4-reportes.md, tomando en cuenta docs/project-context.md y docs/reglas.md. Es una
