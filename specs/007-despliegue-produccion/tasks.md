@@ -584,7 +584,7 @@ cifras en local.
 
 ### Pruebas de la historia 5 ⚠️
 
-- [ ] T041 [P] [US5] Crear `backend/tests/measure-access.unit.test.js` para
+- [X] T041 [P] [US5] Crear `backend/tests/measure-access.unit.test.js` para
   `summarize(durations)` y `measureIdentification({ identify, faceCount, attempts })` de
   `backend/scripts/measure-access.js`:
   - `summarize([1..100])` da mediana 50.5 y percentil 95 igual a 95 (método del rango más cercano,
@@ -596,7 +596,7 @@ cifras en local.
 
 ### Implementación de la historia 5
 
-- [ ] T042 [US5] Crear `backend/scripts/measure-access.js` y agregar
+- [X] T042 [US5] Crear `backend/scripts/measure-access.js` y agregar
   `"measure:access": "node scripts/measure-access.js"` a `backend/package.json`:
   - Exporta `summarize` y `measureIdentification`.
   - El bloque principal:
@@ -612,7 +612,7 @@ cifras en local.
 
   **Atiende**: SC-005, R-11. **Verificación**: T041 en verde. En local, con la base de desarrollo,
   imprime cifras o "No hay rostros activos para medir.".
-- [ ] T043 [US5] Crear `docs/matriz-pruebas.md`:
+- [X] T043 [US5] Crear `docs/matriz-pruebas.md`:
   - **Encabezado**: URL probada (sin credenciales), fecha, navegador, versión (commit) y
     responsable.
   - **Tabla** con las columnas de `data-model.md` "Caso de la matriz de pruebas": ID, Requisito,
