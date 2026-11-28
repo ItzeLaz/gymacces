@@ -709,18 +709,25 @@ cifras en local.
 
 ## Fase 9: Pulido y verificación transversal
 
-- [ ] T048 Ejecutar `cd backend && npm test`, `cd frontend && npm test` y
+- [X] T048 Ejecutar `cd backend && npm test`, `cd frontend && npm test` y
   `cd frontend && npm run build`. Anotar los totales. **Atiende**: SC-008. **Verificación**: todo
   en verde.
-- [ ] T049 En `database/`, ejecutar `npm run db:migrate` (debe decir "ya está al día") y
+  **Resultado (2026-11-28)**: backend 396 de 396, frontend 134 de 134 y build correcto (con el
+  aviso conocido del bloque de más de 500 kB, AU-12 y deuda técnica).
+- [X] T049 En `database/`, ejecutar `npm run db:migrate` (debe decir "ya está al día") y
   `npm run db:check-encoding` sobre `gym_access`, **sin `db:reset`**. Después ejecutar
   `npm run db:backup` y `npm run db:restore -- --file <archivo> --target gym_access_restore
   --replace` (quickstart 3.2 completo). **Atiende**: FR-018, SC-006. **Verificación**: salidas del
   contrato y `git status` sin respaldos.
-- [ ] T050 Revisión de seguridad final: repetir las búsquedas de T044 sobre el estado final y
+  **Resultado (2026-11-28)**: `db:migrate` "ya está al día", sin texto dañado; respaldo de
+  `gym_access` (13 tablas, 92 filas) en `~/gymaccess-respaldos`; `--out ./respaldos` y
+  `--target gym_access` rechazados; restauración en `gym_access_restore` correcta, rechazada sin
+  `--replace` y correcta con `--replace`. `git status` sin respaldos.
+- [X] T050 Revisión de seguridad final: repetir las búsquedas de T044 sobre el estado final y
   confirmar que `database/.env.production` no existe en el repositorio o está ignorado.
   **Atiende**: FR-019, SC-010. **Verificación**: sin hallazgos.
-
+  **Resultado (2026-11-28)**: sin `require`, sin archivos `.env` ni respaldos versionados, sin
+  secretos reales y `database/.env.production` inexistente e ignorado por `.env.*`.
 ---
 
 ## Fase 10: Operación en producción (manual, la autora)
