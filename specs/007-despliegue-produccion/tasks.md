@@ -244,7 +244,7 @@ producción.
 
 ### Pruebas de la historia 2 ⚠️
 
-- [ ] T016 [P] [US2] Crear `backend/tests/password-policy.unit.test.js` para
+- [X] T016 [P] [US2] Crear `backend/tests/password-policy.unit.test.js` para
   `checkProductionPassword` de `database/scripts/lib/passwordPolicy.js`. Devuelve `null` si es
   válida o el mensaje en español si no. Casos:
   - `Admin1234`, `admin1234` y `ADMIN1234` → "Esa contraseña es la de desarrollo y no se permite en
@@ -258,7 +258,7 @@ producción.
   - `Gimnasio2026Seguro` → `null`.
 
   **Atiende**: US2-1, US2-2, FR-005. **Verificación**: en rojo antes de T020.
-- [ ] T017 [P] [US2] Crear `backend/tests/production-password.test.js`:
+- [X] T017 [P] [US2] Crear `backend/tests/production-password.test.js`:
   - `isForbiddenProductionPassword`: verdadero para `Admin1234` en cualquier combinación de
     mayúsculas y falso para otras.
   - `en_produccion_el_login_rechaza_Admin1234_aunque_la_cuenta_la_tenga`: con
@@ -274,7 +274,7 @@ producción.
     (sigue cumpliendo la regla del Sprint 1).
 
   **Atiende**: US2-6, US2-7, FR-007. **Verificación**: en rojo antes de T021 y T022.
-- [ ] T018 [US2] Crear `backend/tests/create-admin.test.js` para `createAdmin` de
+- [X] T018 [US2] Crear `backend/tests/create-admin.test.js` para `createAdmin` de
   `database/scripts/create-admin.js`, con `resetTestDatabase()` al inicio. Inyecta
   `{ connection, ask, askHidden, output }`: `ask` y `askHidden` devuelven respuestas de una lista y
   `output` acumula el texto. Casos:
@@ -290,7 +290,7 @@ producción.
 
   Limpiar los administradores creados en `after`. **Atiende**: US2-1 a US2-5, FR-005, FR-006.
   **Verificación**: en rojo antes de T023.
-- [ ] T019 [P] [US2] Agregar a `backend/tests/database.test.js` (o a un `seed-production.test.js`
+- [X] T019 [P] [US2] Agregar a `backend/tests/database.test.js` (o a un `seed-production.test.js`
   nuevo) la prueba `en_produccion_la_semilla_rechaza_Admin1234`: llama a `seed(connection, {
   production: true })` con `ADMIN_PASSWORD=Admin1234` en un objeto de entorno inyectado y espera el
   mensaje de la política. Fuera de producción, la regla del Sprint 1 no cambia. **Atiende**: US2-1,
@@ -298,13 +298,13 @@ producción.
 
 ### Implementación de la historia 2
 
-- [ ] T020 [P] [US2] Crear `database/scripts/lib/passwordPolicy.js` con
+- [X] T020 [P] [US2] Crear `database/scripts/lib/passwordPolicy.js` con
   `checkProductionPassword(password)`, según la tabla "Contraseña de producción" de
   `data-model.md`: "Al menos 12 caracteres y como máximo 72 bytes en UTF-8" (`password.length >= 12`
   y `Buffer.byteLength(password, 'utf8') <= 72`, igual que `passwordField`), "Al menos una
   mayúscula, una minúscula y un número" y "Distinta de `admin1234`, sin distinguir
   mayúsculas". **Atiende**: FR-005. **Verificación**: T016 en verde.
-- [ ] T021 [P] [US2] Crear `backend/src/utils/passwords.js` con
+- [X] T021 [P] [US2] Crear `backend/src/utils/passwords.js` con
   `isForbiddenProductionPassword(password)` y modificar `login` en
   `backend/src/services/auth.service.js`:
   - Nueva firma `login(correo, password, { production = env.isProduction } = {})`.
@@ -313,7 +313,7 @@ producción.
     credenciales inválidas que ya usa la función, sin mensaje distinto.
 
   **Atiende**: US2-6, FR-007. **Verificación**: casos de login de T017 en verde.
-- [ ] T022 [US2] Modificar `passwordField` en `backend/src/validators/common.js`:
+- [X] T022 [US2] Modificar `passwordField` en `backend/src/validators/common.js`:
   - Nueva firma `passwordField(field = 'password', { production = env.isProduction } = {})`.
   - Al final de la cadena existente, agregar
     `.custom((value) => !(production && isForbiddenProductionPassword(value)))` con el mensaje
@@ -322,7 +322,7 @@ producción.
     sigan funcionando.
 
   **Atiende**: US2-7, FR-007. **Verificación**: T017 completo y suite en verde.
-- [ ] T023 [US2] Crear `database/scripts/create-admin.js`:
+- [X] T023 [US2] Crear `database/scripts/create-admin.js`:
   - Exporta `createAdmin({ connection, databaseLabel, ask, askHidden, output })` con el flujo del
     contrato `db:create-admin`, pasos 4 a 8:
     - Confirmación escribiendo el nombre de la base.
@@ -340,14 +340,14 @@ producción.
   - Nunca lee `ADMIN_PASSWORD` ni argumentos de contraseña.
 
   **Atiende**: US2-1 a US2-5, FR-006, R-09. **Verificación**: T018 en verde.
-- [ ] T024 [US2] Modificar `database/seeds/001_admin_inicial.js`:
+- [X] T024 [US2] Modificar `database/seeds/001_admin_inicial.js`:
   - Nueva firma `seed(connection, { production = process.env.NODE_ENV === 'production', env =
     process.env } = {})`.
   - En producción, aplicar `checkProductionPassword` además de la regla actual.
   - Mantener `scripts/seed.js` compatible: llama a `module.seed(connection)`.
 
   **Atiende**: US2-1. **Verificación**: T019 en verde.
-- [ ] T025 [P] [US2] Agregar `"db:create-admin": "node scripts/create-admin.js"` a
+- [X] T025 [P] [US2] Agregar `"db:create-admin": "node scripts/create-admin.js"` a
   `database/package.json`. Documentar en `database/.env.example` un bloque "Producción (archivo
   aparte)":
   - Copiar este archivo como `database/.env.production` con la conexión **pública** de MySQL de

@@ -8,7 +8,10 @@
     "db:migrate": "node scripts/migrate.js",
     "db:seed": "node scripts/seed.js",
     "db:reset": "node scripts/reset.js",
-    "db:check-encoding": "node scripts/check-encoding.js"
+    "db:check-encoding": "node scripts/check-encoding.js",
+    "db:create-admin": "node scripts/create-admin.js",
+    "db:backup": "node scripts/backup.js",
+    "db:restore": "node scripts/restore.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
