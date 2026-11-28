@@ -5,7 +5,7 @@ import { app } from '../src/app.js';
 import { pool } from '../src/config/db.js';
 import { addDays, today } from '../src/utils/dates.js';
 import { FACE_MODEL_VERSION } from '../src/utils/faceMatching.js';
-import { resetTestDatabase, createUser, createClientUser, closePool } from './helpers/db.js';
+import { resetTestDatabase, createUser, createClientUser, closePool, grantFaceConsents } from './helpers/db.js';
 import { createMembership, createMembershipType, nearDescriptor, sampleSet, syntheticDescriptor } from './helpers/factories.js';
 import { tokenFor, bearer } from './helpers/auth.js';
 
@@ -50,6 +50,7 @@ describe('los datos biométricos nunca salen del backend', () => {
       fecha_inicio: hoy,
       fecha_fin: addDays(hoy, 29),
     });
+    await grantFaceConsents(cliente.id_cliente);
     await request(app)
       .put(`/api/clients/${cliente.id_cliente}/face`)
       .set(bearer(tokens.recepcionista))
@@ -119,6 +120,43 @@ describe('los datos biométricos nunca salen del backend', () => {
     for (const row of rows) {
       for (const key of BIOMETRIC_KEYS) {
         assert.equal(String(row.descripcion).includes(key), false, `la auditoría no debe mencionar ${key}`);
+      }
+      assert.doesNotMatch(String(row.descripcion), /\d\.\d{4,}/, 'la auditoría no debe contener valores del descriptor');
+    }
+  });
+
+  // Feature 006 (FR-020, RN-S5-06): el aviso, los consentimientos y la revocación tampoco exponen
+  // datos biométricos, la similitud ni secretos. Va al final porque borra el rostro del cliente.
+  it('consentimientos_aviso_y_auditoria_no_exponen_datos_biometricos', async () => {
+    const SECRETOS = ['similitud', 'password', 'token'];
+    const revisar = (body, origen) => {
+      assert.equal(findBiometrics(body), null, `${origen}: ${findBiometrics(body)}`);
+      const texto = JSON.stringify(body);
+      SECRETOS.forEach((clave) => assert.equal(texto.includes(`"${clave}"`), false, `${origen} no debe incluir ${clave}`));
+    };
+
+    const id = cliente.id_cliente;
+    const admin = bearer(tokens.administrador);
+    revisar((await request(app).get('/api/privacy-notice')).body, 'GET /privacy-notice');
+    revisar((await request(app).get(`/api/clients/${id}`).set(admin)).body, 'GET /clients/:id');
+    revisar((await request(app).get(`/api/clients/${id}/consents`).set(admin)).body, 'GET /clients/:id/consents');
+
+    const revocacion = await request(app)
+      .post(`/api/clients/${id}/consents/biometric/revocation`)
+      .set(admin)
+      .send({ motivo: 'Prueba de exposición de datos.' });
+    assert.equal(revocacion.status, 200);
+    revisar(revocacion.body, 'revocación');
+    revisar((await request(app).get(`/api/clients/${id}/consents`).set(admin)).body, 'historial tras revocar');
+
+    const [rows] = await pool.execute(
+      "SELECT descripcion FROM auditoria WHERE accion LIKE 'consentimiento.%' OR accion IN ('rostro.eliminar', 'aviso.aceptar_personal')",
+    );
+    assert.ok(rows.length > 0, 'los consentimientos deben auditarse');
+    // Palabras completas: "motivo" contiene "iv" y no es un dato biométrico
+    for (const row of rows) {
+      for (const key of [...BIOMETRIC_KEYS, ...SECRETOS]) {
+        assert.doesNotMatch(String(row.descripcion), new RegExp(`\\b${key}\\b`, 'i'), `la auditoría no debe mencionar ${key}`);
       }
       assert.doesNotMatch(String(row.descripcion), /\d\.\d{4,}/, 'la auditoría no debe contener valores del descriptor');
     }

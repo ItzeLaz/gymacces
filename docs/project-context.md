@@ -77,6 +77,14 @@ Después de completar el MVP (Sprints 1 a 3) se agrega:
 Esta ampliación la decidió la autora de la rama `004-reservas-clases` para su reporte individual.
 La aprobación formal del equipo queda pendiente (constitución, principio VIII).
 
+* **Aviso de privacidad y consentimientos** (Sprint 5, `docs/sprint-5.md` y
+  `specs/006-privacidad-consentimientos/`): aviso de privacidad versionado y público, consentimiento
+  de datos personales en el alta de clientes, consentimiento biométrico independiente antes del
+  registro facial, aceptación del aviso por el personal, revocación del consentimiento biométrico
+  con eliminación física de la información facial y consulta de consentimientos. Se ejecuta antes
+  del despliegue porque los datos biométricos son datos personales sensibles y requieren
+  consentimiento expreso.
+
 ---
 
 ## 5. Fuera del alcance del MVP
@@ -611,6 +619,39 @@ en el historial.
 La asistencia se marca el mismo día de la sesión, a partir de su hora de inicio. Las reservas sin
 asistencia de días anteriores se muestran como "No asistió".
 
+## RN-S5-01 - Consentimiento en el alta
+
+Ningún cliente puede darse de alta sin un consentimiento vigente de datos personales registrado en
+el backend.
+
+## RN-S5-02 - Consentimiento biométrico independiente
+
+Ningún rostro puede registrarse sin un consentimiento vigente de datos biométricos, independiente
+del consentimiento de datos personales.
+
+## RN-S5-03 - Datos de cada consentimiento
+
+Cada consentimiento guarda el titular, el tipo, la versión del aviso aceptada, la fecha y hora, y el
+usuario que lo registró.
+
+## RN-S5-04 - Cambio de versión del aviso
+
+Cuando cambia la versión del aviso, los consentimientos anteriores se conservan como historial y se
+solicita una nueva aceptación en la siguiente interacción relevante.
+
+## RN-S5-05 - Revocación biométrica
+
+Al revocar el consentimiento biométrico se elimina el descriptor facial, pero los pagos, membresías y
+accesos históricos no se eliminan (RN-06).
+
+## RN-S5-06 - Sin exposición biométrica
+
+El descriptor facial sigue sin exponerse en ninguna respuesta de la API (RN-S4-05).
+
+## RN-S5-07 - Auditoría de consentimientos
+
+Toda aceptación, revocación y eliminación biométrica se registra en `auditoria`.
+
 ---
 
 # 13. Historias de usuario generales
@@ -685,6 +726,8 @@ asistencia de días anteriores se muestran como "No asistió".
 | `rostros`         | Almacena la información necesaria para identificar facialmente a los clientes. |
 | `accesos`         | Registra los intentos de entrada al gimnasio.                                  |
 | `auditoria`       | Registra acciones importantes realizadas dentro del sistema.                   |
+| `avisos_privacidad` | Versiones del aviso de privacidad, con su texto y fecha de vigencia (Sprint 5). |
+| `consentimientos` | Consentimientos de clientes y del personal: tipo, versión, estado y revocación (Sprint 5). |
 
 ---
 
@@ -974,6 +1017,34 @@ membresías que están por vencer y dejar el sistema listo para desplegarse.
 * Documentación de despliegue en el `README.md`.
 
 El detalle está en `docs/sprint-4-reportes.md` y en `specs/005-reportes-alertas/`.
+
+---
+
+## Sprint 5 - Aviso de privacidad y consentimientos
+
+### Objetivo
+
+Incorporar un aviso de privacidad versionado y un mecanismo de consentimiento verificable, validado
+en el backend y registrado con fecha y versión, para el alta de clientes y para el registro facial,
+junto con la posibilidad de revocar el consentimiento y eliminar los datos biométricos.
+
+### Funcionalidades principales
+
+* Aviso de privacidad versionado y público, con enlaces desde el inicio de sesión, el pie, el alta
+  de clientes y el registro facial.
+* Consentimiento de datos personales obligatorio en el alta de clientes y opcional al editar a los
+  clientes existentes.
+* Consentimiento biométrico independiente, de la versión vigente, antes de activar la cámara del
+  registro facial.
+* Aceptación del aviso por el personal: el backend bloquea al personal que no aceptó la versión
+  vigente.
+* Revocación del consentimiento biométrico por el administrador, con eliminación física de las filas
+  de `rostros` y retiro inmediato de la caché de reconocimiento. Se conservan pagos, membresías y
+  accesos.
+* Estado e historial de consentimientos en la ficha del cliente y filtro "Consentimiento pendiente".
+* Tablas `avisos_privacidad` y `consentimientos` (migración `008_consentimientos.sql`).
+
+El detalle está en `docs/sprint-5.md` y en `specs/006-privacidad-consentimientos/`.
 
 ---
 

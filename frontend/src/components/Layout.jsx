@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import Navbar from './Navbar.jsx';
+import PrivacyLink from './PrivacyLink.jsx';
 
 const GAP_BELOW_NAVBAR = 16;
 
@@ -33,6 +34,9 @@ export default function Layout() {
       <main className="main-content">
         <Outlet />
       </main>
+      <footer className="app-footer">
+        <PrivacyLink />
+      </footer>
     </>
   );
 }

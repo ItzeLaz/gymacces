@@ -1,4 +1,5 @@
 import { pool } from '../config/db.js';
+import { CURRENT_VERSION_SQL } from './privacyNotice.model.js';
 
 // Columnas públicas: nunca incluyen password
 const PUBLIC_COLUMNS =
@@ -6,20 +7,34 @@ const PUBLIC_COLUMNS =
 
 const UPDATABLE = ['nombre', 'correo', 'password', 'rol', 'id_cliente', 'estado'];
 
+// 1 si el usuario aceptó la versión vigente del aviso (feature 006, R-05). Es una subconsulta de
+// la misma consulta, así que autenticar sigue costando una sola lectura.
+const NOTICE_ACCEPTED_SQL = `EXISTS (SELECT 1 FROM consentimientos k
+  WHERE k.id_usuario_vigente = usuarios.id_usuario AND k.tipo = 'datos_personales'
+    AND k.version = ${CURRENT_VERSION_SQL}) AS aviso_aceptado`;
+
+const toUser = (row) => (row ? { ...row, aviso_aceptado: Boolean(row.aviso_aceptado) } : null);
+
 export async function findById(id, connection = pool) {
   const [rows] = await connection.execute(
-    `SELECT ${PUBLIC_COLUMNS} FROM usuarios WHERE id_usuario = ?`,
+    `SELECT ${PUBLIC_COLUMNS}, ${NOTICE_ACCEPTED_SQL} FROM usuarios WHERE id_usuario = ?`,
     [id],
   );
-  return rows[0] ?? null;
+  return toUser(rows[0]);
 }
 
 // Incluye password: solo para verificar credenciales
 export async function findByEmail(correo, connection = pool) {
   const [rows] = await connection.execute(
-    `SELECT ${PUBLIC_COLUMNS}, password FROM usuarios WHERE correo = ?`,
+    `SELECT ${PUBLIC_COLUMNS}, password, ${NOTICE_ACCEPTED_SQL} FROM usuarios WHERE correo = ?`,
     [correo],
   );
+  return toUser(rows[0]);
+}
+
+// Bloquea la fila del usuario mientras dura la transacción (aceptación del aviso)
+export async function lockById(id, connection) {
+  const [rows] = await connection.execute('SELECT id_usuario FROM usuarios WHERE id_usuario = ? FOR UPDATE', [id]);
   return rows[0] ?? null;
 }
 

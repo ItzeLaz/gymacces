@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import Message from '../components/Message.jsx';
+import PrivacyLink from '../components/PrivacyLink.jsx';
 
 // Icono de mancuerna de la marca; decorativo porque el texto ya la nombra
 function DumbbellIcon() {
@@ -177,6 +178,9 @@ export default function Login() {
           </form>
           <p className="login-support">
             ¿Problemas para entrar? Pide ayuda al administrador del gimnasio.
+          </p>
+          <p className="login-support">
+            <PrivacyLink />
           </p>
         </div>
       </main>

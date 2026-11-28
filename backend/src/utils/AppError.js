@@ -29,3 +29,12 @@ export const conflict = (message) => new AppError(409, 'CONFLICT', message);
 
 // Solicitud válida en formato que viola una regla de negocio (contracts/api.md)
 export const businessRule = (message) => new AppError(422, 'BUSINESS_RULE', message);
+
+// Consentimientos y aviso de privacidad (feature 006, contracts/api.md)
+export const consentRequired = (message) => new AppError(400, 'CONSENT_REQUIRED', message);
+
+export const noticeOutdated = () =>
+  new AppError(400, 'PRIVACY_NOTICE_OUTDATED', 'El aviso de privacidad cambió; revisa la versión vigente.');
+
+export const noticePending = () =>
+  new AppError(403, 'PRIVACY_NOTICE_PENDING', 'Debes aceptar el aviso de privacidad para continuar.');

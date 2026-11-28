@@ -8,6 +8,7 @@ import StatusBadge from '../components/StatusBadge.jsx';
 import MembershipsSection from '../components/MembershipsSection.jsx';
 import PaymentsSection from '../components/PaymentsSection.jsx';
 import FaceSection from '../components/FaceSection.jsx';
+import ConsentSection from '../components/ConsentSection.jsx';
 
 const LABELS = {
   nombre: 'Nombre',
@@ -37,11 +38,20 @@ export default function ClientDetail() {
   const [refreshKey, setRefreshKey] = useState(0);
   const refresh = () => setRefreshKey((key) => key + 1);
 
-  useEffect(() => {
+  const loadClient = () =>
     getClient(id)
       .then(setClient)
       .catch((error) => setMessage({ type: 'error', text: error.message }));
+
+  useEffect(() => {
+    loadClient();
   }, [id]);
+
+  // Tras revocar, se recarga la ficha y la sección facial deja de mostrar el registro
+  const onConsentChange = () => {
+    loadClient();
+    refresh();
+  };
 
   const toggleStatus = async () => {
     const next = client.estado === 'activo' ? 'inactivo' : 'activo';
@@ -108,7 +118,17 @@ export default function ClientDetail() {
             onChange={refresh}
           />
           {canWrite && <PaymentsSection clientId={id} rol={user.rol} refreshKey={refreshKey} onChange={refresh} />}
-          {canWrite && <FaceSection clientId={id} clientActive={client.estado === 'activo'} />}
+          {canWrite && (
+            <FaceSection key={`face-${refreshKey}`} clientId={id} clientActive={client.estado === 'activo'} />
+          )}
+          {canWrite && (
+            <ConsentSection
+              clientId={id}
+              consentimientos={client.consentimientos}
+              isAdmin={user.rol === 'administrador'}
+              onChange={onConsentChange}
+            />
+          )}
         </>
       )}
       <p>

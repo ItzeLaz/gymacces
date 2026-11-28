@@ -2,10 +2,10 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
 import { app } from '../src/app.js';
-import { clearFaceCache, identify } from '../src/services/faces.service.js';
+import { clearFaceCache, identify, revokeBiometricConsent } from '../src/services/faces.service.js';
 import { FACE_MODEL_VERSION } from '../src/utils/faceMatching.js';
 import { addDays, today } from '../src/utils/dates.js';
-import { resetTestDatabase, createUser, createClient, closePool } from './helpers/db.js';
+import { resetTestDatabase, createUser, createClient, closePool, grantFaceConsents } from './helpers/db.js';
 import { createMembership, createMembershipType, nearDescriptor, sampleSet, syntheticDescriptor } from './helpers/factories.js';
 import { tokenFor, bearer } from './helpers/auth.js';
 
@@ -29,11 +29,13 @@ describe('caché de rostros activos', () => {
   const attempt = (descriptor) =>
     request(app).post('/api/access/attempts').set(bearer(recepToken)).send({ descriptor });
 
-  const register = (idCliente, muestras) =>
-    request(app)
+  const register = async (idCliente, muestras) => {
+    await grantFaceConsents(idCliente);
+    return request(app)
       .put(`/api/clients/${idCliente}/face`)
       .set(bearer(recepToken))
       .send({ consentimiento: true, version_modelo: FACE_MODEL_VERSION, muestras });
+  };
 
   // Cliente activo con membresía vigente
   async function clienteVigente() {
@@ -88,6 +90,37 @@ describe('caché de rostros activos', () => {
     assert.equal((await register(cliente.id_cliente, nueva.muestras)).status, 200, 'reemplazo del rostro');
     assert.equal((await identify(nueva.captura)).id_cliente, cliente.id_cliente, 'se reconocen las muestras nuevas');
     assert.equal((await identify(vieja.captura)).id_cliente, null, 'las muestras anteriores ya no se usan');
+  });
+
+  // Feature 006 (R-02): una carga de la caché que empezó antes de la revocación no debe guardar
+  // el rostro ya eliminado
+  it('una_carga_de_cache_iniciada_antes_de_una_baja_no_reintroduce_el_rostro', async () => {
+    const admin = await createUser({ rol: 'administrador' });
+    const cliente = await clienteVigente();
+    const cara = nuevaCara();
+    await register(cliente.id_cliente, cara.muestras);
+    clearFaceCache();
+
+    // Carga lenta simulada: la primera lectura vio la base antes de la revocación (con el rostro)
+    // y no termina hasta después de ella; las lecturas siguientes ya ven la base sin el rostro
+    let terminarCarga;
+    const revocado = new Promise((resolve) => {
+      terminarCarga = resolve;
+    });
+    let lecturas = 0;
+    const loadCandidates = async () => {
+      lecturas += 1;
+      if (lecturas > 1) return [];
+      await revocado;
+      return [{ id_cliente: cliente.id_cliente, muestras: cara.muestras }];
+    };
+
+    const pendiente = identify(cara.captura, { loadCandidates });
+    await revokeBiometricConsent(cliente.id_cliente, { motivo: 'Prueba de carrera' }, admin);
+    terminarCarga();
+    await pendiente;
+
+    assert.equal((await identify(cara.captura)).id_cliente, null, 'el rostro revocado no vuelve a la caché');
   });
 
   it('clearFaceCache_vacia_la_cache', async () => {

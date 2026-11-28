@@ -2,12 +2,19 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { getClient } from '../api/clients.js';
 import { registerFace } from '../api/faces.js';
+import { grantBiometricConsent } from '../api/consents.js';
+import { getPrivacyNotice } from '../api/privacyNotice.js';
 import CameraView from '../components/CameraView.jsx';
 import Message from '../components/Message.jsx';
+import PrivacyLink from '../components/PrivacyLink.jsx';
+import { formatShortDate } from '../utils/dates.js';
 import { analyzeFrame, loadFaceEngine } from '../face/faceEngine.js';
 import { FACE_MODEL_VERSION } from '../face/humanConfig.js';
 
 const REQUIRED_SAMPLES = 3;
+
+// El consentimiento de datos personales puede ser de cualquier versión; el biométrico, de la vigente
+const PERSONAL_OK = ['vigente', 'por_actualizar'];
 
 export default function FaceRegister() {
   const { id } = useParams();
@@ -15,7 +22,10 @@ export default function FaceRegister() {
   const [client, setClient] = useState(null);
   const [video, setVideo] = useState(null);
   const [engineReady, setEngineReady] = useState(false);
-  const [consent, setConsent] = useState(false);
+  const [aviso, setAviso] = useState(null);
+  // Consentimiento biométrico vigente de la versión actual; sin él no se monta la cámara (FR-008)
+  const [biometric, setBiometric] = useState(null);
+  const [consentChecked, setConsentChecked] = useState(false);
   const [samples, setSamples] = useState([]);
   const [hint, setHint] = useState('');
   const [message, setMessage] = useState({ type: 'success', text: '' });
@@ -23,7 +33,14 @@ export default function FaceRegister() {
 
   useEffect(() => {
     getClient(id)
-      .then(setClient)
+      .then((datos) => {
+        setClient(datos);
+        const actual = datos.consentimientos?.datos_biometricos;
+        setBiometric(actual?.estado === 'vigente' ? actual : null);
+      })
+      .catch((error) => setMessage({ type: 'error', text: error.message }));
+    getPrivacyNotice()
+      .then(setAviso)
       .catch((error) => setMessage({ type: 'error', text: error.message }));
     loadFaceEngine()
       .then(() => setEngineReady(true))
@@ -48,6 +65,19 @@ export default function FaceRegister() {
     }
   };
 
+  const grantConsent = async () => {
+    setWorking(true);
+    setMessage({ type: 'success', text: '' });
+    try {
+      setBiometric(await grantBiometricConsent(id, aviso.version));
+    } catch (error) {
+      setMessage({ type: 'error', text: error.message });
+      if (error.code === 'PRIVACY_NOTICE_OUTDATED') getPrivacyNotice().then(setAviso).catch(() => {});
+    } finally {
+      setWorking(false);
+    }
+  };
+
   const save = async () => {
     setWorking(true);
     setMessage({ type: 'success', text: '' });
@@ -57,12 +87,14 @@ export default function FaceRegister() {
     } catch (error) {
       setMessage({ type: 'error', text: error.message });
       setSamples([]);
+      if (error.code === 'CONSENT_REQUIRED') setBiometric(null);
     } finally {
       setWorking(false);
     }
   };
 
-  const ready = engineReady && video && consent;
+  const personalOk = PERSONAL_OK.includes(client?.consentimientos?.datos_personales?.estado);
+  const ready = engineReady && video && biometric;
   const complete = samples.length >= REQUIRED_SAMPLES;
 
   return (
@@ -75,17 +107,44 @@ export default function FaceRegister() {
         </p>
       )}
 
-      <div className="field field-check">
-        <input id="consentimiento" type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
-        <label htmlFor="consentimiento">El cliente dio su consentimiento para registrar su información facial</label>
-      </div>
-      <p className="field-hint">
-        Solo se guarda una representación numérica cifrada del rostro, nunca fotografías. Se usa únicamente para el
-        control de acceso.
-      </p>
+      {client && !personalOk && (
+        <div className="consent-box">
+          <p className="message message-warning" role="status">
+            El cliente debe aceptar primero el aviso de privacidad.
+          </p>
+          <Link to={`/clients/${id}/edit`}>Editar el cliente</Link>
+        </div>
+      )}
 
-      <CameraView onReady={setVideo} />
-      {!engineReady && !message.text && <p role="status">Preparando la cámara…</p>}
+      {client && personalOk && (
+        <div className="consent-box">
+          <label htmlFor="consentimiento">
+            <input
+              id="consentimiento"
+              type="checkbox"
+              checked={Boolean(biometric) || consentChecked}
+              disabled={Boolean(biometric)}
+              onChange={(event) => setConsentChecked(event.target.checked)}
+            />
+            <span>El cliente autoriza expresamente el tratamiento de sus datos biométricos</span>
+          </label>
+          <p className="field-hint">
+            Solo se guarda una representación numérica cifrada del rostro, nunca fotografías. Se usa únicamente para el
+            control de acceso.
+          </p>
+          {biometric ? (
+            <p role="status">Consentimiento registrado el {formatShortDate(biometric.aceptado_en)}.</p>
+          ) : (
+            <button type="button" className="btn" onClick={grantConsent} disabled={!consentChecked || !aviso || working}>
+              Registrar consentimiento y activar cámara
+            </button>
+          )}
+          <PrivacyLink>Leer el aviso de privacidad</PrivacyLink>
+        </div>
+      )}
+
+      {biometric && <CameraView onReady={setVideo} />}
+      {biometric && !engineReady && !message.text && <p role="status">Preparando la cámara…</p>}
 
       <p role="status">
         Capturas válidas: {Math.min(samples.length, REQUIRED_SAMPLES)}/{REQUIRED_SAMPLES}

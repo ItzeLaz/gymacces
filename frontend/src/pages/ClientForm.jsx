@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { createClient, getClient, updateClient } from '../api/clients.js';
 import { fieldErrors } from '../api/client.js';
+import { getPrivacyNotice } from '../api/privacyNotice.js';
 import Message from '../components/Message.jsx';
+import PrivacyLink from '../components/PrivacyLink.jsx';
 
 const EMPTY = { nombre: '', apellido: '', telefono: '', correo: '', direccion: '' };
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -39,21 +41,38 @@ export default function ClientForm() {
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState({ type: 'success', text: '' });
   const [saving, setSaving] = useState(false);
+  // Aviso vigente y aceptación del cliente (feature 006, US2)
+  const [aviso, setAviso] = useState(null);
+  const [acepta, setAcepta] = useState(false);
+  const [personalVigente, setPersonalVigente] = useState(false);
+
+  const loadNotice = () =>
+    getPrivacyNotice()
+      .then(setAviso)
+      .catch((error) => setMessage({ type: 'error', text: error.message }));
+
+  useEffect(() => {
+    loadNotice();
+  }, []);
 
   useEffect(() => {
     if (!isEdit) return;
     getClient(id)
-      .then((cliente) =>
+      .then((cliente) => {
         setForm({
           nombre: cliente.nombre,
           apellido: cliente.apellido,
           telefono: cliente.telefono ?? '',
           correo: cliente.correo ?? '',
           direccion: cliente.direccion ?? '',
-        }),
-      )
+        });
+        setPersonalVigente(cliente.consentimientos?.datos_personales?.estado === 'vigente');
+      })
       .catch((error) => setMessage({ type: 'error', text: error.message }));
   }, [id, isEdit]);
+
+  // En el alta siempre se pide; en la edición, solo si el cliente no tiene el vigente aceptado
+  const askConsent = !isEdit || !personalVigente;
 
   const update = (name) => (event) => setForm((current) => ({ ...current, [name]: event.target.value }));
 
@@ -75,6 +94,10 @@ export default function ClientForm() {
       if (!payload.correo) delete payload.correo;
       if (!payload.direccion) delete payload.direccion;
     }
+    if (askConsent && acepta && aviso) {
+      payload.acepta_aviso = true;
+      payload.version_aviso = aviso.version;
+    }
 
     setSaving(true);
     try {
@@ -84,9 +107,15 @@ export default function ClientForm() {
         text: isEdit ? 'Cliente actualizado correctamente.' : 'Cliente registrado correctamente.',
       });
       if (!isEdit) navigate(`/clients/${saved.id_cliente}`, { state: { message: 'Cliente registrado correctamente.' } });
+      if (isEdit && payload.acepta_aviso) setPersonalVigente(true);
     } catch (error) {
       setErrors(fieldErrors(error));
       setMessage({ type: 'error', text: error.message });
+      // El aviso cambió mientras se capturaba: se recarga y se vuelve a pedir la casilla
+      if (error.code === 'PRIVACY_NOTICE_OUTDATED') {
+        setAcepta(false);
+        loadNotice();
+      }
     } finally {
       setSaving(false);
     }
@@ -119,8 +148,25 @@ export default function ClientForm() {
           </div>
         ))}
 
+        {askConsent && (
+          <div className="consent-box">
+            {isEdit && <p>Este cliente no ha aceptado el aviso de privacidad vigente.</p>}
+            <label htmlFor="acepta_aviso">
+              <input
+                id="acepta_aviso"
+                type="checkbox"
+                checked={acepta}
+                disabled={!aviso}
+                onChange={(event) => setAcepta(event.target.checked)}
+              />
+              <span>El cliente leyó y acepta el aviso de privacidad (versión {aviso?.version ?? '…'})</span>
+            </label>
+            <PrivacyLink>Leer el aviso de privacidad</PrivacyLink>
+          </div>
+        )}
+
         <div className="actions">
-          <button type="submit" className="btn" disabled={saving}>
+          <button type="submit" className="btn" disabled={saving || (!isEdit && !acepta)}>
             {saving ? 'Guardando…' : 'Guardar'}
           </button>
           <button

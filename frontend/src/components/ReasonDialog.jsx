@@ -1,7 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 
 // Confirmación que exige escribir un motivo (suspender, cancelar, anular; FR-046)
-export default function ReasonDialog({ open, title, message, confirmLabel = 'Confirmar', onConfirm, onCancel, busy = false }) {
+export default function ReasonDialog({
+  open,
+  title,
+  message,
+  confirmLabel = 'Confirmar',
+  minLength = 1,
+  onConfirm,
+  onCancel,
+  busy = false,
+}) {
   const [motivo, setMotivo] = useState('');
   const [error, setError] = useState('');
   const inputRef = useRef(null);
@@ -23,8 +32,8 @@ export default function ReasonDialog({ open, title, message, confirmLabel = 'Con
   const handleSubmit = (event) => {
     event.preventDefault();
     const text = motivo.trim();
-    if (!text || text.length > 255) {
-      setError('Escribe un motivo de entre 1 y 255 caracteres.');
+    if (text.length < minLength || text.length > 255) {
+      setError(`Escribe un motivo de entre ${minLength} y 255 caracteres.`);
       return;
     }
     onConfirm(text);

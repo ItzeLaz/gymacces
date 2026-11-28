@@ -4,7 +4,7 @@ import request from 'supertest';
 import { app } from '../src/app.js';
 import { addDays, today } from '../src/utils/dates.js';
 import { FACE_MODEL_VERSION } from '../src/utils/faceMatching.js';
-import { resetTestDatabase, createUser, createClient, createClientUser, closePool } from './helpers/db.js';
+import { resetTestDatabase, createUser, createClient, createClientUser, closePool, grantFaceConsents } from './helpers/db.js';
 import {
   createAccess,
   createMembership,
@@ -71,6 +71,7 @@ describe('seguridad del dashboard', () => {
       fecha_fin: addDays(hoy, 2),
     });
     await createPayment({ id_cliente: cliente.id_cliente, id_membresia: membresia.id_membresia, monto: '100.00' });
+    await grantFaceConsents(cliente.id_cliente);
     await request(app)
       .put(`/api/clients/${cliente.id_cliente}/face`)
       .set(bearer(tokens.recepcionista))

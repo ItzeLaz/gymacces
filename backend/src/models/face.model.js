@@ -44,3 +44,10 @@ export async function listActiveEncrypted(connection = pool) {
   );
   return rows;
 }
+
+// Eliminación física de toda la información facial del cliente al revocar su consentimiento
+// biométrico (feature 006, FR-014). Ninguna llave foránea apunta a "rostros". Devuelve las filas borradas.
+export async function deleteByClient(idCliente, connection) {
+  const [result] = await connection.execute('DELETE FROM rostros WHERE id_cliente = ?', [idCliente]);
+  return result.affectedRows;
+}

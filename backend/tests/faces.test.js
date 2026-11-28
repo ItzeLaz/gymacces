@@ -4,7 +4,7 @@ import request from 'supertest';
 import { app } from '../src/app.js';
 import { pool } from '../src/config/db.js';
 import { FACE_MODEL_VERSION } from '../src/utils/faceMatching.js';
-import { resetTestDatabase, createUser, createClient, createClientUser, closePool } from './helpers/db.js';
+import { resetTestDatabase, createUser, createClient, createClientUser, closePool, grantFaceConsents } from './helpers/db.js';
 import { nearDescriptor, sampleSet, syntheticDescriptor } from './helpers/factories.js';
 import { tokenFor, bearer } from './helpers/auth.js';
 
@@ -34,8 +34,11 @@ describe('registro de información facial', () => {
   after(closePool);
 
   const body = (muestras, extra = {}) => ({ consentimiento: true, version_modelo: FACE_MODEL_VERSION, muestras, ...extra });
-  const put = (idCliente, payload, token = recepToken) =>
-    request(app).put(`/api/clients/${idCliente}/face`).set(bearer(token)).send(payload);
+  // Desde la feature 006 el registro facial exige los consentimientos vigentes
+  const put = async (idCliente, payload, token = recepToken) => {
+    await grantFaceConsents(idCliente);
+    return request(app).put(`/api/clients/${idCliente}/face`).set(bearer(token)).send(payload);
+  };
 
   it('registra_rostro_con_consentimiento_y_solo_devuelve_el_estado', async () => {
     const cliente = await createClient();
