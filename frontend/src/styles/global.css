@@ -356,6 +356,26 @@ section + .card {
   margin-bottom: var(--space-3);
 }
 
+/* Membresía por vencer (feature 005, FR-009): fondo ámbar; el texto "Por vencer" o los días
+   restantes acompañan siempre al color (principio XIV). El texto claro sobre el fondo oscuro
+   translúcido mantiene un contraste mayor a 4.5:1. */
+.table tbody tr.row-warning td {
+  background: var(--color-warning-bg);
+}
+
+.table tbody tr.row-warning td:first-child {
+  box-shadow: inset 3px 0 0 var(--color-warning-text);
+}
+
+.badge-por_vencer {
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+
+.expiring-alerts {
+  margin-bottom: var(--space-4);
+}
+
 /* Franja de hora pico: además del color lleva el texto "Hora pico" (principio XIV) */
 .table tbody tr.row-highlight td {
   background: var(--accent-orange-soft);

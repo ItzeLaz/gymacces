@@ -47,6 +47,9 @@ describe('acceso al dashboard según el rol', () => {
       </MemoryRouter>,
     );
     expect(screen.getByText('Hola, Ana')).toBeInTheDocument();
-    expect(globalThis.fetch).not.toHaveBeenCalled();
+    // Solo pide las alertas de vencimiento (feature 005, historia 3), nunca el dashboard
+    const rutas = globalThis.fetch.mock.calls.map(([url]) => new URL(url).pathname);
+    expect(rutas).not.toContain('/api/dashboard');
+    expect(rutas).toEqual(['/api/memberships/expiring']);
   });
 });

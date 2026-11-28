@@ -8,6 +8,7 @@ const LABELS = {
   suspendida: 'Suspendida',
   cancelada: 'Cancelada',
   por_iniciar: 'Por iniciar',
+  por_vencer: 'Por vencer',
   pagada: 'Pagada',
   parcial: 'Pago parcial',
   pendiente: 'Pago pendiente',
