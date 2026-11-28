@@ -351,14 +351,14 @@ pantalla; el CSV se abre en Excel con tildes correctas y tiene una fila por regi
 
 ### Pruebas de la historia 4 (escribir primero y comprobar que fallan) ⚠️
 
-- [ ] T055 [US4] Crear `backend/tests/reports-export.test.js` con la prueba `exporta_el_detalle_completo_sin_paginar_y_con_meta`: con 120 pagos, `GET /reports/financial/export?formato=csv` devuelve los 120 en `detalle`, los mismos totales que `GET /reports/financial` y `meta` con `total`, `formato: 'csv'`, `generado_en`, `generado_por: { id_usuario, nombre }` e `incluye_detalle: true`. Lo mismo con `GET /reports/access/export`. **Atiende**: US4-1, US4-7, contracts. **Verificación**: `npm test` en rojo.
-- [ ] T056 [US4] Prueba en `reports-export.test.js`: `valida_el_formato_de_exportacion`. Sin `formato` o con `formato=xlsx` → 400 `El formato debe ser "pdf" o "csv".`. **Atiende**: contracts. **Verificación**: `npm test` en rojo.
-- [ ] T057 [US4] Prueba en `reports-export.test.js`: `el_pdf_omite_el_detalle_con_mas_de_5000_registros`. Con 5 001 accesos en el periodo, insertados en lote con `pool.query('INSERT ... VALUES ?')`:
+- [X] T055 [US4] Crear `backend/tests/reports-export.test.js` con la prueba `exporta_el_detalle_completo_sin_paginar_y_con_meta`: con 120 pagos, `GET /reports/financial/export?formato=csv` devuelve los 120 en `detalle`, los mismos totales que `GET /reports/financial` y `meta` con `total`, `formato: 'csv'`, `generado_en`, `generado_por: { id_usuario, nombre }` e `incluye_detalle: true`. Lo mismo con `GET /reports/access/export`. **Atiende**: US4-1, US4-7, contracts. **Verificación**: `npm test` en rojo.
+- [X] T056 [US4] Prueba en `reports-export.test.js`: `valida_el_formato_de_exportacion`. Sin `formato` o con `formato=xlsx` → 400 `El formato debe ser "pdf" o "csv".`. **Atiende**: contracts. **Verificación**: `npm test` en rojo.
+- [X] T057 [US4] Prueba en `reports-export.test.js`: `el_pdf_omite_el_detalle_con_mas_de_5000_registros`. Con 5 001 accesos en el periodo, insertados en lote con `pool.query('INSERT ... VALUES ?')`:
   - `formato=pdf` → `detalle: []`, `incluye_detalle: false` y `meta.total: 5001`.
   - `formato=csv` → los 5 001 registros.
 
   **Atiende**: US4-12, FR-007. **Verificación**: `npm test` en rojo.
-- [ ] T058 [US4] Probar el límite del CSV sin insertar 100 001 filas. `mock.method` no sirve aquí: el objeto de un `import * as` en ES Modules es de solo lectura, y el proyecto solo usa `mock.method` sobre `console`. Por eso se prueba una función pura:
+- [X] T058 [US4] Probar el límite del CSV sin insertar 100 001 filas. `mock.method` no sirve aquí: el objeto de un `import * as` en ES Modules es de solo lectura, y el proyecto solo usa `mock.method` sobre `console`. Por eso se prueba una función pura:
   - Crear `backend/tests/reports-limits.unit.test.js` con la prueba `decide_el_contenido_de_la_exportacion_segun_el_numero_de_registros`, sobre `checkExportLimit(total, formato)` exportada por `reports.service.js` (T064):
     - `(5000, 'pdf')` → `{ incluye_detalle: true }`.
     - `(5001, 'pdf')` y `(100001, 'pdf')` → `{ incluye_detalle: false }`.
@@ -368,9 +368,9 @@ pantalla; el CSV se abre en Excel con tildes correctas y tiene una fila por regi
   - Agregar a `reports-export.test.js` la prueba `un_csv_rechazado_por_tamano_no_se_audita`: con un límite menor pasado como opción `{ csvLimit: 3 }` a `exportAccessReport` (llamada directa al servicio con 4 accesos sembrados), se lanza el 422 y no hay filas nuevas en `auditoria`.
 
   **Atiende**: US4-13, FR-007, FR-010. **Verificación**: `npm test` en rojo.
-- [ ] T059 [US4] Prueba en `reports-export.test.js`: `registra_auditoria_de_cada_exportacion`. Cada `export` agrega una fila `reporte.exportar` con `entidad = 'reportes'`, `id_registro = 0` y una descripción con el tipo ("Ingresos" o "Accesos"), el formato en mayúsculas y el periodo, sin montos ni nombres. **Atiende**: US4-10, FR-010. **Verificación**: `npm test` en rojo.
-- [ ] T060 [P] [US4] Agregar a `backend/tests/reports-security.test.js` la prueba `solo_el_administrador_exporta_reportes`: recepcionista, entrenador y cliente → 403 en las dos rutas `/export`, sin filas nuevas en `auditoria`. **Atiende**: US4-11, SC-004. **Verificación**: `npm test` en rojo.
-- [ ] T061 [P] [US4] Crear `frontend/src/tests/csv.test.js` con estas pruebas:
+- [X] T059 [US4] Prueba en `reports-export.test.js`: `registra_auditoria_de_cada_exportacion`. Cada `export` agrega una fila `reporte.exportar` con `entidad = 'reportes'`, `id_registro = 0` y una descripción con el tipo ("Ingresos" o "Accesos"), el formato en mayúsculas y el periodo, sin montos ni nombres. **Atiende**: US4-10, FR-010. **Verificación**: `npm test` en rojo.
+- [X] T060 [P] [US4] Agregar a `backend/tests/reports-security.test.js` la prueba `solo_el_administrador_exporta_reportes`: recepcionista, entrenador y cliente → 403 en las dos rutas `/export`, sin filas nuevas en `auditoria`. **Atiende**: US4-11, SC-004. **Verificación**: `npm test` en rojo.
+- [X] T061 [P] [US4] Crear `frontend/src/tests/csv.test.js` con estas pruebas:
   - `agrega_bom_utf8_y_fin_de_linea_crlf`.
   - `escapa_comillas_comas_y_saltos_de_linea`.
   - `neutraliza_campos_que_empiezan_con_igual_mas_menos_arroba_tab_o_retorno`: antepone `'`.
@@ -380,7 +380,7 @@ pantalla; el CSV se abre en Excel con tildes correctas y tiene una fila por regi
   - `no_incluye_filas_de_totales`.
 
   **Atiende**: US4-4, US4-5, R-04, data-model 4. **Verificación**: `cd frontend && npm test` en rojo.
-- [ ] T062 [P] [US4] Crear `frontend/src/tests/reportPdf.test.js`, que genera el PDF con `compress: false` y lee el texto con `doc.output()`, con estas pruebas:
+- [X] T062 [P] [US4] Crear `frontend/src/tests/reportPdf.test.js`, que genera el PDF con `compress: false` y lee el texto con `doc.output()`, con estas pruebas:
   - `incluye_encabezado_gymaccess_periodo_filtros_fecha_y_usuario`.
   - `incluye_total_y_desgloses_del_reporte_de_ingresos`.
   - `incluye_totales_motivos_y_franjas_con_hora_pico_del_reporte_de_accesos`.
@@ -388,7 +388,7 @@ pantalla; el CSV se abre en Excel con tildes correctas y tiene una fila por regi
   - `con_mas_de_5000_registros_agrega_la_nota_y_omite_el_detalle`: la nota es "El detalle tiene 5001 registros; descárgalo en CSV".
 
   **Atiende**: US4-1, US4-2, US4-3, US4-12, R-05. **Verificación**: `cd frontend && npm test` en rojo.
-- [ ] T063 [US4] Agregar a `frontend/src/tests/Reports.test.jsx` estas pruebas:
+- [X] T063 [US4] Agregar a `frontend/src/tests/Reports.test.jsx` estas pruebas:
   - `los_botones_de_exportacion_se_desactivan_sin_registros`.
   - `desactiva_exportar_csv_con_mas_de_100000_registros_y_muestra_el_mensaje`.
   - `nombra_el_archivo_con_el_tipo_y_el_periodo`: con `download.js` simulado, el nombre es `reporte-ingresos_2026-11-01_2026-11-30.pdf`.
@@ -398,7 +398,7 @@ pantalla; el CSV se abre en Excel con tildes correctas y tiene una fila por regi
 
 ### Implementación de la historia 4
 
-- [ ] T064 [US4] En `backend/src/services/reports.service.js`, exportar `PDF_DETAIL_LIMIT = 5000`, `CSV_DETAIL_LIMIT = 100000` y la función pura `checkExportLimit(total, formato, { pdfLimit = PDF_DETAIL_LIMIT, csvLimit = CSV_DETAIL_LIMIT } = {})`:
+- [X] T064 [US4] En `backend/src/services/reports.service.js`, exportar `PDF_DETAIL_LIMIT = 5000`, `CSV_DETAIL_LIMIT = 100000` y la función pura `checkExportLimit(total, formato, { pdfLimit = PDF_DETAIL_LIMIT, csvLimit = CSV_DETAIL_LIMIT } = {})`:
   - Con CSV y `total > csvLimit`, lanza `businessRule('El reporte tiene demasiados registros para exportar. Reduce el periodo.')`.
   - En otro caso devuelve `{ incluye_detalle }`: `false` con PDF y `total > pdfLimit`, y `true` en los demás casos.
 
@@ -411,14 +411,14 @@ pantalla; el CSV se abre en Excel con tildes correctas y tiene una fila por regi
   6. Devuelven `meta: { total, formato, generado_en, generado_por: { id_usuario, nombre }, incluye_detalle }`.
 
   **Atiende**: US4-7, US4-9, US4-10, US4-12, US4-13, FR-007, FR-010. **Verificación**: T055 a T059 en verde después de T065.
-- [ ] T065 [US4] Agregar `GET /financial/export` y `GET /access/export` a `reports.routes.js`, con los validadores de cada reporte más `formatQuery()` y sin paginación. Declararlos antes de cualquier ruta con parámetros. Agregar `financialExport` y `accessExport` a `reports.controller.js`. **Atiende**: contracts. **Verificación**: T055 a T060 en verde.
-- [ ] T066 [P] [US4] Crear `frontend/src/utils/csv.js`. Exporta:
+- [X] T065 [US4] Agregar `GET /financial/export` y `GET /access/export` a `reports.routes.js`, con los validadores de cada reporte más `formatQuery()` y sin paginación. Declararlos antes de cualquier ruta con parámetros. Agregar `financialExport` y `accessExport` a `reports.controller.js`. **Atiende**: contracts. **Verificación**: T055 a T060 en verde.
+- [X] T066 [P] [US4] Crear `frontend/src/utils/csv.js`. Exporta:
   - `toCsv(headers, rows)`: BOM `﻿`, separador coma, fin de línea `\r\n`, comillas dobles cuando haga falta (las comillas internas se duplican) y `'` antepuesto a los valores que empiezan con `=`, `+`, `-`, `@`, `\t` o `\r`.
   - `financialCsv(data)` y `accessCsv(data)`, con las columnas y formatos de data-model 4: fecha `AAAA-MM-DD HH:MM` en la hora del gimnasio, cliente "Nombre Apellido" o "No identificado", resultado "Autorizado" o "Rechazado" y etiquetas de motivo de `ACCESS_REASON_LABELS`.
 
   **Atiende**: US4-4, US4-5, R-04. **Verificación**: T061 en verde.
-- [ ] T067 [P] [US4] Crear `frontend/src/utils/download.js` con `downloadBlob(blob, filename)`: crea un objeto URL con `URL.createObjectURL`, usa un enlace temporal con el atributo `download`, lo quita del documento y revoca la URL. Crear también `reportFilename(tipo, desde, hasta, ext)`, que devuelve `reporte-<ingresos|accesos>_<desde>_<hasta>.<ext>`. **Atiende**: US4-6, US4-9. **Verificación**: lo usan T063 y T069.
-- [ ] T068 [US4] Crear `frontend/src/utils/reportPdf.js` con `buildFinancialPdf(data, meta, filtros)` y `buildAccessPdf(data, meta, filtros)`:
+- [X] T067 [P] [US4] Crear `frontend/src/utils/download.js` con `downloadBlob(blob, filename)`: crea un objeto URL con `URL.createObjectURL`, usa un enlace temporal con el atributo `download`, lo quita del documento y revoca la URL. Crear también `reportFilename(tipo, desde, hasta, ext)`, que devuelve `reporte-<ingresos|accesos>_<desde>_<hasta>.<ext>`. **Atiende**: US4-6, US4-9. **Verificación**: lo usan T063 y T069.
+- [X] T068 [US4] Crear `frontend/src/utils/reportPdf.js` con `buildFinancialPdf(data, meta, filtros)` y `buildAccessPdf(data, meta, filtros)`:
   - Importan `jspdf` y `jspdf-autotable` con `await import(...)`, solo al usarse.
   - Encabezado: "GymAccess", nombre del reporte, periodo, filtros aplicados, `generado_en` en hora local y `generado_por.nombre`.
   - Contenido: tarjetas de totales; tablas de desgloses (método y tipo, o motivos y 24 franjas con "Hora pico"); detalle con `autoTable` si `meta.incluye_detalle`, o la nota "El detalle tiene N registros; descárgalo en CSV".
@@ -426,7 +426,7 @@ pantalla; el CSV se abre en Excel con tildes correctas y tiene una fila por regi
   - Devuelven el `Blob` del PDF y aceptan la opción `{ compress }` para las pruebas.
 
   **Atiende**: US4-1, US4-2, US4-3, US4-12, R-04, R-05. **Verificación**: T062 en verde.
-- [ ] T069 [US4] Agregar a las dos pestañas de `frontend/src/pages/Reports.jsx` los botones **Exportar PDF** y **Exportar CSV**:
+- [X] T069 [US4] Agregar a las dos pestañas de `frontend/src/pages/Reports.jsx` los botones **Exportar PDF** y **Exportar CSV**:
   - Llaman a `exportFinancialReport` o `exportAccessReport` con los filtros del reporte generado y `formato`, construyen el archivo con `reportPdf.js` o `csv.js` y lo descargan con `downloadBlob(reportFilename(...))`.
   - Se desactivan mientras se genera el archivo y cuando `meta.total === 0`.
   - "Exportar CSV" se desactiva y muestra "El reporte tiene demasiados registros para exportar. Reduce el periodo." cuando `meta.total > 100000`.

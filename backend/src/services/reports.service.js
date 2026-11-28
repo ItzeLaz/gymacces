@@ -3,7 +3,7 @@ import * as clientModel from '../models/client.model.js';
 import { pool } from '../config/db.js';
 import { AUDIT_ACTIONS, record } from './audit.service.js';
 import { ACCESS_REASONS } from '../utils/accessReasons.js';
-import { notFound } from '../utils/AppError.js';
+import { businessRule, notFound } from '../utils/AppError.js';
 import { formatAmount } from '../utils/money.js';
 import { PAYMENT_METHODS } from '../validators/reports.validator.js';
 
@@ -11,6 +11,28 @@ import { PAYMENT_METHODS } from '../validators/reports.validator.js';
 // (feature 005, research R-06). Los reportes son de solo lectura.
 
 export const DEFAULT_REPORT_LIMIT = 50;
+
+// Límites de exportación (feature 005, FR-007, research R-05): el PDF incluye el detalle hasta
+// 5 000 registros; el CSV hasta 100 000.
+export const PDF_DETAIL_LIMIT = 5000;
+export const CSV_DETAIL_LIMIT = 100000;
+const TOO_MANY_ROWS = 'El reporte tiene demasiados registros para exportar. Reduce el periodo.';
+
+// Función pura para poder probar los límites sin insertar 100 001 filas (T058)
+export function checkExportLimit(total, formato, { pdfLimit = PDF_DETAIL_LIMIT, csvLimit = CSV_DETAIL_LIMIT } = {}) {
+  if (formato === 'csv' && total > csvLimit) throw businessRule(TOO_MANY_ROWS);
+  return { incluye_detalle: !(formato === 'pdf' && total > pdfLimit) };
+}
+
+function exportMeta(total, formato, user, incluyeDetalle) {
+  return {
+    total,
+    formato,
+    generado_en: new Date().toISOString(),
+    generado_por: { id_usuario: user.id_usuario, nombre: user.nombre },
+    incluye_detalle: incluyeDetalle,
+  };
+}
 
 // ---------- Reporte financiero ----------
 
@@ -133,5 +155,48 @@ export async function getAccessReport({ desde, hasta, id_cliente = null, resulta
   return {
     data: { ...resumen, detalle: filas.map(accessRow) },
     meta: { page, limit, total: resumen.totales.total },
+  };
+}
+
+// ---------- Exportación ----------
+// Se valida el límite antes de auditar: un CSV rechazado no deja auditoría (FR-010)
+
+export async function exportFinancialReport({ desde, hasta, metodo_pago = null }, formato, user, limites = {}) {
+  const filtros = { desde, hasta, metodo_pago };
+  const resumen = await financialSummary(filtros);
+  const { incluye_detalle: incluyeDetalle } = checkExportLimit(resumen.cantidad, formato, limites);
+  const filas = incluyeDetalle ? await reportModel.listAllPayments(filtros) : [];
+  await record(
+    pool,
+    user,
+    AUDIT_ACTIONS.REPORT_EXPORT,
+    'reportes',
+    0,
+    `Ingresos ${formato.toUpperCase()} ${desde} a ${hasta}; método: ${metodo_pago ?? 'todos'}`,
+  );
+  return {
+    data: { ...resumen, detalle: filas.map(paymentRow) },
+    meta: exportMeta(resumen.cantidad, formato, user, incluyeDetalle),
+  };
+}
+
+export async function exportAccessReport({ desde, hasta, id_cliente = null, resultado = null }, formato, user, limites = {}) {
+  await ensureClientExists(id_cliente);
+  const filtros = { desde, hasta, id_cliente, resultado };
+  const resumen = await accessSummary(filtros);
+  const { incluye_detalle: incluyeDetalle } = checkExportLimit(resumen.totales.total, formato, limites);
+  const filas = incluyeDetalle ? await reportModel.listAllAccesses(filtros) : [];
+  // Solo el id del cliente, nunca su nombre (FR-010)
+  await record(
+    pool,
+    user,
+    AUDIT_ACTIONS.REPORT_EXPORT,
+    'reportes',
+    0,
+    `Accesos ${formato.toUpperCase()} ${desde} a ${hasta}; cliente: ${id_cliente ?? 'todos'}; resultado: ${resultado ?? 'todos'}`,
+  );
+  return {
+    data: { ...resumen, detalle: filas.map(accessRow) },
+    meta: exportMeta(resumen.totales.total, formato, user, incluyeDetalle),
   };
 }

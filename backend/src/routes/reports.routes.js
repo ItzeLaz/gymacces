@@ -6,6 +6,7 @@ import { validate } from '../middlewares/validate.js';
 import { ROLES } from '../utils/roles.js';
 import {
   accessFiltersQuery,
+  formatQuery,
   paymentMethodQuery,
   reportPagination,
   reportPeriodQuery,
@@ -32,4 +33,23 @@ reportsRouter.get(
   reportPagination(),
   validate,
   reportsController.access,
+);
+
+// Exportación: mismos filtros más el formato, sin paginación (historia 4)
+reportsRouter.get(
+  '/financial/export',
+  reportPeriodQuery(),
+  paymentMethodQuery(),
+  formatQuery(),
+  validate,
+  reportsController.financialExport,
+);
+
+reportsRouter.get(
+  '/access/export',
+  reportPeriodQuery(),
+  accessFiltersQuery(),
+  formatQuery(),
+  validate,
+  reportsController.accessExport,
 );

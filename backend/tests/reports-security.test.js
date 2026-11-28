@@ -2,6 +2,7 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
 import { app } from '../src/app.js';
+import { pool } from '../src/config/db.js';
 import { resetTestDatabase, createUser, createClientUser, closePool } from './helpers/db.js';
 import { tokenFor, bearer } from './helpers/auth.js';
 
@@ -38,5 +39,13 @@ describe('permisos de los reportes', () => {
 
   it('solo_el_administrador_consulta_el_reporte_de_accesos', async () => {
     await expectForbidden(`/api/reports/access?${PERIODO}`);
+  });
+
+  it('solo_el_administrador_exporta_reportes', async () => {
+    await pool.execute('DELETE FROM auditoria');
+    await expectForbidden(`/api/reports/financial/export?${PERIODO}&formato=pdf`);
+    await expectForbidden(`/api/reports/access/export?${PERIODO}&formato=csv`);
+    const [filas] = await pool.execute('SELECT COUNT(*) AS total FROM auditoria');
+    assert.equal(Number(filas[0].total), 0, 'un intento sin permiso no deja auditoría');
   });
 });
