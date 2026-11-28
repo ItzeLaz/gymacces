@@ -713,7 +713,7 @@ cifras en local.
   `cd frontend && npm run build`. Anotar los totales. **Atiende**: SC-008. **Verificación**: todo
   en verde.
   **Resultado (2026-11-28)**: backend 396 de 396, frontend 134 de 134 y build correcto (con el
-  aviso conocido del bloque de más de 500 kB, AU-12 y deuda técnica).
+  aviso conocido del bloque de más de 500 kB, registrado como deuda técnica).
 - [X] T049 En `database/`, ejecutar `npm run db:migrate` (debe decir "ya está al día") y
   `npm run db:check-encoding` sobre `gym_access`, **sin `db:reset`**. Después ejecutar
   `npm run db:backup` y `npm run db:restore -- --file <archivo> --target gym_access_restore
