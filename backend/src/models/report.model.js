@@ -2,7 +2,7 @@ import { pool } from '../config/db.js';
 
 // Consultas de solo lectura de los reportes (feature 005, research R-06 y R-07).
 // Los días se filtran como [desde 00:00:00, hasta + 1 día) para usar los índices por fecha.
-// Nunca seleccionan datos de contacto, datos faciales ni similitud (FR-011).
+// Nunca seleccionan datos de contacto, datos faciales ni el puntaje de coincidencia facial (FR-011).
 
 const IN_RANGE = (column) => `${column} >= ? AND ${column} < DATE_ADD(?, INTERVAL 1 DAY)`;
 const rangeParams = (desde, hasta) => [`${desde} 00:00:00`, hasta];
@@ -83,7 +83,7 @@ export async function listAllPayments(filtros) {
 }
 
 // ---------- Accesos ----------
-// Nunca se selecciona `similitud` (FR-011)
+// Nunca se selecciona el puntaje de coincidencia facial (FR-011)
 
 function accessFilter({ desde, hasta, id_cliente, resultado }) {
   let where = `WHERE ${IN_RANGE('a.fecha_hora')}`;

@@ -82,6 +82,37 @@ describe('los datos biométricos nunca salen del backend', () => {
     }
   });
 
+  // Feature 005 (FR-011, RN-S4-05): las rutas nuevas tampoco exponen la similitud ni secretos
+  it('reportes_exportaciones_y_alertas_no_exponen_datos_biometricos_ni_secretos', async () => {
+    const PROHIBIDAS = ['similitud', 'descriptor_cifrado', 'iv', 'auth_tag', 'muestras', 'password', 'token'];
+    const encontrar = (value, ruta = '$') => {
+      if (Array.isArray(value)) return value.flatMap((item, i) => encontrar(item, `${ruta}[${i}]`));
+      if (value && typeof value === 'object') {
+        return Object.entries(value).flatMap(([key, item]) => [
+          ...(PROHIBIDAS.includes(key) ? [`${ruta}.${key}`] : []),
+          ...encontrar(item, `${ruta}.${key}`),
+        ]);
+      }
+      return [];
+    };
+    const hoy = today();
+    const periodo = `desde=${addDays(hoy, -30)}&hasta=${hoy}`;
+    const urls = [
+      `/api/reports/financial?${periodo}`,
+      `/api/reports/financial/export?${periodo}&formato=csv`,
+      `/api/reports/access?${periodo}`,
+      `/api/reports/access/export?${periodo}&formato=pdf`,
+      '/api/memberships/expiring',
+    ];
+    for (const url of urls) {
+      const response = await request(app).get(url).set(bearer(tokens.administrador));
+      assert.equal(response.status, 200, `${url} debe responder 200`);
+      assert.deepEqual(encontrar(response.body), [], `${url} no debe exponer datos sensibles`);
+    }
+    const accesos = await request(app).get(`/api/reports/access?${periodo}`).set(bearer(tokens.administrador));
+    assert.ok(accesos.body.data.totales.autorizados > 0, 'el reporte debe incluir el acceso con similitud registrada');
+  });
+
   it('la_auditoria_no_contiene_datos_biometricos', async () => {
     const [rows] = await pool.execute("SELECT accion, descripcion FROM auditoria WHERE entidad = 'rostros'");
     assert.ok(rows.length > 0, 'el registro facial debe auditarse');
