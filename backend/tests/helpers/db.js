@@ -1,6 +1,7 @@
 import bcrypt from 'bcrypt';
 import { env } from '../../src/config/env.js';
 import { pool } from '../../src/config/db.js';
+import { clearFaceCache } from '../../src/services/faces.service.js';
 import { resetDatabase } from '../../../database/scripts/reset.js';
 
 let counter = 0;
@@ -10,6 +11,8 @@ const unique = () => `${Date.now().toString(36)}${(counter += 1)}`;
 export async function resetTestDatabase() {
   if (!env.isTest) throw new Error('Las pruebas solo pueden usar la base de pruebas.');
   await resetDatabase(env.db.name, { silent: true });
+  // Ninguna prueba debe ver rostros en memoria de otra (feature 005, research R-02)
+  clearFaceCache();
 }
 
 export async function createClient(datos = {}) {

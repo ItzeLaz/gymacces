@@ -2,6 +2,7 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
 import { app } from '../src/app.js';
+import { clearFaceCache } from '../src/services/faces.service.js';
 import { pool } from '../src/config/db.js';
 import { addDays, today } from '../src/utils/dates.js';
 import { encryptSamples } from '../src/utils/faceCrypto.js';
@@ -39,6 +40,9 @@ describe('identificación facial y validación de acceso', () => {
        VALUES (?, ?, ?, ?, ?, 1, ?)`,
       [idCliente, cifrado.descriptor_cifrado, cifrado.iv, cifrado.auth_tag, FACE_MODEL_VERSION, recep.id_usuario],
     );
+    // La inserción directa no pasa por el servicio: se vacía la caché de rostros para que el
+    // siguiente intento la vuelva a cargar desde la base (feature 005, research R-02)
+    clearFaceCache();
   }
 
   // Cliente con rostro registrado; devuelve también una captura nueva de su rostro

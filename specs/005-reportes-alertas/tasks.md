@@ -450,14 +450,14 @@ los reportes responden rápido con el volumen de referencia.
 
 ### Pruebas de la historia 5 (escribir primero y comprobar que fallan) ⚠️
 
-- [ ] T070 [US5] Crear `backend/tests/face-cache.test.js` con estas pruebas:
+- [X] T070 [US5] Crear `backend/tests/face-cache.test.js` con estas pruebas:
   - `un_rostro_registrado_despues_de_cargar_la_cache_se_identifica`: primero un intento que carga la caché, después `POST /clients/:id/face` y luego un intento con `nearDescriptor` del nuevo rostro → autorizado.
   - `un_rostro_desactivado_deja_de_identificarse`.
   - `reemplazar_un_rostro_usa_las_muestras_nuevas`.
   - `clearFaceCache_vacia_la_cache`.
 
   Usar `sampleSet` y `nearDescriptor` de `tests/helpers/factories.js`. **Atiende**: R-02, FR-012. **Verificación**: la primera prueba falla en cuanto exista la caché sin actualización (se comprueba en rojo implementando primero solo la carga en T073).
-- [ ] T071 [US5] Crear `backend/tests/access-performance.test.js` con la prueba `el_intento_de_acceso_responde_en_menos_de_200_ms_con_1000_rostros`:
+- [X] T071 [US5] Crear `backend/tests/access-performance.test.js` con la prueba `el_intento_de_acceso_responde_en_menos_de_200_ms_con_1000_rostros`:
   - Siembra 1 000 clientes activos con membresía vigente y 1 000 rostros cifrados con `encryptSamples(sampleSet(i))`. Los rostros se insertan uno por uno con `pool.execute`, porque un lote supera `max_allowed_packet` de XAMPP, que es de 1 MB (research R-01).
   - Hace un intento de calentamiento.
   - Mide 20 `POST /access/attempts` con `performance.now()` alrededor de la solicitud de `supertest`.
@@ -466,22 +466,22 @@ los reportes responden rápido con el volumen de referencia.
   **Desviación aceptada en la medición**: US5-1 pide medir "en el servidor, desde que recibe el intento hasta que envía la respuesta". Esta prueba mide desde el cliente de `supertest`, así que también suma la conexión local (loopback) y la serialización del descriptor de 1 024 números. Por eso la medición es **más estricta** que la del criterio: si pasa aquí, también cumple medido en el servidor. Se acepta para no agregar instrumentación de tiempos al backend solo para la prueba. Explicarlo en un comentario de la prueba.
 
   **Atiende**: US5-1, FR-012, SC-006. **Verificación**: `npm test` en rojo con el código actual (unos 770 ms por intento).
-- [ ] T072 [P] [US5] Crear `backend/tests/reports-volume.test.js` con el patrón de `dashboard-volume.test.js` (`bulkInsert` en lotes de 1 000): 1 000 clientes, 3 000 membresías, 10 000 pagos y 100 000 accesos repartidos en 12 meses. Debe exigir que `GET /reports/financial` del mes actual y `GET /reports/access` del mes actual respondan en menos de 2 000 ms. Esta prueba solo mide la API. SC-001 cuenta "desde que pulsa Generar", lo que incluye la pantalla; esa parte se mide a mano en T087. **Atiende**: SC-001 (parte de la API), US5. **Verificación**: `npm test`; si ya pasa, se deja como prueba de regresión.
+- [X] T072 [P] [US5] Crear `backend/tests/reports-volume.test.js` con el patrón de `dashboard-volume.test.js` (`bulkInsert` en lotes de 1 000): 1 000 clientes, 3 000 membresías, 10 000 pagos y 100 000 accesos repartidos en 12 meses. Debe exigir que `GET /reports/financial` del mes actual y `GET /reports/access` del mes actual respondan en menos de 2 000 ms. Esta prueba solo mide la API. SC-001 cuenta "desde que pulsa Generar", lo que incluye la pantalla; esa parte se mide a mano en T087. **Atiende**: SC-001 (parte de la API), US5. **Verificación**: `npm test`; si ya pasa, se deja como prueba de regresión.
 
 ### Implementación de la historia 5
 
-- [ ] T073 [US5] En `backend/src/services/faces.service.js`, agregar una variable privada del módulo `let cache = null` y estas funciones:
+- [X] T073 [US5] En `backend/src/services/faces.service.js`, agregar una variable privada del módulo `let cache = null` y estas funciones:
   - `async function getCandidates()`, que llena la caché con `loadCandidates()` la primera vez.
   - `export async function warmFaceCache()` y `export function clearFaceCache()`.
 
   `identify()` usa `getCandidates()` en lugar de `loadCandidates()`. La comprobación de duplicados de `registerFace` sigue usando `loadCandidates(connection)` dentro de su transacción. Comentario en español que cite research R-02 y aclare que la caché nunca sale del módulo. **Atiende**: R-02, FR-012. **Verificación**: T071 en verde.
-- [ ] T074 [US5] Actualizar la caché en `faces.service.js` después de que `withTransaction` confirme:
+- [X] T074 [US5] Actualizar la caché en `faces.service.js` después de que `withTransaction` confirme:
   - `registerFace()` reemplaza la entrada del cliente con `{ id_cliente, muestras }`, las muestras recibidas.
   - `deactivateFace()` quita la entrada del cliente.
 
   Si la caché está vacía (`null`), no se hace nada. **Atiende**: R-02. **Verificación**: T070 en verde.
-- [ ] T075 [US5] Llamar a `clearFaceCache()` dentro de `resetTestDatabase()` en `backend/tests/helpers/db.js`, para que ninguna prueba vea rostros de otra. **Atiende**: R-02, R-10. **Verificación**: `npm test` completo en verde, incluidas `faces.test.js`, `access.test.js` y `biometric-exposure.test.js`.
-- [ ] T076 [US5] En `backend/src/server.js`, después de `app.listen`, llamar a `warmFaceCache()` cuando `!env.isTest`, capturando el error con `console.error('No se pudo precargar la información facial.')`, sin datos. **Atiende**: R-02. **Verificación**: `npm run dev` muestra el mensaje de escucha y el primer intento en la estación no tarda más que los siguientes (revisión manual, quickstart 3.5).
+- [X] T075 [US5] Llamar a `clearFaceCache()` dentro de `resetTestDatabase()` en `backend/tests/helpers/db.js`, para que ninguna prueba vea rostros de otra. **Atiende**: R-02, R-10. **Verificación**: `npm test` completo en verde, incluidas `faces.test.js`, `access.test.js` y `biometric-exposure.test.js`.
+- [X] T076 [US5] En `backend/src/server.js`, después de `app.listen`, llamar a `warmFaceCache()` cuando `!env.isTest`, capturando el error con `console.error('No se pudo precargar la información facial.')`, sin datos. **Atiende**: R-02. **Verificación**: `npm run dev` muestra el mensaje de escucha y el primer intento en la estación no tarda más que los siguientes (revisión manual, quickstart 3.5).
 
 **Punto de control**: validar con las secciones 3.5 y 3.6 del quickstart.
 
