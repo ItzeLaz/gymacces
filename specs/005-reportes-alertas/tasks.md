@@ -133,35 +133,35 @@ recepcionista recibe 403.
 Todas en el archivo nuevo `backend/tests/reports-financial.test.js`, con `resetTestDatabase`,
 `createUser`, `createClient`, `createMembershipType`, `createMembership` y `createPayment`.
 
-- [ ] T011 [US1] Prueba `rechaza_periodo_incompleto_invertido_o_mayor_a_un_anio`:
+- [X] T011 [US1] Prueba `rechaza_periodo_incompleto_invertido_o_mayor_a_un_anio`:
   - Sin `desde` → 400 con `details` de `desde` "La fecha inicial es obligatoria.".
   - `desde=2026-11-10&hasta=2026-11-01` → 400 "La fecha inicial no puede ser posterior a la fecha final.".
   - `desde=2025-11-01&hasta=2026-11-03` → 400 "El periodo no puede ser mayor a un año.".
   - Un periodo de un solo día (`desde = hasta`) → 200.
 
   **Atiende**: US1-9, US1-10, FR-004. **Verificación**: `npm test` en rojo.
-- [ ] T012 [US1] Prueba `calcula_total_y_desgloses_solo_con_pagos_no_anulados`. Con pagos de 300.00 (efectivo, Mensual), 450.50 (tarjeta, Mensual), 200.00 (transferencia, Semanal) y uno anulado de 999.00 en el periodo:
+- [X] T012 [US1] Prueba `calcula_total_y_desgloses_solo_con_pagos_no_anulados`. Con pagos de 300.00 (efectivo, Mensual), 450.50 (tarjeta, Mensual), 200.00 (transferencia, Semanal) y uno anulado de 999.00 en el periodo:
   - `total` es `"950.50"` y `cantidad` es 3.
   - `por_metodo` tiene los tres métodos con sus totales.
   - `por_tipo` tiene Mensual `"750.50"` y Semanal `"200.00"`, ordenados por total descendente.
   - El pago anulado no aparece en `detalle`.
 
   **Atiende**: US1-2, US1-3, US1-4, US1-7, FR-002. **Verificación**: `npm test` en rojo.
-- [ ] T013 [US1] Prueba `filtra_por_metodo_de_pago`: `metodo_pago=tarjeta` → `total` y `detalle` solo con pagos con tarjeta y `filtros.metodo_pago: 'tarjeta'`; `metodo_pago=cheque` → 400 "El método de pago no es válido.". **Atiende**: US1-6. **Verificación**: `npm test` en rojo.
-- [ ] T014 [US1] Prueba `detalle_ordenado_y_paginado_con_totales_del_periodo_completo`. Con 60 pagos:
+- [X] T013 [US1] Prueba `filtra_por_metodo_de_pago`: `metodo_pago=tarjeta` → `total` y `detalle` solo con pagos con tarjeta y `filtros.metodo_pago: 'tarjeta'`; `metodo_pago=cheque` → 400 "El método de pago no es válido.". **Atiende**: US1-6. **Verificación**: `npm test` en rojo.
+- [X] T014 [US1] Prueba `detalle_ordenado_y_paginado_con_totales_del_periodo_completo`. Con 60 pagos:
   - `page=1` trae 50 filas de `fecha_pago DESC, id_pago DESC` con los campos `id_pago, fecha_pago, cliente{id_cliente,nombre,apellido}, tipo, metodo_pago, monto`.
   - `page=2` trae 10.
   - `meta.total` es 60 y `total` es la suma de los 60 en ambas páginas.
 
   **Atiende**: US1-5, FR-005. **Verificación**: `npm test` en rojo.
-- [ ] T015 [US1] Prueba `respeta_los_limites_del_dia_del_periodo`: un pago en `hasta 23:59:59` cuenta; uno en `hasta + 1 día 00:00:00` y uno en `desde - 1 día 23:59:59` no cuentan. **Atiende**: casos límite del spec, R-07. **Verificación**: `npm test` en rojo.
-- [ ] T016 [US1] Prueba `periodo_sin_ingresos_devuelve_totales_en_cero`: `total: "0.00"`, `cantidad: 0`, los tres métodos en cero, `por_tipo: []`, `detalle: []` y `meta.total: 0`, con código 200. **Atiende**: US1-8, FR-006. **Verificación**: `npm test` en rojo.
-- [ ] T017 [US1] Prueba `registra_auditoria_solo_al_generar_la_primera_pagina`: `page=1` agrega una fila en `auditoria` con `accion = 'reporte.financiero.consultar'`, `entidad = 'reportes'`, `id_registro = 0`, el `id_usuario` del administrador y una descripción con el periodo y `método: todos`; `page=2` no agrega filas. La descripción no contiene montos ni nombres de clientes. **Atiende**: US1-12, FR-010. **Verificación**: `npm test` en rojo.
-- [ ] T018 [P] [US1] Crear `backend/tests/reports-security.test.js` con la prueba `solo_el_administrador_consulta_el_reporte_financiero`: recepcionista, entrenador y cliente → 403 "No tienes permiso para realizar esta acción." sin `data`; sin token → 401. **Atiende**: US1-11, FR-001, SC-004. **Verificación**: `npm test` en rojo.
+- [X] T015 [US1] Prueba `respeta_los_limites_del_dia_del_periodo`: un pago en `hasta 23:59:59` cuenta; uno en `hasta + 1 día 00:00:00` y uno en `desde - 1 día 23:59:59` no cuentan. **Atiende**: casos límite del spec, R-07. **Verificación**: `npm test` en rojo.
+- [X] T016 [US1] Prueba `periodo_sin_ingresos_devuelve_totales_en_cero`: `total: "0.00"`, `cantidad: 0`, los tres métodos en cero, `por_tipo: []`, `detalle: []` y `meta.total: 0`, con código 200. **Atiende**: US1-8, FR-006. **Verificación**: `npm test` en rojo.
+- [X] T017 [US1] Prueba `registra_auditoria_solo_al_generar_la_primera_pagina`: `page=1` agrega una fila en `auditoria` con `accion = 'reporte.financiero.consultar'`, `entidad = 'reportes'`, `id_registro = 0`, el `id_usuario` del administrador y una descripción con el periodo y `método: todos`; `page=2` no agrega filas. La descripción no contiene montos ni nombres de clientes. **Atiende**: US1-12, FR-010. **Verificación**: `npm test` en rojo.
+- [X] T018 [P] [US1] Crear `backend/tests/reports-security.test.js` con la prueba `solo_el_administrador_consulta_el_reporte_financiero`: recepcionista, entrenador y cliente → 403 "No tienes permiso para realizar esta acción." sin `data`; sin token → 401. **Atiende**: US1-11, FR-001, SC-004. **Verificación**: `npm test` en rojo.
 
 ### Implementación de la historia 1
 
-- [ ] T019 [US1] Crear `backend/src/models/report.model.js` con consultas parametrizadas sobre pagos con `estado = 'pagado'` en el periodo y `metodo_pago` opcional:
+- [X] T019 [US1] Crear `backend/src/models/report.model.js` con consultas parametrizadas sobre pagos con `estado = 'pagado'` en el periodo y `metodo_pago` opcional:
   - `paymentTotals({ desde, hasta, metodo_pago })` → `{ cantidad, total }` (`COALESCE(SUM(monto), 0)`).
   - `paymentsByMethod(...)` → filas `{ metodo_pago, cantidad, total }`.
   - `paymentsByType(...)` → filas `{ id_tipo_membresia, tipo, cantidad, total }`, con `JOIN membresias` y `tipos_membresia`, ordenadas por `total DESC, tipo`.
@@ -169,16 +169,16 @@ Todas en el archivo nuevo `backend/tests/reports-financial.test.js`, con `resetT
   - `listPayments({ ..., limit, offset })` y `listAllPayments(...)`, con `JOIN clientes`, `membresias` y `tipos_membresia`, ordenadas por `fecha_pago DESC, id_pago DESC`. `LIMIT` y `OFFSET` se interpolan como `Number(...)`, igual que `expiringSoon`.
 
   **Atiende**: FR-002, R-07. **Verificación**: T012 a T016 en verde después de T021.
-- [ ] T020 [US1] Implementar `getFinancialReport({ desde, hasta, metodo_pago, page, limit, offset }, user)` en `backend/src/services/reports.service.js`:
+- [X] T020 [US1] Implementar `getFinancialReport({ desde, hasta, metodo_pago, page, limit, offset }, user)` en `backend/src/services/reports.service.js`:
   - Completa `por_metodo` con los tres métodos en cero, o solo con el método filtrado.
   - Da formato a los montos con `formatAmount` de `utils/money.js`.
   - Devuelve `{ data: { periodo, filtros, total, cantidad, por_metodo, por_tipo, detalle }, meta: { page, limit, total } }`.
   - Cuando `page === 1`, registra `AUDIT_ACTIONS.REPORT_FINANCIAL_VIEW` con `record(pool, user, ..., 'reportes', 0, 'Ingresos <desde> a <hasta>; método: <metodo|todos>')`.
 
   `limit` vale 50 por defecto. **Atiende**: US1-2 a US1-8, US1-12, FR-002, FR-005, FR-010. **Verificación**: T012 a T017 en verde después de T021.
-- [ ] T021 [US1] Agregar `GET /financial` a `reports.routes.js` con `reportPeriodQuery()`, `paymentMethodQuery()`, `reportPagination()` y `validate`. Agregar `financial(req, res)` en `reports.controller.js`: toma `req.validatedQuery`, usa `getPagination` con `limit` 50 por defecto y responde con `sendList`, más los campos de `data` descritos en el contrato. **Atiende**: US1, contracts `GET /reports/financial`. **Verificación**: T011 a T018 en verde.
-- [ ] T022 [P] [US1] Crear `frontend/src/api/reports.js` con `getFinancialReport(params)` y `getAccessReport(params)`, que usan `apiRequest` de `api/client.js` con `query`. Exportar también `exportFinancialReport(params)` y `exportAccessReport(params)`, que se usarán en US4. **Atiende**: US1. **Verificación**: revisión; lo usan T024 y T025.
-- [ ] T023 [P] [US1] Crear `frontend/src/tests/Reports.test.jsx` (con la API simulada) con estas pruebas:
+- [X] T021 [US1] Agregar `GET /financial` a `reports.routes.js` con `reportPeriodQuery()`, `paymentMethodQuery()`, `reportPagination()` y `validate`. Agregar `financial(req, res)` en `reports.controller.js`: toma `req.validatedQuery`, usa `getPagination` con `limit` 50 por defecto y responde con `sendList`, más los campos de `data` descritos en el contrato. **Atiende**: US1, contracts `GET /reports/financial`. **Verificación**: T011 a T018 en verde.
+- [X] T022 [P] [US1] Crear `frontend/src/api/reports.js` con `getFinancialReport(params)` y `getAccessReport(params)`, que usan `apiRequest` de `api/client.js` con `query`. Exportar también `exportFinancialReport(params)` y `exportAccessReport(params)`, que se usarán en US4. **Atiende**: US1. **Verificación**: revisión; lo usan T024 y T025.
+- [X] T023 [P] [US1] Crear `frontend/src/tests/Reports.test.jsx` (con la API simulada) con estas pruebas:
   - `propone_el_mes_actual_como_periodo`.
   - `muestra_total_y_desgloses_del_reporte_financiero`.
   - `muestra_no_hay_registros_para_este_periodo_cuando_no_hay_pagos`, que también comprueba que la página no se rompe.
@@ -186,7 +186,7 @@ Todas en el archivo nuevo `backend/tests/reports-financial.test.js`, con `resetT
   - `si_el_servidor_falla_muestra_un_mensaje_claro_y_ningun_total`: la API simulada responde 500 con "Ocurrió un error inesperado. Intenta de nuevo más tarde."; se muestra ese mensaje y no aparece ninguna tarjeta de totales ni tabla.
 
   **Atiende**: US1-1, US1-8, US1-9, casos límite (falla de la consulta). **Verificación**: `cd frontend && npm test` en rojo.
-- [ ] T024 [US1] Crear `frontend/src/pages/Reports.jsx` con la pestaña **Ingresos**:
+- [X] T024 [US1] Crear `frontend/src/pages/Reports.jsx` con la pestaña **Ingresos**:
   - Fechas `desde` y `hasta`, propuestas del día 1 del mes a hoy.
   - Selector de método (todos, efectivo, tarjeta, transferencia) y botón **Generar reporte financiero**.
   - Tarjetas `StatCard` con el total y la cantidad.
@@ -195,7 +195,7 @@ Todas en el archivo nuevo `backend/tests/reports-financial.test.js`, con `resetT
   - Errores con `Message`.
 
   Dejar preparado un contenedor de acciones para los botones de exportación (US4). **Atiende**: US1-1 a US1-9, FR-006, FR-015, principio XIV. **Verificación**: T023 en verde.
-- [ ] T025 [US1] Agregar la ruta `reports` dentro del bloque `ProtectedRoute roles={ADMIN}` de `frontend/src/App.jsx`, y la opción **Reportes** (`/reports`) solo para `administrador` en `getMenu` de `frontend/src/components/Navbar.jsx`. Agregar a `frontend/src/tests/Navigation.test.jsx` (o al archivo de pruebas del menú que ya exista) la prueba `el_menu_reportes_solo_aparece_para_el_administrador`. **Atiende**: FR-001. **Verificación**: `cd frontend && npm test` en verde.
+- [X] T025 [US1] Agregar la ruta `reports` dentro del bloque `ProtectedRoute roles={ADMIN}` de `frontend/src/App.jsx`, y la opción **Reportes** (`/reports`) solo para `administrador` en `getMenu` de `frontend/src/components/Navbar.jsx`. Agregar a `frontend/src/tests/Navigation.test.jsx` (o al archivo de pruebas del menú que ya exista) la prueba `el_menu_reportes_solo_aparece_para_el_administrador`. **Atiende**: FR-001. **Verificación**: `cd frontend && npm test` en verde.
 
 **Punto de control**: el reporte financiero funciona de extremo a extremo; validar con la sección 3.1
 del quickstart (pasos 1 a 3 y 6 a 9).
