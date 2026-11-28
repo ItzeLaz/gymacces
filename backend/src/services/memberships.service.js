@@ -4,6 +4,7 @@ import * as membershipModel from '../models/membership.model.js';
 import * as typeModel from '../models/membershipType.model.js';
 import { businessRule, notFound } from '../utils/AppError.js';
 import { addDays, endDateFor, today } from '../utils/dates.js';
+import { EXPIRING_WINDOW_DAYS, daysLeft, expiringLimit } from '../utils/expiring.js';
 import { formatAmount, fromCents, toCents } from '../utils/money.js';
 import { ROLES } from '../utils/roles.js';
 import { AUDIT_ACTIONS, record } from './audit.service.js';
@@ -138,14 +139,36 @@ export async function renewMembership(idCliente, { id_tipo_membresia, fecha_inic
   });
 }
 
+// Agrega por_vencer y dias_restantes; la regla vive en la consulta del modelo (FR-009, R-08)
+function withExpiring(view, porVencer, hoy) {
+  if (!view) return null;
+  const fechaFin = porVencer.get(view.id_membresia);
+  return { ...view, por_vencer: Boolean(fechaFin), dias_restantes: fechaFin ? daysLeft(hoy, fechaFin) : null };
+}
+
 export async function getClientMemberships(idCliente, user) {
   if (!(await clientModel.findById(idCliente))) throw notFound('El cliente no existe.');
   const hoy = today();
-  const [historial, actual] = await Promise.all([
+  const [historial, actual, expiring] = await Promise.all([
     membershipModel.listByClient(idCliente, hoy),
     membershipModel.findCurrentByClient(idCliente, hoy),
+    membershipModel.expiringIdsByClient(idCliente, hoy, expiringLimit(hoy)),
   ]);
-  return { actual: toView(actual, user.rol), historial: historial.map((fila) => toView(fila, user.rol)) };
+  const porVencer = new Map(expiring.map((fila) => [fila.id_membresia, fila.fecha_fin]));
+  return {
+    actual: withExpiring(toView(actual, user.rol), porVencer, hoy),
+    historial: historial.map((fila) => withExpiring(toView(fila, user.rol), porVencer, hoy)),
+  };
+}
+
+// Alertas de vencimiento próximo para la recepción y el administrador (feature 005, FR-008)
+export async function listExpiring() {
+  const hoy = today();
+  const filas = await membershipModel.findExpiring(hoy, expiringLimit(hoy));
+  return {
+    data: filas.map((fila) => ({ ...fila, dias_restantes: daysLeft(hoy, fila.fecha_fin) })),
+    meta: { ventana_dias: EXPIRING_WINDOW_DAYS, hoy },
+  };
 }
 
 const TRANSITIONS = {

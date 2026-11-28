@@ -2,9 +2,9 @@ import * as dashboardModel from '../models/dashboard.model.js';
 import * as debtModel from '../models/debt.model.js';
 import { ACCESS_REASONS } from '../utils/accessReasons.js';
 import { addDays, today } from '../utils/dates.js';
+import { expiringLimit } from '../utils/expiring.js';
 import { formatAmount } from '../utils/money.js';
 
-const EXPIRING_WINDOW_DAYS = 6;
 const EXPIRING_LIST_SIZE = 20;
 const RECENT_REJECTIONS = 10;
 
@@ -51,7 +51,8 @@ export async function getDashboard(query) {
   const hoy = today();
   const periodo = resolvePeriod(query, hoy);
   const { desde, hasta } = periodo;
-  const limite = addDays(hoy, EXPIRING_WINDOW_DAYS);
+  // Misma ventana de 5 días que las alertas (feature 005, FR-016)
+  const limite = expiringLimit(hoy);
 
   const [clientes, membresias, porVencer, pagos, deudas, accesos, motivos, recientes, pagosPorDia, accesosPorDia] =
     await Promise.all([

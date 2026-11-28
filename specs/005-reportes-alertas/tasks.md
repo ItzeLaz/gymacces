@@ -283,13 +283,13 @@ recepción ve solo las dos primeras, y el dashboard cuenta lo mismo. El entrenad
 
 Todas en el archivo nuevo `backend/tests/memberships-expiring.test.js`, salvo T049.
 
-- [ ] T038 [US3] Prueba `lista_membresias_que_vencen_de_hoy_a_5_dias_con_sus_datos`: con membresías activas que terminan hoy y en hoy + 5, `GET /memberships/expiring` devuelve dos elementos con `id_cliente, id_membresia, nombre, apellido, telefono, tipo, fecha_fin, dias_restantes` (0 y 5), y `meta: { ventana_dias: 5, hoy }`. **Atiende**: US3-1, US3-2, FR-008. **Verificación**: `npm test` en rojo.
-- [ ] T039 [US3] Prueba `excluye_membresias_a_mas_de_5_dias_renovadas_suspendidas_canceladas_o_de_clientes_inactivos`: hoy + 6, una con otra membresía posterior registrada, una suspendida, una cancelada, una vencida (fecha de fin ayer) y una de un cliente inactivo → ninguna aparece. **Atiende**: US3-5, US3-6, US3-7. **Verificación**: `npm test` en rojo.
-- [ ] T040 [US3] Prueba `ordena_por_fecha_de_fin_y_apellido_y_muestra_cada_cliente_una_vez`: dos clientes con la misma fecha de fin quedan en orden por apellido. Un cliente con dos membresías activas por vencer aparece una vez, con la `fecha_fin` menor. **Atiende**: US3-4, casos límite. **Verificación**: `npm test` en rojo.
-- [ ] T041 [US3] Prueba `sin_membresias_por_vencer_devuelve_lista_vacia`: `data: []` con código 200. **Atiende**: US3-9. **Verificación**: `npm test` en rojo.
-- [ ] T042 [US3] Prueba `solo_administrador_y_recepcionista_ven_las_alertas`: administrador y recepcionista → 200; entrenador y cliente → 403 "No tienes permiso para realizar esta acción."; sin token → 401. **Atiende**: US3-10, FR-008, SC-004. **Verificación**: `npm test` en rojo.
-- [ ] T043 [US3] Prueba `la_membresia_del_cliente_indica_por_vencer_y_dias_restantes`: `GET /clients/:id/memberships` devuelve `por_vencer: true, dias_restantes: 2` para una membresía que vence en 2 días, y `por_vencer: false, dias_restantes: null` para una que vence en 6 días y para una ya renovada. **Atiende**: US3-8, FR-009, data-model 3.7. **Verificación**: `npm test` en rojo.
-- [ ] T044 [US3] Dos pruebas sobre el dashboard:
+- [X] T038 [US3] Prueba `lista_membresias_que_vencen_de_hoy_a_5_dias_con_sus_datos`: con membresías activas que terminan hoy y en hoy + 5, `GET /memberships/expiring` devuelve dos elementos con `id_cliente, id_membresia, nombre, apellido, telefono, tipo, fecha_fin, dias_restantes` (0 y 5), y `meta: { ventana_dias: 5, hoy }`. **Atiende**: US3-1, US3-2, FR-008. **Verificación**: `npm test` en rojo.
+- [X] T039 [US3] Prueba `excluye_membresias_a_mas_de_5_dias_renovadas_suspendidas_canceladas_o_de_clientes_inactivos`: hoy + 6, una con otra membresía posterior registrada, una suspendida, una cancelada, una vencida (fecha de fin ayer) y una de un cliente inactivo → ninguna aparece. **Atiende**: US3-5, US3-6, US3-7. **Verificación**: `npm test` en rojo.
+- [X] T040 [US3] Prueba `ordena_por_fecha_de_fin_y_apellido_y_muestra_cada_cliente_una_vez`: dos clientes con la misma fecha de fin quedan en orden por apellido. Un cliente con dos membresías activas por vencer aparece una vez, con la `fecha_fin` menor. **Atiende**: US3-4, casos límite. **Verificación**: `npm test` en rojo.
+- [X] T041 [US3] Prueba `sin_membresias_por_vencer_devuelve_lista_vacia`: `data: []` con código 200. **Atiende**: US3-9. **Verificación**: `npm test` en rojo.
+- [X] T042 [US3] Prueba `solo_administrador_y_recepcionista_ven_las_alertas`: administrador y recepcionista → 200; entrenador y cliente → 403 "No tienes permiso para realizar esta acción."; sin token → 401. **Atiende**: US3-10, FR-008, SC-004. **Verificación**: `npm test` en rojo.
+- [X] T043 [US3] Prueba `la_membresia_del_cliente_indica_por_vencer_y_dias_restantes`: `GET /clients/:id/memberships` devuelve `por_vencer: true, dias_restantes: 2` para una membresía que vence en 2 días, y `por_vencer: false, dias_restantes: null` para una que vence en 6 días y para una ya renovada. **Atiende**: US3-8, FR-009, data-model 3.7. **Verificación**: `npm test` en rojo.
+- [X] T044 [US3] Dos pruebas sobre el dashboard:
   - `el_dashboard_cuenta_los_mismos_clientes_que_las_alertas`: con datos en hoy, hoy + 5, hoy + 6 y un cliente inactivo, `membresias.por_vencer` de `GET /dashboard` es igual a `data.length` de `GET /memberships/expiring`.
   - `el_dashboard_lista_las_primeras_20_alertas_en_el_mismo_orden`: con 22 clientes por vencer, los `id_cliente` de la lista `por_vencer` del dashboard son los primeros 20 de `GET /memberships/expiring`, en el mismo orden.
 
@@ -297,22 +297,22 @@ Todas en el archivo nuevo `backend/tests/memberships-expiring.test.js`, salvo T0
 
 ### Implementación de la historia 3
 
-- [ ] T045 [US3] Agregar el filtro de cliente activo a `EXPIRING_WHERE` en `backend/src/models/membership.model.js` (`AND c.estado = 'activo'`, con `JOIN clientes c` en cada consulta que la use, incluidas `membershipCounts` y `expiringSoon` de `dashboard.model.js`). Después, agregar `findExpiring(hoy, limite)`:
+- [X] T045 [US3] Agregar el filtro de cliente activo a `EXPIRING_WHERE` en `backend/src/models/membership.model.js` (`AND c.estado = 'activo'`, con `JOIN clientes c` en cada consulta que la use, incluidas `membershipCounts` y `expiringSoon` de `dashboard.model.js`). Después, agregar `findExpiring(hoy, limite)`:
   - Usa `EXPIRING_WHERE` con `JOIN clientes c` y `tipos_membresia t`.
   - Elige una membresía por cliente con una subconsulta que calcula `ROW_NUMBER() OVER (PARTITION BY m.id_cliente ORDER BY m.fecha_fin, m.id_membresia) AS n` y filtra `n = 1` (data-model 3.6). No usar `GROUP BY` con `MIN(fecha_fin)`.
   - Selecciona `m.id_cliente, m.id_membresia, c.nombre, c.apellido, c.telefono, t.nombre AS tipo, DATE_FORMAT(m.fecha_fin, '%Y-%m-%d') AS fecha_fin`.
   - Ordena por `fecha_fin, c.apellido, c.id_cliente`.
 
   **Atiende**: FR-008, data-model 3.6. **Verificación**: T038 a T041 en verde después de T047.
-- [ ] T046 [US3] En `backend/src/services/memberships.service.js`:
+- [X] T046 [US3] En `backend/src/services/memberships.service.js`:
   - Agregar `listExpiring()`, que calcula `hoy = today()` y `expiringLimit(hoy)`, agrega `dias_restantes` con `daysLeft` y devuelve `{ data, meta: { ventana_dias: EXPIRING_WINDOW_DAYS, hoy } }`.
   - En la vista de las membresías de un cliente, agregar `por_vencer` y `dias_restantes` con la misma regla: activa, vigente hoy, `fecha_fin` entre hoy y el límite, cliente activo y sin membresía posterior no cancelada. Para ello, agregar al modelo una consulta que diga qué `id_membresia` del cliente están por vencer, y no repetir la regla en JavaScript.
 
   **Atiende**: US3-1 a US3-8, FR-008, FR-009, R-08. **Verificación**: T038 a T043 en verde después de T047.
-- [ ] T047 [US3] Agregar `membershipsRouter.get('/expiring', authorize(ROLES.ADMIN, ROLES.RECEPTIONIST), membershipsController.expiring)` en `backend/src/routes/memberships.routes.js`, **antes** de `/:id/status`, y `expiring(req, res)` en `backend/src/controllers/memberships.controller.js`, que responde `res.status(200).json({ data, meta })`. **Atiende**: contracts `GET /memberships/expiring`. **Verificación**: T038 a T042 en verde.
-- [ ] T048 [US3] Cambiar `backend/src/services/dashboard.service.js` para usar `expiringLimit(hoy)` de `utils/expiring.js` y eliminar la constante local `EXPIRING_WINDOW_DAYS = 6`. La lista sigue limitada a 20 (`EXPIRING_LIST_SIZE`). **Atiende**: FR-016, R-08. **Verificación**: T044 en verde.
-- [ ] T049 [US3] Actualizar `backend/tests/dashboard.test.js` para la ventana de 5 días: revisar los datos de prueba de `por_vencer: 3` y de `lista_las_membresias_por_vencer_ordenadas_por_fecha_de_fin`, mover a hoy + 5 cualquier membresía que estuviera en hoy + 6, y agregar una en hoy + 6 que no debe contar. Ajustar los conteos esperados con un comentario que cite FR-016. Revisar también `dashboard-security.test.js` y `dashboard-periods.test.js`. **Atiende**: FR-016, principio II. **Verificación**: `npm test` en verde completo.
-- [ ] T050 [P] [US3] Agregar `getExpiringMemberships()` en `frontend/src/api/memberships.js` y crear `frontend/src/tests/ExpiringAlerts.test.jsx` con estas pruebas:
+- [X] T047 [US3] Agregar `membershipsRouter.get('/expiring', authorize(ROLES.ADMIN, ROLES.RECEPTIONIST), membershipsController.expiring)` en `backend/src/routes/memberships.routes.js`, **antes** de `/:id/status`, y `expiring(req, res)` en `backend/src/controllers/memberships.controller.js`, que responde `res.status(200).json({ data, meta })`. **Atiende**: contracts `GET /memberships/expiring`. **Verificación**: T038 a T042 en verde.
+- [X] T048 [US3] Cambiar `backend/src/services/dashboard.service.js` para usar `expiringLimit(hoy)` de `utils/expiring.js` y eliminar la constante local `EXPIRING_WINDOW_DAYS = 6`. La lista sigue limitada a 20 (`EXPIRING_LIST_SIZE`). **Atiende**: FR-016, R-08. **Verificación**: T044 en verde.
+- [X] T049 [US3] Actualizar `backend/tests/dashboard.test.js` para la ventana de 5 días: revisar los datos de prueba de `por_vencer: 3` y de `lista_las_membresias_por_vencer_ordenadas_por_fecha_de_fin`, mover a hoy + 5 cualquier membresía que estuviera en hoy + 6, y agregar una en hoy + 6 que no debe contar. Ajustar los conteos esperados con un comentario que cite FR-016. Revisar también `dashboard-security.test.js` y `dashboard-periods.test.js`. **Atiende**: FR-016, principio II. **Verificación**: `npm test` en verde completo.
+- [X] T050 [P] [US3] Agregar `getExpiringMemberships()` en `frontend/src/api/memberships.js` y crear `frontend/src/tests/ExpiringAlerts.test.jsx` con estas pruebas:
   - `muestra_vence_hoy_o_los_dias_restantes`.
   - `muestra_sin_telefono_cuando_no_hay`.
   - `muestra_la_leyenda_cuando_no_hay_membresias_por_vencer`: el texto exacto es "No hay membresías por vencer en los próximos 5 días".
@@ -320,20 +320,20 @@ Todas en el archivo nuevo `backend/tests/memberships-expiring.test.js`, salvo T0
   - `si_el_servidor_falla_muestra_un_mensaje_claro_y_ninguna_alerta`: con un 500 simulado, se muestra el mensaje de error y no aparece la tabla ni la leyenda de "sin alertas".
 
   **Atiende**: US3-2, US3-3, US3-9, US3-11, casos límite (falla de la consulta). **Verificación**: `cd frontend && npm test` en rojo.
-- [ ] T051 [US3] Crear `frontend/src/components/ExpiringAlerts.jsx`:
+- [X] T051 [US3] Crear `frontend/src/components/ExpiringAlerts.jsx`:
   - Panel con el título "Alertas de vencimiento próximo" y una tabla con nombre, teléfono ("Sin teléfono" si es `null`), tipo, fecha de fin y días restantes ("Vence hoy" si es 0).
   - Cada fila tiene la clase `row-warning` y un enlace a `/clients/:id_cliente`.
   - Estado vacío con la leyenda de T050 y error con `Message`.
 
   Agregar la clase `.row-warning` (fondo amarillo de alerta con contraste suficiente) en la hoja de estilos de `frontend/src/styles/`. **Atiende**: US3-1 a US3-4, US3-9, US3-11, FR-009. **Verificación**: T050 en verde.
-- [ ] T052 [US3] Mostrar `ExpiringAlerts` en `frontend/src/pages/Home.jsx`:
+- [X] T052 [US3] Mostrar `ExpiringAlerts` en `frontend/src/pages/Home.jsx`:
   - Para `recepcionista`, arriba de los accesos directos.
   - Para `administrador`, arriba de `<Dashboard />`.
   - No mostrarlo para `entrenador` ni `cliente`.
 
   Agregar a `frontend/src/tests/` (archivo de pruebas de `Home`, o uno nuevo `Home.test.jsx`) la prueba `el_panel_de_alertas_solo_aparece_para_administrador_y_recepcion`. **Atiende**: US3-1, US3-10. **Verificación**: `cd frontend && npm test` en verde.
-- [ ] T053 [US3] En `frontend/src/components/MembershipsSection.jsx`, cuando una membresía tenga `por_vencer`, aplicar `row-warning` a su fila y mostrar `StatusBadge` con el texto "Por vencer" (y los días restantes). Crear `frontend/src/tests/MembershipsSection.test.jsx` (hoy no hay pruebas de la ficha del cliente ni de `MembershipsSection`), con la API simulada, y agregar las pruebas `destaca_en_amarillo_con_texto_por_vencer_la_membresia_que_vence_pronto` y `no_destaca_una_membresia_que_no_esta_por_vencer`. **Atiende**: US3-8, FR-009, principio XIV. **Verificación**: `cd frontend && npm test` en verde.
-- [ ] T054 [US3] Cambiar en `frontend/src/pages/Dashboard.jsx` los textos "En los próximos 7 días, sin renovación" por "En los próximos 5 días, sin renovación", y "No hay membresías por vencer en los próximos 7 días." por "No hay membresías por vencer en los próximos 5 días.". Actualizar las aserciones de esos textos en `frontend/src/tests/Dashboard.test.jsx`. **Atiende**: FR-016. **Verificación**: `cd frontend && npm test` en verde.
+- [X] T053 [US3] En `frontend/src/components/MembershipsSection.jsx`, cuando una membresía tenga `por_vencer`, aplicar `row-warning` a su fila y mostrar `StatusBadge` con el texto "Por vencer" (y los días restantes). Crear `frontend/src/tests/MembershipsSection.test.jsx` (hoy no hay pruebas de la ficha del cliente ni de `MembershipsSection`), con la API simulada, y agregar las pruebas `destaca_en_amarillo_con_texto_por_vencer_la_membresia_que_vence_pronto` y `no_destaca_una_membresia_que_no_esta_por_vencer`. **Atiende**: US3-8, FR-009, principio XIV. **Verificación**: `cd frontend && npm test` en verde.
+- [X] T054 [US3] Cambiar en `frontend/src/pages/Dashboard.jsx` los textos "En los próximos 7 días, sin renovación" por "En los próximos 5 días, sin renovación", y "No hay membresías por vencer en los próximos 7 días." por "No hay membresías por vencer en los próximos 5 días.". Actualizar las aserciones de esos textos en `frontend/src/tests/Dashboard.test.jsx`. **Atiende**: FR-016. **Verificación**: `cd frontend && npm test` en verde.
 
 **Punto de control**: las tres historias P1 funcionan; validar con la sección 3.3 del quickstart.
 

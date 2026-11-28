@@ -121,14 +121,16 @@ describe('dashboard: resumen general con datos conocidos', () => {
   it('cuenta_clientes_por_estado_de_membresia_una_sola_vez', () => {
     // Vigentes: Vigente, TerminaHoy, Renovado, CincoDias, SeisDias, SieteDias
     // Vencidos: solo Vencido (dos membresías vencidas cuentan una vez); Cancelado y Futuro no cuentan
-    // Por vencer: TerminaHoy, CincoDias y SeisDias; Renovado ya renovó y SieteDias queda fuera de la ventana
-    assert.deepEqual(data.membresias, { vigentes: 6, vencidas: 1, por_vencer: 3 });
+    // Por vencer (ventana de 5 días, feature 005 FR-016): TerminaHoy y CincoDias; Renovado ya renovó,
+    // y SeisDias y SieteDias quedan fuera de la ventana
+    assert.deepEqual(data.membresias, { vigentes: 6, vencidas: 1, por_vencer: 2 });
   });
 
   it('lista_las_membresias_por_vencer_ordenadas_por_fecha_de_fin', () => {
     assert.deepEqual(
       data.por_vencer.map((fila) => fila.apellido),
-      ['TerminaHoy', 'CincoDias', 'SeisDias'],
+      ['TerminaHoy', 'CincoDias'],
+      'SeisDias ya no está por vencer con la ventana de 5 días (FR-016)',
     );
     assert.equal(data.por_vencer[0].fecha_fin, hoy);
     assert.equal(data.por_vencer[0].tipo, 'Mensual');
