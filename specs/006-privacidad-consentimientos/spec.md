@@ -272,7 +272,7 @@ completo; filtrar la lista de clientes por consentimiento pendiente.
 - **Clientes registrados antes de esta feature**: no tienen consentimiento de datos personales; se
   muestran como "Sin consentimiento" y aparecen en el filtro "Consentimiento pendiente".
 - **Rostros registrados antes de esta feature**: el Sprint 2 ya exigía una casilla de
-  consentimiento al registrar el rostro. Cada rostro activo se conserva con un consentimiento
+  consentimiento al registrar el rostro. Cada cliente con rostro (activo o desactivado) se conserva con un consentimiento
   biométrico de la versión "Previa al aviso", con la fecha y el usuario del registro original, y
   queda "Por actualizar"; el acceso sigue funcionando.
 - **Revocación de un cliente sin rostro activo pero con rostros desactivados**: si tiene
@@ -363,9 +363,10 @@ completo; filtrar la lista de clientes por consentimiento pendiente.
 
 **Datos existentes**
 
-- **FR-021**: Al aplicar la feature, cada rostro activo registrado antes DEBE conservarse con un
-  consentimiento biométrico de la versión "Previa al aviso", con la fecha y el usuario de su
-  registro original; los clientes existentes quedan sin consentimiento de datos personales.
+- **FR-021**: Al aplicar la feature, cada cliente con información facial registrada antes (activa
+  o desactivada) DEBE conservarse con un consentimiento biométrico de la versión "Previa al aviso",
+  con la fecha y el usuario de su registro facial más reciente; los clientes existentes quedan sin
+  consentimiento de datos personales (ajustado en `/speckit-plan`, research R-07).
 - **FR-022**: Los cambios de base de datos DEBEN hacerse con la migración nueva
   `008_consentimientos.sql`, sin modificar migraciones ya aplicadas.
 
