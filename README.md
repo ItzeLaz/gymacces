@@ -136,6 +136,54 @@ navegador y no se guardan en el servidor, pero cada exportación queda en la aud
 - El CSV admite hasta **100 000** registros. Con más, hay que reducir el periodo.
 - El CSV usa UTF-8 con BOM para que Excel muestre bien las tildes.
 
+## Aviso de privacidad y consentimientos
+
+El sistema publica un **aviso de privacidad versionado** y registra en el backend cada consentimiento
+con su versión, fecha y hora, y el usuario que lo registró (`specs/006-privacidad-consentimientos/`).
+
+- **Aviso público**: se consulta sin iniciar sesión en `/privacy`. Hay enlaces en el inicio de
+  sesión, en el pie de todas las páginas, en el alta de clientes y en el registro facial.
+- **Aceptación del personal**: el administrador, la recepción y los entrenadores deben aceptar la
+  versión vigente antes de usar el sistema. Mientras no la acepten, la API responde `403
+  PRIVACY_NOTICE_PENDING` y la aplicación muestra la pantalla de aceptación. El rol cliente nunca se
+  bloquea.
+- **Alta de clientes**: el formulario exige la casilla "El cliente leyó y acepta el aviso de
+  privacidad". Sin ella, la API responde `400 CONSENT_REQUIRED` y no crea el cliente. Un cliente
+  existente sin consentimiento puede aceptarlo al editarlo; la edición no se bloquea.
+- **Registro facial**: necesita un consentimiento biométrico **independiente**, de la versión
+  vigente. La cámara no se activa hasta registrarlo. Los rostros registrados antes de este sprint
+  quedan con un consentimiento "Previa al aviso" y se pide uno nuevo en el siguiente registro.
+- **Revocación**: solo el administrador revoca el consentimiento biométrico desde la ficha del
+  cliente, con confirmación y motivo. En la misma operación se **eliminan de forma permanente**
+  todas las filas de `rostros` del cliente y se retira de la caché de reconocimiento: el siguiente
+  intento de acceso ya no lo identifica, sin reiniciar el servidor. Los pagos, membresías, accesos y
+  el consentimiento de datos personales se conservan.
+- **Consulta**: la ficha muestra el estado de cada consentimiento (vigente, por actualizar, revocado
+  o sin consentimiento). El administrador ve además el historial completo. El listado de clientes
+  tiene el filtro **Consentimiento: Pendiente** para el administrador y la recepción.
+
+### Datos del responsable
+
+El aviso muestra el nombre y el domicilio del responsable con dos variables opcionales de
+`backend/.env`. Si faltan, el aviso muestra `[Responsable por configurar]`. Se leen en cada
+consulta, así que no hace falta reiniciar al cambiarlas.
+
+| Variable | Uso |
+|---|---|
+| `PRIVACY_CONTROLLER_NAME` | Nombre del responsable del tratamiento |
+| `PRIVACY_CONTROLLER_ADDRESS` | Domicilio del responsable |
+
+### Publicar una versión nueva del aviso
+
+Las versiones viven en la tabla `avisos_privacidad`. Para publicar una nueva, crea una migración
+nueva (nunca edites `008_consentimientos.sql`) con un `INSERT` de la versión, su texto y la fecha
+`vigente_desde`. La vigente es la de fecha más reciente que ya empezó. Desde esa fecha, el personal
+debe aceptarla de nuevo y los consentimientos anteriores quedan como "Por actualizar".
+
+> **Respaldos**: un respaldo de la base hecho antes de una revocación todavía contiene la información
+> facial cifrada de ese cliente. Trata los respaldos como información sensible y no los restaures
+> sin volver a aplicar las revocaciones posteriores.
+
 ## Despliegue
 
 Pasos para instalar GymAccess en un servidor de producción (research R-11 de

@@ -683,14 +683,14 @@ solo para el administrador; filtro "Consentimiento pendiente".
 
 ## Fase 9: Pulido y verificación transversal
 
-- [ ] T049 [P] Revisión de seguridad:
+- [X] T049 [P] Revisión de seguridad:
   - `grep -rn "descriptor_cifrado\|auth_tag\|similitud" backend/src/models/consent.model.js
     backend/src/models/privacyNotice.model.js backend/src/services/consents.service.js
     backend/src/services/privacyNotice.service.js` no devuelve resultados.
   - Ninguna consulta nueva concatena valores del usuario.
 
   **Atiende**: principio III, FR-020. **Verificación**: comandos sin resultados.
-- [ ] T050 [P] Actualizar el `README.md`:
+- [X] T050 [P] Actualizar el `README.md`:
   - Sección "Aviso de privacidad y consentimientos": aviso público, aceptación del personal,
     casillas, revocación con eliminación permanente y el filtro.
   - Las variables `PRIVACY_CONTROLLER_*`.
@@ -699,7 +699,7 @@ solo para el administrador; filtro "Consentimiento pendiente".
     tratarse como sensibles (research R-01).
 
   **Atiende**: R-01, R-03, principio VIII. **Verificación**: revisión.
-- [ ] T051 [P] Actualizar `docs/project-context.md`:
+- [X] T051 [P] Actualizar `docs/project-context.md`:
   - Sección 4: ampliación del Sprint 5.
   - Sección 12: RN-S5-01 a RN-S5-07.
   - Sección 14: tablas `avisos_privacidad` y `consentimientos`.
