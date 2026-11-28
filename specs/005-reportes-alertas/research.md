@@ -261,10 +261,13 @@ dashboard y el servicio de alertas.
 - El texto del dashboard cambia de "En los próximos 7 días" a "En los próximos 5 días" en
   `frontend/src/pages/Dashboard.jsx`.
 - Un cliente con dos membresías activas por vencer aparece una sola vez, con la que vence antes
-  (casos límite): se agrupa por cliente y se toma `MIN(fecha_fin)`.
+  (casos límite): se numera cada membresía por cliente con
+  `ROW_NUMBER() OVER (PARTITION BY m.id_cliente ORDER BY m.fecha_fin, m.id_membresia)` y se toma la
+  fila 1, para obtener el `id_membresia` correcto (MariaDB 10.2+ y MySQL 8 lo admiten).
 - **Pruebas afectadas**: `dashboard.test.js` (conteo `por_vencer: 3` y orden de la lista) se
   actualiza con datos de prueba en 5 y 6 días, y se agrega una prueba que compara el dashboard con
-  `GET /memberships/expiring` (historia 3, criterio 12).
+  `GET /memberships/expiring`: el conteo es igual al número de alertas y la lista son las primeras
+  20 alertas en el mismo orden (historia 3, criterios 12 y 13).
 
 **Diferencia con el Sprint 3 que se acepta**: el dashboard no excluía a los clientes inactivos. Con
 la definición única los excluye, porque un cliente inactivo no puede entrar ni renovar en recepción.

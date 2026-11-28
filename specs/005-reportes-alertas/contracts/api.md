@@ -214,6 +214,8 @@ Cada membresía agrega `por_vencer` (booleano) y `dias_restantes` (entero de 0 a
 - La lista sigue limitada a 20 elementos y conserva sus campos.
 - Para cualquier fecha, `membresias.por_vencer` es igual al número de clientes distintos que
   devuelve `GET /memberships/expiring` (historia 3, criterio 12).
+- La lista `por_vencer` son los primeros 20 elementos de `GET /memberships/expiring`, en el mismo
+  orden (historia 3, criterio 13).
 
 ### `POST /access/attempts`
 

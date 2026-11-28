@@ -54,8 +54,9 @@ Términos usados en este documento:
   cliente que empiece después (los clientes que ya renovaron no aparecen).
 - **Hora pico**: franja de una hora exacta (por ejemplo, 08:00 a 08:59) con más accesos del
   periodo.
-- **Exportación**: archivo descargable (PDF o CSV) con el mismo contenido y los mismos filtros que
-  el reporte en pantalla.
+- **Exportación**: archivo descargable (PDF o CSV) con los mismos filtros que el reporte en
+  pantalla. El PDF lleva los totales, los desgloses y, hasta 5 000 registros, el detalle; el CSV
+  lleva solo el detalle (historia 4).
 
 ### Historia de usuario 1 — Reporte financiero de ingresos (Prioridad: P1)
 
@@ -173,16 +174,19 @@ amarillo y con los días restantes; un entrenador no puede ver el panel.
    el sistema NO DEBE mostrarlo en el panel.
 7. SI la membresía está suspendida, cancelada o vencida, o el cliente está inactivo, ENTONCES el
    sistema NO DEBE mostrarla en el panel.
-8. CUANDO un administrador o recepcionista abra el módulo de membresías, el sistema DEBE destacar
-   en color amarillo de alerta, con un texto que indique "Por vencer", las membresías por vencer.
+8. CUANDO un administrador o recepcionista abra la sección de membresías de la ficha del cliente,
+   el sistema DEBE destacar en color amarillo de alerta, con un texto que indique "Por vencer", las
+   membresías por vencer.
 9. SI no hay membresías por vencer, ENTONCES el sistema DEBE mostrar en el panel la leyenda "No hay
    membresías por vencer en los próximos 5 días".
 10. SI un usuario con rol entrenador o cliente solicita las alertas de vencimiento, ENTONCES el
     sistema DEBE rechazar la solicitud con un error de permisos (403).
 11. CUANDO el usuario elija una alerta, el sistema DEBE abrir la ficha del cliente para iniciar la
     renovación con el flujo existente.
-12. CUANDO el administrador abra el dashboard, el sistema DEBE contar y listar como "por vencer"
-    exactamente las mismas membresías que muestra el panel de alertas (de 0 a 5 días restantes).
+12. CUANDO el administrador abra el dashboard, el sistema DEBE mostrar como número de clientes "por
+    vencer" el mismo número de clientes que muestra el panel de alertas (de 0 a 5 días restantes).
+13. CUANDO el administrador abra el dashboard, el sistema DEBE listar como "por vencer" las primeras
+    20 alertas del panel, en el mismo orden.
 
 ---
 
@@ -337,8 +341,10 @@ entra al sistema.
 - **FR-008**: El panel de alertas DEBE listar las membresías por vencer (de 0 a 5 días restantes,
   según la definición de este documento) a administradores y recepcionistas, y rechazar a los demás
   roles.
-- **FR-009**: El módulo de membresías DEBE destacar visualmente las membresías por vencer con color
-  de alerta y un texto, de modo que el aviso no dependa solo del color.
+- **FR-009**: La sección de membresías de la ficha del cliente DEBE destacar visualmente las
+  membresías por vencer con color de alerta y un texto, de modo que el aviso no dependa solo del
+  color. (No existe una lista global de membresías; la ruta `/memberships` del frontend es el
+  catálogo de tipos de membresía.)
 - **FR-010**: El sistema DEBE registrar en la auditoría cada generación del reporte financiero y
   cada exportación de cualquier reporte, con usuario, fecha y hora, tipo de reporte, formato cuando
   aplique y periodo.
@@ -405,7 +411,7 @@ entra al sistema.
   registrado y activo, 3 000 membresías,
   10 000 pagos y 100 000 accesos, en el equipo local de desarrollo (MySQL local).
 - La ventana de "por vencer" (0 a 5 días) es única en todo el sistema: panel de alertas, resaltado
-  del módulo de membresías y dashboard del Sprint 3, que hoy usa de 0 a 6 días (FR-003 y FR-004 de
+  de la sección de membresías de la ficha del cliente y dashboard del Sprint 3, que hoy usa de 0 a 6 días (FR-003 y FR-004 de
   `specs/003-dashboard-administrativo/spec.md`) y se ajusta en esta feature (FR-016).
 - Las horas pico se agrupan por franjas de una hora exacta (decidido en la sesión de
   clarificación del 2026-11-27); la agrupación por turnos (mañana, tarde, noche) queda fuera.

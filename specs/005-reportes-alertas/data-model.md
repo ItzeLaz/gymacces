@@ -135,7 +135,11 @@ FR-016, research R-08):
 - `clientes.estado = 'activo'`.
 - No existe otra membresía del mismo cliente con `estado <> 'cancelada'` y
   `fecha_inicio > fecha_fin` de la que vence (es decir, el cliente no ha renovado).
-- Una fila por cliente: si tiene dos membresías por vencer, se toma la de `fecha_fin` menor.
+- Una fila por cliente: si tiene dos membresías por vencer, se toma la de `fecha_fin` menor (y, en
+  empate, la de `id_membresia` menor), con
+  `ROW_NUMBER() OVER (PARTITION BY m.id_cliente ORDER BY m.fecha_fin, m.id_membresia) = 1` en una
+  subconsulta. Un `GROUP BY` con `MIN(fecha_fin)` no sirve, porque no garantiza el `id_membresia` de
+  esa fila.
 
 | Campo | Tipo | Notas |
 |---|---|---|

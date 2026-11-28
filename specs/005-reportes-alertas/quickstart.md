@@ -38,7 +38,7 @@ criterio EARS de las historias 1 a 6. Destacan:
 | `backend/tests/reports-financial.test.js` | Historia 1, criterios 1 a 12 |
 | `backend/tests/reports-access.test.js` | Historia 2, criterios 1 a 11 |
 | `backend/tests/reports-security.test.js` | 403 para los roles distintos de administrador (SC-004) y ausencia de datos sensibles (FR-011) |
-| `backend/tests/memberships-expiring.test.js` | Historia 3, incluida la igualdad con el dashboard (criterio 12) |
+| `backend/tests/memberships-expiring.test.js` | Historia 3, incluida la igualdad con el dashboard (criterios 12 y 13) |
 | `backend/tests/access-performance.test.js` | Percentil 95 < 200 ms con 1 000 rostros (SC-006) |
 | `backend/tests/face-cache.test.js` | La caché se actualiza al registrar o desactivar un rostro |
 | `backend/tests/reports-volume.test.js` | Reporte financiero del mes en < 2 s con el volumen de referencia (SC-001) |
