@@ -564,8 +564,8 @@ Fase 1 ──▶ Fase 2 ──┬──▶ Fase 3 (US1) ──┐
 ```
 
 - **Fase 1**: sin dependencias. T002 antes de cualquier tarea de `frontend/` que use `jspdf`.
-- **Fase 2**: depende de T001. T003 → T004 (prueba antes que migración). T006 → T007 (T007 usa los
-  helpers de fechas de la ventana). T009 antes de cualquier ruta de `/reports`. **Bloquea todas las
+- **Fase 2**: depende de T001. T003 → T004 (prueba antes que migración). T006 y T007 son
+  independientes (T007 solo traslada la condición, sin cambiar el comportamiento). T009 antes de cualquier ruta de `/reports`. **Bloquea todas las
   historias.**
 - **Fase 3 (US1)**: depende de la Fase 2. T019 → T020 → T021. T022 antes de T024. T024 → T025.
 - **Fase 4 (US2)**: depende de la Fase 2. Su backend no depende de US1, pero comparte
