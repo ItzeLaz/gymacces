@@ -462,7 +462,7 @@ nueva.
 
 ### Pruebas de la historia 4 ⚠️
 
-- [ ] T034 [P] [US4] Crear `backend/tests/safe-path.unit.test.js` para `assertOutsideRepo(dir, {
+- [X] T034 [P] [US4] Crear `backend/tests/safe-path.unit.test.js` para `assertOutsideRepo(dir, {
   repoRoot })` y `defaultBackupDir({ homedir })` de `database/scripts/lib/safePath.js`:
   - Rechaza la raíz del repositorio, `database/respaldos` y una ruta relativa que resuelve dentro.
   - Acepta `os.tmpdir()` y `~/gymaccess-respaldos`.
@@ -471,7 +471,7 @@ nueva.
     fuera, por ejemplo ~/gymaccess-respaldos.".
 
   **Atiende**: US4-5, US4-6, FR-010. **Verificación**: en rojo antes de T036.
-- [ ] T035 [US4] Crear `backend/tests/backup-restore.test.js` con `resetTestDatabase()` y datos:
+- [X] T035 [US4] Crear `backend/tests/backup-restore.test.js` con `resetTestDatabase()` y datos:
   - Un cliente con nombre `Peña Núñez` y consentimientos (columnas generadas).
   - Un rostro con descriptor cifrado (`Buffer`), con los helpers existentes.
   - Una membresía y un pago.
@@ -508,11 +508,11 @@ nueva.
 
 ### Implementación de la historia 4
 
-- [ ] T036 [P] [US4] Crear `database/scripts/lib/safePath.js` con `repoRoot()` (la raíz es
+- [X] T036 [P] [US4] Crear `database/scripts/lib/safePath.js` con `repoRoot()` (la raíz es
   `database/..`), `assertOutsideRepo(dir, { repoRoot })` (`fs.realpathSync.native` del primer
   ancestro existente y comparación con `path.relative`) y `defaultBackupDir({ homedir = os.homedir
   })` → `<home>/gymaccess-respaldos`. **Atiende**: FR-010. **Verificación**: T034 en verde.
-- [ ] T037 [US4] Crear `database/scripts/backup.js`:
+- [X] T037 [US4] Crear `database/scripts/backup.js`:
   - Exporta `createBackup({ connection, databaseName, outDir, now = new Date() })` con el formato de
     `data-model.md` "Respaldo":
     - Encabezado sin host ni credenciales.
@@ -535,7 +535,7 @@ nueva.
 
   **Atiende**: US4-4 a US4-6, US4-12, FR-010, FR-012, R-07. **Verificación**: pruebas de respaldo de
   T035 en verde.
-- [ ] T038 [US4] Crear `database/scripts/restore.js`:
+- [X] T038 [US4] Crear `database/scripts/restore.js`:
   - Exporta `restoreBackup({ file, target, replace = false, createServerConnection,
     protectedNames })`:
     - Valida el nombre de la base con `^[A-Za-z0-9_]{1,64}$` y que no sea de `protectedNames`
@@ -557,11 +557,11 @@ nueva.
 
   **Atiende**: US4-7 a US4-11, FR-011, FR-012, R-08, aclaración 2. **Verificación**: T035 completo
   en verde.
-- [ ] T039 [P] [US4] Agregar `"db:backup": "node scripts/backup.js"` y
+- [X] T039 [P] [US4] Agregar `"db:backup": "node scripts/backup.js"` y
   `"db:restore": "node scripts/restore.js"` a `database/package.json`, y sus filas a
   `database/README.md`. **Atiende**: FR-010, FR-011. **Verificación**: `npm run db:backup` en local
   crea el archivo en `~/gymaccess-respaldos`.
-- [ ] T040 [US4] Agregar al `README.md`, dentro de la guía de despliegue, la subsección "Respaldo y
+- [X] T040 [US4] Agregar al `README.md`, dentro de la guía de despliegue, la subsección "Respaldo y
   restauración":
   - Frecuencia: antes de cada despliegue y una vez por semana.
   - Comando de producción: `npm run db:backup -- --env .env.production`.
