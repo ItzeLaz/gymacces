@@ -30,6 +30,10 @@ PDF y CSV, e índices de base de datos. La migración nueva debe ser 007_reporte
   membresía, o todo el intento en el servidor? → A: Todo el procesamiento del intento en el
   servidor (comparación del rostro, validación de la membresía y registro del acceso), sin incluir
   la captura en el navegador ni la red.
+  - Nota de `/speckit-plan` (2026-11-27): la medición de research R-01 mostró unos 770 ms por
+    intento con 1 000 rostros; el plan agrega una caché en memoria de los rostros activos (R-02).
+    La medición de R-05 mostró que un PDF con más de 5 000 filas tarda más de 2 s en generarse, por
+    eso se agregaron los criterios 12 y 13 de la historia 4.
 - Q: ¿El CSV de cada reporte trae solo el detalle de registros o también los totales y desgloses?
   → A: Solo el detalle (una fila de encabezados y una fila por registro); los totales y desgloses
   van únicamente en el PDF.
@@ -221,6 +225,12 @@ hoja de cálculo y los nombres con tildes y eñes se ven correctamente.
     la fecha y hora, el tipo de reporte, el formato y el periodo.
 11. SI un usuario que no es administrador solicita una exportación, ENTONCES el sistema DEBE
     rechazar la solicitud con un error de permisos (403).
+12. SI el detalle del reporte tiene más de 5 000 registros, ENTONCES el sistema DEBE generar el PDF
+    con el encabezado, los totales y los desgloses, sin la tabla de detalle, y con la nota "El
+    detalle tiene N registros; descárgalo en CSV".
+13. SI el detalle del reporte tiene más de 100 000 registros, ENTONCES el sistema DEBE desactivar
+    "Exportar CSV" y mostrar el mensaje "El reporte tiene demasiados registros para exportar.
+    Reduce el periodo".
 
 ---
 
@@ -322,7 +332,8 @@ entra al sistema.
 - **FR-006**: Cuando un reporte no tenga registros, el sistema DEBE mostrar totales en cero y la
   leyenda "No hay registros para este periodo".
 - **FR-007**: El sistema DEBE exportar cada reporte a PDF y a CSV con el contenido descrito en la
-  historia 4, sin almacenar archivos de forma permanente en el servidor.
+  historia 4, sin almacenar archivos de forma permanente en el servidor. El PDF incluye la tabla de
+  detalle hasta 5 000 registros y el CSV admite hasta 100 000 (criterios 12 y 13 de la historia 4).
 - **FR-008**: El panel de alertas DEBE listar las membresías por vencer (de 0 a 5 días restantes,
   según la definición de este documento) a administradores y recepcionistas, y rechazar a los demás
   roles.
