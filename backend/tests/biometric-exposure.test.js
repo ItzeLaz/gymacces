@@ -124,4 +124,41 @@ describe('los datos biométricos nunca salen del backend', () => {
       assert.doesNotMatch(String(row.descripcion), /\d\.\d{4,}/, 'la auditoría no debe contener valores del descriptor');
     }
   });
+
+  // Feature 006 (FR-020, RN-S5-06): el aviso, los consentimientos y la revocación tampoco exponen
+  // datos biométricos, la similitud ni secretos. Va al final porque borra el rostro del cliente.
+  it('consentimientos_aviso_y_auditoria_no_exponen_datos_biometricos', async () => {
+    const SECRETOS = ['similitud', 'password', 'token'];
+    const revisar = (body, origen) => {
+      assert.equal(findBiometrics(body), null, `${origen}: ${findBiometrics(body)}`);
+      const texto = JSON.stringify(body);
+      SECRETOS.forEach((clave) => assert.equal(texto.includes(`"${clave}"`), false, `${origen} no debe incluir ${clave}`));
+    };
+
+    const id = cliente.id_cliente;
+    const admin = bearer(tokens.administrador);
+    revisar((await request(app).get('/api/privacy-notice')).body, 'GET /privacy-notice');
+    revisar((await request(app).get(`/api/clients/${id}`).set(admin)).body, 'GET /clients/:id');
+    revisar((await request(app).get(`/api/clients/${id}/consents`).set(admin)).body, 'GET /clients/:id/consents');
+
+    const revocacion = await request(app)
+      .post(`/api/clients/${id}/consents/biometric/revocation`)
+      .set(admin)
+      .send({ motivo: 'Prueba de exposición de datos.' });
+    assert.equal(revocacion.status, 200);
+    revisar(revocacion.body, 'revocación');
+    revisar((await request(app).get(`/api/clients/${id}/consents`).set(admin)).body, 'historial tras revocar');
+
+    const [rows] = await pool.execute(
+      "SELECT descripcion FROM auditoria WHERE accion LIKE 'consentimiento.%' OR accion IN ('rostro.eliminar', 'aviso.aceptar_personal')",
+    );
+    assert.ok(rows.length > 0, 'los consentimientos deben auditarse');
+    // Palabras completas: "motivo" contiene "iv" y no es un dato biométrico
+    for (const row of rows) {
+      for (const key of [...BIOMETRIC_KEYS, ...SECRETOS]) {
+        assert.doesNotMatch(String(row.descripcion), new RegExp(`\\b${key}\\b`, 'i'), `la auditoría no debe mencionar ${key}`);
+      }
+      assert.doesNotMatch(String(row.descripcion), /\d\.\d{4,}/, 'la auditoría no debe contener valores del descriptor');
+    }
+  });
 });

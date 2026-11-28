@@ -632,7 +632,7 @@ solo para el administrador; filtro "Consentimiento pendiente".
 
 ### Pruebas de la historia 6
 
-- [ ] T044 [P] [US6] Escribir `backend/tests/consents-history.test.js` con:
+- [X] T044 [P] [US6] Escribir `backend/tests/consents-history.test.js` con:
   - `la_ficha_muestra_estado_version_y_fecha_de_cada_tipo_al_administrador_y_recepcionista`: campo
     `consentimientos` en `GET /api/clients/:id`; el entrenador no lo recibe (US6-1, FR-017).
   - `el_historial_lista_todos_los_consentimientos_del_mas_reciente_al_mas_antiguo`, con quién
@@ -645,7 +645,7 @@ solo para el administrador; filtro "Consentimiento pendiente".
     SC-008).
 
   **Atiende**: US6-1 a US6-5, FR-017 a FR-019. **Verificación**: fallan antes de T045 y T046.
-- [ ] T045 [P] [US6] Agregar a `backend/tests/biometric-exposure.test.js` la prueba
+- [X] T045 [P] [US6] Agregar a `backend/tests/biometric-exposure.test.js` la prueba
   `consentimientos_aviso_y_auditoria_no_exponen_datos_biometricos`. Recorre las respuestas de `GET
   /privacy-notice`, `GET /clients/:id`, `GET /clients/:id/consents` y la revocación con
   `findBiometrics`, más la búsqueda de `similitud`, `password` y `token`. **Atiende**: US6-6,
@@ -653,7 +653,7 @@ solo para el administrador; filtro "Consentimiento pendiente".
 
 ### Implementación de la historia 6
 
-- [ ] T046 [US6] Implementar:
+- [X] T046 [US6] Implementar:
   - En `consents.service.js`: `getClientConsents(idCliente)` (estado visible de los dos tipos) y
     `getHistory(idCliente)`.
   - En `consent.model.js`: `listByClient`, con el nombre de `registrado_por` y `revocado_por`,

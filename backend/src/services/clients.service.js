@@ -1,11 +1,11 @@
 import { withTransaction } from '../config/db.js';
 import * as clientModel from '../models/client.model.js';
-import { conflict, consentRequired, notFound } from '../utils/AppError.js';
+import { conflict, consentRequired, forbidden, notFound } from '../utils/AppError.js';
 import { ROLES } from '../utils/roles.js';
 import { getCurrentMembership, toSummary, toView } from './memberships.service.js';
 import { hasActiveFace } from './faces.service.js';
 import { getOwnPayments } from './payments.service.js';
-import { acceptForClient, CONSENT_TYPES } from './consents.service.js';
+import { acceptForClient, CONSENT_TYPES, getClientConsents } from './consents.service.js';
 
 const DUPLICATE_EMAIL = 'Ya existe un cliente con ese correo.';
 
@@ -86,8 +86,10 @@ export async function changeClientStatus(id, estado) {
   return clientModel.findById(id);
 }
 
-export async function listClients({ search, estado, page, limit, offset }, rol) {
-  const filters = { search, estado };
+export async function listClients({ search, estado, consentimiento, page, limit, offset }, rol) {
+  // El entrenador no ve consentimientos, así que tampoco puede filtrar por ellos (FR-018)
+  if (consentimiento && rol === ROLES.TRAINER) throw forbidden();
+  const filters = { search, estado, consentimiento };
   const [rows, total] = await Promise.all([
     clientModel.list({ ...filters, limit, offset }),
     clientModel.count(filters),
@@ -99,7 +101,11 @@ export async function listClients({ search, estado, page, limit, offset }, rol) 
 export async function getClient(id, rol) {
   const cliente = await withMembership(await findOrFail(id), rol);
   // Solo el personal que registra rostros sabe si existe el registro (FR-025)
-  if (rol === ROLES.ADMIN || rol === ROLES.RECEPTIONIST) cliente.rostro_registrado = await hasActiveFace(id);
+  if (rol === ROLES.ADMIN || rol === ROLES.RECEPTIONIST) {
+    cliente.rostro_registrado = await hasActiveFace(id);
+    // Estado, versión y fecha de cada tipo de consentimiento (feature 006, FR-017)
+    cliente.consentimientos = await getClientConsents(cliente.id_cliente);
+  }
   return cliente;
 }
 

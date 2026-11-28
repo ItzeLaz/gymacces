@@ -1,4 +1,4 @@
-import { body } from 'express-validator';
+import { body, query } from 'express-validator';
 import {
   emailField,
   forbiddenFields,
@@ -100,4 +100,11 @@ export const statusRules = [idParam(), statusField()];
 
 export const getClientRules = [idParam()];
 
-export const listClientsRules = [searchQuery(), statusQuery(), ...paginationQuery()];
+// Filtro "Consentimiento pendiente" (feature 006, FR-018); el único valor admitido es "pendiente"
+const consentQuery = () =>
+  query('consentimiento')
+    .optional()
+    .isIn(['pendiente'])
+    .withMessage('El filtro de consentimiento solo admite el valor "pendiente".');
+
+export const listClientsRules = [searchQuery(), statusQuery(), consentQuery(), ...paginationQuery()];

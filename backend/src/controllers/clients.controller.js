@@ -2,9 +2,9 @@ import * as clientsService from '../services/clients.service.js';
 import { getPagination, sendData, sendList } from '../utils/response.js';
 
 export async function list(req, res) {
-  const { search, estado } = req.validatedQuery;
+  const { search, estado, consentimiento } = req.validatedQuery;
   const { data, meta } = await clientsService.listClients(
-    { search, estado, ...getPagination(req.validatedQuery) },
+    { search, estado, consentimiento, ...getPagination(req.validatedQuery) },
     req.user.rol,
   );
   sendList(res, data, meta);
