@@ -3,7 +3,13 @@ import assert from 'node:assert/strict';
 import { env } from '../src/config/env.js';
 import { pool } from '../src/config/db.js';
 import { resetTestDatabase, createClient, createUser, closePool } from './helpers/db.js';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { runMigrations } from '../../database/scripts/migrate.js';
+import { createConnection } from '../../database/scripts/connection.js';
 
 const SPRINT_TABLES = [
   'accesos',
@@ -275,5 +281,56 @@ describe('estructura de la base de datos', () => {
       "SELECT nombre FROM schema_migrations WHERE nombre = '008_consentimientos.sql'",
     );
     assert.equal(migraciones.length, 1, 'la migración 008 debe quedar registrada');
+  });
+});
+
+// Una migración que falla detiene el despliegue (feature 007, historia 4, criterio 3). Railway no
+// publica la versión nueva si el comando previo sale con error; aquí se comprueba en local que el
+// comando sale con 1 y no registra la migración rota. En producción queda "no verificado".
+describe('migración fallida', () => {
+  const BASE = 'gym_access_test_migracion';
+  const databaseDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'database');
+  let carpeta;
+
+  before(() => {
+    carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'gymaccess-migraciones-'));
+    const primera = '001_create_usuarios_clientes.sql';
+    fs.copyFileSync(path.join(databaseDir, 'migrations', primera), path.join(carpeta, primera));
+    fs.writeFileSync(path.join(carpeta, '999_rota.sql'), 'SELEC esto_no_es_sql;');
+  });
+
+  after(async () => {
+    const server = await createConnection({ withoutDatabase: true });
+    try {
+      await server.query(`DROP DATABASE IF EXISTS \`${BASE}\``);
+    } finally {
+      await server.end();
+    }
+    fs.rmSync(carpeta, { recursive: true, force: true });
+  });
+
+  it('una_migracion_que_falla_no_se_registra_y_el_comando_sale_con_error', async () => {
+    await assert.rejects(runMigrations(BASE, { silent: true, migrationsDir: carpeta }), 'la migración rota debe fallar');
+
+    const connection = await createConnection({ database: BASE });
+    try {
+      const [filas] = await connection.query('SELECT nombre FROM schema_migrations ORDER BY nombre');
+      assert.deepEqual(
+        filas.map((fila) => fila.nombre),
+        ['001_create_usuarios_clientes.sql'],
+        'solo debe quedar registrada la migración que sí se aplicó',
+      );
+    } finally {
+      await connection.end();
+    }
+
+    // Conexión imposible: el comando debe salir con código 1, que es lo que detiene el despliegue
+    const resultado = spawnSync(process.execPath, ['scripts/migrate.js'], {
+      cwd: databaseDir,
+      env: { ...process.env, DB_HOST: '127.0.0.1', DB_PORT: '1' },
+      encoding: 'utf8',
+    });
+    assert.equal(resultado.status, 1, 'db:migrate debe salir con código 1 si falla');
+    assert.match(resultado.stderr, /No se pudieron aplicar las migraciones/);
   });
 });

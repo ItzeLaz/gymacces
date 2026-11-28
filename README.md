@@ -184,56 +184,160 @@ debe aceptarla de nuevo y los consentimientos anteriores quedan como "Por actual
 > facial cifrada de ese cliente. Trata los respaldos como información sensible y no los restaures
 > sin volver a aplicar las revocaciones posteriores.
 
-## Despliegue
+## Despliegue en producción (Vercel y Railway)
 
-Pasos para instalar GymAccess en un servidor de producción (research R-11 de
-`specs/005-reportes-alertas/`):
+GymAccess se publica con costo $0 y sin registrar tarjeta (constitución v2.2.0, "Decisiones
+resueltas"; detalle en `specs/007-despliegue-produccion/research.md`):
 
-1. Instala las dependencias exactas del `package-lock.json` en cada carpeta:
+- **Frontend**: Vercel, plan Hobby.
+- **Backend y MySQL 8+**: Railway, con la prueba de 30 días y después el plan gratuito.
+
+No actives nada que requiera plan de pago: réplicas adicionales, suspensión por inactividad
+(*serverless*), dominios propios ni compilaciones de vistas previas. Al terminar la prueba de
+Railway los recursos bajan; es un riesgo aceptado para la evaluación del curso.
+
+**Limitación**: ejecuta **un solo proceso** del backend (`numReplicas: 1` en `railway.json`). La
+información facial activa se guarda en memoria para que el acceso responda en menos de 200 ms con
+1 000 rostros, y se actualiza al registrar o desactivar un rostro. Un segundo proceso no vería esos
+cambios hasta reiniciarse.
+
+### 1. Railway: base de datos y backend
+
+1. En [railway.com](https://railway.com) crea un proyecto nuevo y agrega la plantilla **MySQL**.
+2. En el mismo proyecto, agrega un servicio **desde el repositorio de GitHub**, con la raíz del
+   repositorio (`/`). Railway lee `railway.json`:
+   - Compila con `npm ci` en `database/` y `backend/`.
+   - Antes de cada despliegue aplica las migraciones pendientes (`npm run db:migrate`). Si una
+     falla, el despliegue se detiene y sigue en servicio la versión anterior.
+   - Arranca `npm start` en `backend/` y comprueba `/api/health`.
+3. En **Variables** del servicio del backend, define:
+
+   | Variable | Valor |
+   |---|---|
+   | `NODE_ENV` | `production` |
+   | `DB_HOST` | `${{MySQL.MYSQLHOST}}` |
+   | `DB_PORT` | `${{MySQL.MYSQLPORT}}` |
+   | `DB_USER` | `${{MySQL.MYSQLUSER}}` |
+   | `DB_PASSWORD` | `${{MySQL.MYSQLPASSWORD}}` |
+   | `DB_NAME` | `${{MySQL.MYSQLDATABASE}}` |
+   | `JWT_SECRET` | Uno **nuevo** de 32 caracteres o más (ver abajo) |
+   | `FACE_DATA_KEY` | Una llave **nueva** de 32 bytes en base64 (ver abajo) |
+   | `CORS_ORIGIN` | La URL de Vercel, con `https://` y sin barra final (se completa en el paso 3) |
+   | `PRIVACY_CONTROLLER_NAME` | Nombre del responsable del aviso de privacidad |
+   | `PRIVACY_CONTROLLER_ADDRESS` | Domicilio del responsable |
+   | `APP_TIMEZONE` | `America/Mexico_City` |
+   | `TZ` | `America/Mexico_City` |
+
+   Genera los secretos en tu computadora y pégalos directamente en Railway (no los guardes en
+   ningún archivo del repositorio):
 
    ```powershell
-   cd database; npm ci; cd ..
-   cd backend;  npm ci; cd ..
-   cd frontend; npm ci; cd ..
+   node -e "import('node:crypto').then((c) => console.log(c.randomBytes(48).toString('base64')))"
+   node -e "import('node:crypto').then((c) => console.log(c.randomBytes(32).toString('base64')))"
    ```
 
-2. Configura `backend/.env`, `database/.env` y `frontend/.env` a partir de sus `.env.example`. El
-   bloque "Producción" de `backend/.env.example` explica qué cambia: `NODE_ENV=production`,
-   `CORS_ORIGIN` con la URL real del frontend, un usuario de MySQL distinto de `root` y secretos
-   nuevos. En `frontend/.env`, `VITE_API_URL` debe tener la URL pública de la API **antes** de
-   compilar.
-3. Aplica las migraciones (001 a 007) y, la primera vez, crea el administrador inicial:
+   El primero es `JWT_SECRET` y el segundo `FACE_DATA_KEY`. Resguarda `FACE_DATA_KEY` en un lugar
+   seguro: si se pierde, hay que volver a registrar todos los rostros.
+
+4. En **Settings → Networking** del backend, genera el dominio público
+   (`https://<backend>.up.railway.app`).
+5. En los registros del despliegue debe aparecer "Migración aplicada: 001…008" la primera vez, o
+   "La base … ya está al día." después, y la comprobación de salud debe pasar. Si el backend no
+   arranca, el registro muestra "Faltan variables de entorno obligatorias: …" o el mensaje de
+   `CORS_ORIGIN`, sin valores.
+
+El backend usa la hora del gimnasio en cada conexión a MySQL (`APP_TIMEZONE`), aunque el servidor
+de Railway esté en UTC.
+
+### 2. Vercel: frontend
+
+1. En [vercel.com](https://vercel.com), importa el repositorio con **Root Directory** `frontend`
+   (Vercel detecta Vite: `npm run build` y la carpeta `dist`).
+2. En **Settings → Environment Variables**, entorno **Production**:
+   - `VITE_API_URL` = `https://<backend>.up.railway.app/api`
+   - `VITE_FACE_MODELS_URL` = `/models`
+
+   Vite fija estos valores al compilar: si los cambias, vuelve a desplegar.
+3. En **Settings → Git**, desactiva las compilaciones de vistas previas (*Preview Deployments*)
+   para no gastar el límite del plan.
+4. `frontend/vercel.json` reescribe cualquier ruta de React a `index.html`, de modo que recargar
+   `/clients/5` no da 404. Los archivos de `/models/` no se reescriben.
+
+### 3. Conectar los dos
+
+Copia la URL de Vercel (`https://<proyecto>.vercel.app`) en `CORS_ORIGIN` de Railway y vuelve a
+desplegar el backend. El backend solo acepta solicitudes de ese origen.
+
+### 4. Administrador de producción y cuentas de demostración
+
+1. Crea `database/.env.production` copiando el bloque "Producción" de `database/.env.example`, con
+   la conexión **pública** del servicio MySQL de Railway (pestaña *Connect*). Git lo ignora.
+   Nunca pongas `ADMIN_PASSWORD` en él.
+2. En **PowerShell o CMD** (Git Bash no permite ocultar la contraseña):
 
    ```powershell
-   cd database; npm run db:migrate; npm run db:seed
+   cd database
+   npm run db:create-admin -- --env .env.production
    ```
 
-4. Compila el frontend; el resultado queda en `frontend/dist`:
+   El comando muestra la base de destino, pide escribir su nombre para confirmar y pide la
+   contraseña dos veces sin mostrarla: al menos 12 caracteres, con mayúscula, minúscula y número,
+   y distinta de `Admin1234`. En producción, `Admin1234` tampoco sirve para iniciar sesión ni al
+   crear usuarios.
+3. Entra a la URL de Vercel con esa cuenta, acepta el aviso de privacidad y, desde **Usuarios**,
+   crea las tres cuentas de demostración para la evaluación (administrador, recepcionista y
+   entrenador) con contraseñas de 12 caracteres o más. Entrega las credenciales por un canal
+   privado y **desactívalas al terminar la evaluación**.
 
-   ```powershell
-   cd frontend; npm run build
-   ```
+### 5. Comprobación final
 
-5. Inicia el backend en modo producción:
+- La URL de Vercel abre con HTTPS y la cámara funciona en la estación de acceso.
+- Recargar `/clients` o `/clients/5` no da 404.
+- El aviso de privacidad muestra el responsable real.
+- La matriz `docs/matriz-pruebas.md` se llena sobre la URL pública.
 
-   ```bash
-   cd backend && NODE_ENV=production npm start
-   ```
+### 6. Volver a desplegar
 
-   En PowerShell: `cd backend; $env:NODE_ENV='production'; npm start`.
+Haz push a `main`: Vercel y Railway despliegan solos, y Railway aplica antes las migraciones
+pendientes. Respalda la base antes de cada despliegue (siguiente sección).
 
-6. Sirve `frontend/dist` con un servidor estático (por ejemplo Nginx, Apache o IIS), configurado para
-   devolver `index.html` en cualquier ruta de la aplicación. Sírvelo con HTTPS: el navegador solo
-   permite la cámara en un contexto seguro.
+### Respaldo y restauración
+
+Los scripts de `database/` usan la conexión de la aplicación (no dependen de `mysqldump`) y
+guardan los respaldos **fuera del repositorio**:
+
+- **Frecuencia**: antes de cada despliegue y una vez por semana.
+- **Respaldar producción** (en `database/`):
+
+  ```powershell
+  npm run db:backup -- --env .env.production
+  ```
+
+  Crea `~/gymaccess-respaldos/<base>_<AAAAMMDD-HHMMSS>.sql.gz`. Con `--out <carpeta>` se usa otra
+  carpeta, pero el comando se niega si está dentro del repositorio.
+- **Restaurar en local** (XAMPP), en una base nueva:
+
+  ```powershell
+  npm run db:restore -- --file <ruta del .sql.gz> --target gym_access_restore
+  ```
+
+  Si la base ya tiene tablas, agrega `--replace`. Se niega a restaurar sobre `gym_access` o la base
+  de pruebas. Convierte la intercalación de MySQL 8 (`utf8mb4_0900_ai_ci`) a `utf8mb4_unicode_ci`
+  para MariaDB y, al terminar, compara las filas de cada tabla y revisa que no haya texto dañado.
+
+Los respaldos contienen datos personales y los descriptores faciales cifrados: no los subas al
+repositorio ni los compartas.
+
+### Instalación en un servidor propio
+
+También se puede instalar en otro servidor: `npm ci` en `database/`, `backend/` y `frontend/`,
+variables según los `.env.example`, `npm run db:migrate`, `npm run build` en `frontend/`, backend
+con `NODE_ENV=production` y `frontend/dist` servido con HTTPS y reescritura de rutas a
+`index.html`.
 
 Si falta una variable obligatoria, el backend no arranca y muestra "Faltan variables de entorno
 obligatorias: ...", sin mostrar ningún valor. Ante un error interno, la API responde "Ocurrió un
 error inesperado. Intenta de nuevo más tarde." sin trazas.
-
-**Limitación**: ejecuta **un solo proceso** del backend. La información facial activa se guarda en
-memoria para que el acceso responda en menos de 200 ms con 1 000 rostros, y se actualiza al
-registrar o desactivar un rostro. Un segundo proceso (un clúster o varias réplicas) no vería esos
-cambios hasta reiniciarse.
 
 ## Pruebas
 

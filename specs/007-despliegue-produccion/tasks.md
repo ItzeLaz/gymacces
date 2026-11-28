@@ -372,17 +372,17 @@ producción.
 
 ### Pruebas de la historia 3 ⚠️
 
-- [ ] T026 [P] [US3] Crear `frontend/src/tests/vercelConfig.test.js` (Vitest):
+- [X] T026 [P] [US3] Crear `frontend/src/tests/vercelConfig.test.js` (Vitest):
   - Lee `frontend/vercel.json` con `fs` y convierte `source` en expresión regular con el mismo
     patrón que usa Vercel (`^` + source + `$`).
   - `/`, `/login`, `/clients/5`, `/privacy` y `/privacy/accept` coinciden y van a `/index.html`.
   - `/models/faceres.json` no coincide.
 
   **Atiende**: US3-2, US3-3, FR-008, R-04. **Verificación**: en rojo antes de T027.
-- [ ] T027 [P] [US3] Comprobar que `backend/tests/health.test.js` cubre `GET /api/health` con 200
+- [X] T027 [P] [US3] Comprobar que `backend/tests/health.test.js` cubre `GET /api/health` con 200
   sin autenticación. Si no lo cubre, agregar `la_comprobacion_de_salud_responde_sin_sesion`.
   **Atiende**: US3-5. **Verificación**: en verde.
-- [ ] T028 [US3] Agregar a `backend/tests/database.test.js` la prueba
+- [X] T028 [US3] Agregar a `backend/tests/database.test.js` la prueba
   `una_migracion_que_falla_no_se_registra_y_el_comando_sale_con_error`:
   - Crea en `os.tmpdir()` una carpeta con una copia de `001_...sql` y un `999_rota.sql` con SQL
     inválido.
@@ -397,15 +397,15 @@ producción.
 
 ### Implementación de la historia 3
 
-- [ ] T029 [US3] En `database/scripts/migrate.js`, agregar la opción
+- [X] T029 [US3] En `database/scripts/migrate.js`, agregar la opción
   `runMigrations(databaseName, { silent, migrationsDir = <constante actual> })`. Por omisión sigue
   usando `database/migrations` (la constante `migrationsDir` del módulo); la opción solo existe para la prueba anterior. No cambiar el
   comportamiento de la línea de comandos. **Atiende**: US4-3. **Verificación**: T028 en verde y
   `database.test.js` completo en verde.
-- [ ] T030 [US3] Crear `frontend/vercel.json` con
+- [X] T030 [US3] Crear `frontend/vercel.json` con
   `{ "rewrites": [{ "source": "/((?!models/).*)", "destination": "/index.html" }] }`.
   **Atiende**: FR-008. **Verificación**: T026 en verde y `npm run build` del frontend correcto.
-- [ ] T031 [P] [US3] Crear `railway.json` en la raíz con `$schema`
+- [X] T031 [P] [US3] Crear `railway.json` en la raíz con `$schema`
   `https://railway.com/railway.schema.json` y los valores de `contracts/backend-produccion.md`
   "Railway":
   - `build.builder: "RAILPACK"`.
@@ -415,14 +415,14 @@ producción.
   **Atiende**: FR-009, US3-4, R-02. **Verificación**: JSON válido
   (`node --input-type=module -e "import fs from 'node:fs'; JSON.parse(fs.readFileSync('railway.json', 'utf8'))"`)
   y los comandos existen en los `package.json`.
-- [ ] T032 [P] [US3] Actualizar `frontend/.env.example`:
+- [X] T032 [P] [US3] Actualizar `frontend/.env.example`:
   - En Vercel, `VITE_API_URL` y `VITE_FACE_MODELS_URL` se definen como variables del entorno
     Production del proyecto.
   - Ejemplo `https://<backend>.up.railway.app/api`.
   - Cambiarlas exige volver a desplegar.
 
   **Atiende**: FR-015. **Verificación**: revisión.
-- [ ] T033 [US3] Reescribir la sección "Despliegue" de `README.md` como "Despliegue en producción
+- [X] T033 [US3] Reescribir la sección "Despliegue" de `README.md` como "Despliegue en producción
   (Vercel y Railway)". Conservar el aviso de un solo proceso y el de errores sin trazas de la
   feature 005, y cubrir:
   1. Costo $0 y sin tarjeta: Vercel Hobby y prueba de Railway, con el riesgo aceptado del plan
@@ -585,12 +585,12 @@ cifras en local.
 ### Pruebas de la historia 5 ⚠️
 
 - [ ] T041 [P] [US5] Crear `backend/tests/measure-access.unit.test.js` para
-  `summarize(durations)` y `measureIdentification({ identify, descriptors, attempts })` de
+  `summarize(durations)` y `measureIdentification({ identify, faceCount, attempts })` de
   `backend/scripts/measure-access.js`:
   - `summarize([1..100])` da mediana 50.5 y percentil 95 igual a 95 (método del rango más cercano,
     documentado en el comentario).
   - Con un `identify` falso, ejecuta exactamente `attempts` llamadas.
-  - Con cero descriptores, lanza "No hay rostros activos para medir.".
+  - Con `faceCount` igual a cero, lanza "No hay rostros activos para medir.".
 
   **Atiende**: SC-005, R-11. **Verificación**: en rojo antes de T042.
 
