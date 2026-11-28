@@ -5,7 +5,7 @@ import { app } from '../src/app.js';
 import { clearFaceCache, identify } from '../src/services/faces.service.js';
 import { FACE_MODEL_VERSION } from '../src/utils/faceMatching.js';
 import { addDays, today } from '../src/utils/dates.js';
-import { resetTestDatabase, createUser, createClient, closePool } from './helpers/db.js';
+import { resetTestDatabase, createUser, createClient, closePool, grantFaceConsents } from './helpers/db.js';
 import { createMembership, createMembershipType, nearDescriptor, sampleSet, syntheticDescriptor } from './helpers/factories.js';
 import { tokenFor, bearer } from './helpers/auth.js';
 
@@ -29,11 +29,13 @@ describe('caché de rostros activos', () => {
   const attempt = (descriptor) =>
     request(app).post('/api/access/attempts').set(bearer(recepToken)).send({ descriptor });
 
-  const register = (idCliente, muestras) =>
-    request(app)
+  const register = async (idCliente, muestras) => {
+    await grantFaceConsents(idCliente);
+    return request(app)
       .put(`/api/clients/${idCliente}/face`)
       .set(bearer(recepToken))
       .send({ consentimiento: true, version_modelo: FACE_MODEL_VERSION, muestras });
+  };
 
   // Cliente activo con membresía vigente
   async function clienteVigente() {

@@ -2,7 +2,9 @@ import { env } from '../config/env.js';
 import { pool, withTransaction } from '../config/db.js';
 import * as clientModel from '../models/client.model.js';
 import * as faceModel from '../models/face.model.js';
-import { businessRule, notFound } from '../utils/AppError.js';
+import * as consentModel from '../models/consent.model.js';
+import * as privacyNoticeModel from '../models/privacyNotice.model.js';
+import { businessRule, consentRequired, notFound } from '../utils/AppError.js';
 import { decryptSamples, encryptSamples } from '../utils/faceCrypto.js';
 import { bestMatch, FACE_MODEL_VERSION, rankCandidates } from '../utils/faceMatching.js';
 import { AUDIT_ACTIONS, record } from './audit.service.js';
@@ -82,6 +84,15 @@ export async function registerFace(idCliente, { muestras, version_modelo: versio
     const cliente = await clientModel.lockById(idCliente, connection);
     if (!cliente) throw notFound('El cliente no existe.');
     if (cliente.estado !== 'activo') throw businessRule('El cliente está inactivo.');
+
+    // Exige un consentimiento biométrico vigente de la versión vigente del aviso (feature 006, FR-008)
+    const [biometrico, versionVigente] = await Promise.all([
+      consentModel.findCurrentByClient(idCliente, 'datos_biometricos', connection),
+      privacyNoticeModel.findCurrentVersion(connection),
+    ]);
+    if (!biometrico || biometrico.version !== versionVigente) {
+      throw consentRequired('El cliente no ha autorizado el tratamiento de sus datos biométricos.');
+    }
 
     // Un rostro no puede quedar asociado a dos clientes (FR-027)
     const otros = (await loadCandidates(connection)).filter((c) => c.id_cliente !== idCliente);

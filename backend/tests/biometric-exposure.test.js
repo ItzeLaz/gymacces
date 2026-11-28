@@ -5,7 +5,7 @@ import { app } from '../src/app.js';
 import { pool } from '../src/config/db.js';
 import { addDays, today } from '../src/utils/dates.js';
 import { FACE_MODEL_VERSION } from '../src/utils/faceMatching.js';
-import { resetTestDatabase, createUser, createClientUser, closePool } from './helpers/db.js';
+import { resetTestDatabase, createUser, createClientUser, closePool, grantFaceConsents } from './helpers/db.js';
 import { createMembership, createMembershipType, nearDescriptor, sampleSet, syntheticDescriptor } from './helpers/factories.js';
 import { tokenFor, bearer } from './helpers/auth.js';
 
@@ -50,6 +50,7 @@ describe('los datos biométricos nunca salen del backend', () => {
       fecha_inicio: hoy,
       fecha_fin: addDays(hoy, 29),
     });
+    await grantFaceConsents(cliente.id_cliente);
     await request(app)
       .put(`/api/clients/${cliente.id_cliente}/face`)
       .set(bearer(tokens.recepcionista))

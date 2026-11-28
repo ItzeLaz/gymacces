@@ -69,18 +69,28 @@ async function anyUserId() {
   return (await createUser({ rol: 'administrador' })).id_usuario;
 }
 
+// No hace nada si el cliente no existe o ya tiene uno vigente de ese tipo, para poder llamarla
+// antes de cualquier registro facial de las pruebas (incluso las que esperan 404)
 async function grantConsent(idCliente, tipo, { version } = {}) {
   const registra = await anyUserId();
   await pool.execute(
     `INSERT INTO consentimientos (id_cliente, tipo, version, registrado_por)
-     VALUES (?, ?, ${version ? '?' : CURRENT_VERSION_SQL}, ?)`,
-    version ? [idCliente, tipo, version, registra] : [idCliente, tipo, registra],
+     SELECT c.id_cliente, ?, ${version ? '?' : CURRENT_VERSION_SQL}, ? FROM clientes c
+     WHERE c.id_cliente = ?
+       AND NOT EXISTS (SELECT 1 FROM consentimientos k WHERE k.id_cliente_vigente = c.id_cliente AND k.tipo = ?)`,
+    version ? [tipo, version, registra, idCliente, tipo] : [tipo, registra, idCliente, tipo],
   );
 }
 
 // Inserción directa de consentimientos vigentes (por omisión, de la versión vigente)
 export const grantPersonalConsent = (idCliente, opciones) => grantConsent(idCliente, 'datos_personales', opciones);
 export const grantBiometricConsent = (idCliente, opciones) => grantConsent(idCliente, 'datos_biometricos', opciones);
+
+// Los dos consentimientos que exige el registro facial desde la feature 006
+export async function grantFaceConsents(idCliente) {
+  await grantPersonalConsent(idCliente);
+  await grantBiometricConsent(idCliente);
+}
 
 // Publica una versión del aviso para probar el cambio de versión. Por omisión queda vigente desde
 // un segundo antes de ahora, siempre después de la 1.0. Devuelve unpublish(), que la borra junto

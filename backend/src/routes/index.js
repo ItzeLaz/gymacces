@@ -12,6 +12,7 @@ import { reportsRouter } from './reports.routes.js';
 import { classesRouter } from './classes.routes.js';
 import { reservationsRouter } from './reservations.routes.js';
 import { privacyNoticeRouter } from './privacyNotice.routes.js';
+import { consentsRouter } from './consents.routes.js';
 
 export const apiRouter = Router();
 
@@ -35,4 +36,5 @@ apiRouter.use('/reservations', reservationsRouter);
 apiRouter.use('/clients/:id/memberships', clientMembershipsRouter);
 apiRouter.use('/clients/:id/payments', clientPaymentsRouter);
 apiRouter.use('/clients/:id/face', facesRouter);
+apiRouter.use('/clients/:id/consents', consentsRouter);
 apiRouter.use('/clients', clientsRouter);

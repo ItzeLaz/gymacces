@@ -348,7 +348,7 @@ versión actual.
 
 ### Pruebas de la historia 3
 
-- [ ] T024 [P] [US3] Escribir `backend/tests/consents-biometric.test.js` con:
+- [X] T024 [P] [US3] Escribir `backend/tests/consents-biometric.test.js` con:
   - `registrar_consentimiento_biometrico_crea_uno_independiente_del_de_datos_personales` (US3-2).
   - `registrar_rostro_sin_consentimiento_biometrico_responde_400_y_no_guarda`: código
     `CONSENT_REQUIRED`, mensaje "El cliente no ha autorizado el tratamiento de sus datos
@@ -364,7 +364,7 @@ versión actual.
   - `entrenador_y_cliente_reciben_403_al_registrar_consentimiento_biometrico`.
 
   **Atiende**: US3-2 a US3-6, FR-008, FR-009. **Verificación**: fallan antes de T026 a T028.
-- [ ] T025 [P] [US3] Agregar `await grantPersonalConsent(id)` y `await grantBiometricConsent(id)`
+- [X] T025 [P] [US3] Agregar `await grantPersonalConsent(id)` y `await grantBiometricConsent(id)`
   antes de cada registro facial por la API en:
   - `backend/tests/faces.test.js`
   - `backend/tests/face-cache.test.js`
@@ -377,13 +377,13 @@ versión actual.
 
 ### Implementación de la historia 3
 
-- [ ] T026 [US3] En `backend/src/services/faces.service.js`, dentro de la transacción de
+- [X] T026 [US3] En `backend/src/services/faces.service.js`, dentro de la transacción de
   `registerFace` y después de `clientModel.lockById`, exigir
   `consentModel.findCurrentByClient(id, 'datos_biometricos')` con `version` igual a la vigente. Si
   no, lanzar `consentRequired('El cliente no ha autorizado el tratamiento de sus datos
   biométricos.')`. El validador `faces.validator.js` no cambia (research R-08). **Atiende**: US3-3,
   US3-5, FR-008. **Verificación**: T024 y T025.
-- [ ] T027 [US3] Agregar a `consents.service.js` `grantBiometric(idCliente, version, user)`, con
+- [X] T027 [US3] Agregar a `consents.service.js` `grantBiometric(idCliente, version, user)`, con
   `withTransaction` y `lockById`:
   - 404 si el cliente no existe y 422 "El cliente está inactivo." si está inactivo.
   - Exige `datos_personales` vigente de cualquier versión; si no, `consentRequired('El cliente debe
@@ -392,7 +392,7 @@ versión actual.
   - Devuelve `{ estado, version, aceptado_en }` y si fue creado (201) o existente (200).
 
   **Atiende**: US3-2, US3-4, US3-6, FR-009. **Verificación**: T024.
-- [ ] T028 [US3] Crear `backend/src/validators/consents.validator.js` (`version` de 1 a 20
+- [X] T028 [US3] Crear `backend/src/validators/consents.validator.js` (`version` de 1 a 20
   caracteres; `motivo` con `trim` de 3 a 255 caracteres, mensaje "El motivo debe tener entre 3 y
   255 caracteres."), `backend/src/controllers/consents.controller.js` y
   `backend/src/routes/consents.routes.js`:
