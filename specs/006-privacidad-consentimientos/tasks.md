@@ -437,7 +437,7 @@ persona deja de ser reconocida sin reiniciar y el historial no cambia.
 
 ### Pruebas de la historia 4
 
-- [ ] T031 [P] [US4] Escribir `backend/tests/consents-revocation.test.js` con:
+- [X] T031 [P] [US4] Escribir `backend/tests/consents-revocation.test.js` con:
   - `revocar_elimina_fisicamente_todos_los_rostros_del_cliente`: con un rostro activo y uno
     desactivado (registrar y luego reemplazar), tras revocar `SELECT COUNT(*) FROM rostros WHERE
     id_cliente = ?` da 0 y la respuesta trae `registros_faciales_eliminados: 2` (US4-3, FR-014).
@@ -475,7 +475,7 @@ persona deja de ser reconocida sin reiniciar y el historial no cambia.
 
   **Atiende**: US4-2 a US4-10, FR-013 a FR-016, FR-019. **Verificación**: fallan antes de T033 y
   T034.
-- [ ] T032 [P] [US4] Agregar a `backend/tests/face-cache.test.js` la prueba
+- [X] T032 [P] [US4] Agregar a `backend/tests/face-cache.test.js` la prueba
   `una_carga_de_cache_iniciada_antes_de_una_baja_no_reintroduce_el_rostro`. Con la caché vacía:
   1. Iniciar `identify` sin esperarlo.
   2. Revocar.
@@ -486,7 +486,7 @@ persona deja de ser reconocida sin reiniciar y el historial no cambia.
 
 ### Implementación de la historia 4
 
-- [ ] T033 [US4] En `backend/src/services/faces.service.js`:
+- [X] T033 [US4] En `backend/src/services/faces.service.js`:
   - Agregar un contador `generation` que incrementan `cacheReplace`, `cacheRemove` y
     `clearFaceCache`.
   - `getCandidates` guarda la generación antes de `loadCandidates()`. Si al terminar cambió,
@@ -496,7 +496,7 @@ persona deja de ser reconocida sin reiniciar y el historial no cambia.
 
   **Atiende**: R-02. **Verificación**: T032 en verde y `access-performance.test.js` sigue por
   debajo de 200 ms.
-- [ ] T034 [US4] Agregar `deleteByClient(idCliente, connection)` a
+- [X] T034 [US4] Agregar `deleteByClient(idCliente, connection)` a
   `backend/src/models/face.model.js` (`DELETE FROM rostros WHERE id_cliente = ?`, devuelve
   `affectedRows`).
 
@@ -515,7 +515,7 @@ persona deja de ser reconocida sin reiniciar y el historial no cambia.
   registros_faciales_eliminados }`.
 
   **Atiende**: US4-2 a US4-6, FR-013 a FR-016, R-01, R-02. **Verificación**: T031.
-- [ ] T035 [US4] Agregar a `consents.routes.js` `POST /biometric/revocation` con
+- [X] T035 [US4] Agregar a `consents.routes.js` `POST /biometric/revocation` con
   `authorize(ADMIN)`, validación del motivo y el controlador que llama a `revokeBiometricConsent`.
   **Atiende**: US4-7, US4-9, FR-013. **Verificación**: T031 en verde.
 - [ ] T036 [P] [US4] Escribir `frontend/src/tests/ConsentSection.test.jsx`:
