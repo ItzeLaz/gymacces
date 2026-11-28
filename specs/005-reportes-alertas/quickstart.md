@@ -99,6 +99,8 @@ criterio EARS de las historias 1 a 6. Destacan:
 4. Inicia sesión como administrador:
    - El mismo panel aparece arriba del dashboard.
    - El indicador "por vencer" del dashboard tiene el mismo número de clientes.
+   - La lista "Membresías por vencer" del dashboard muestra las primeras alertas del panel (hasta
+     20), en el mismo orden (historia 3, criterio 13).
 5. Inicia sesión como entrenador: no aparece el panel y `GET /api/memberships/expiring` responde
    403.
 
