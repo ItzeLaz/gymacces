@@ -105,10 +105,32 @@ Como sistema/desarrollador, quiero implementar índices SQL y consultas optimiza
 
 ---
 
-## 9. Decisiones pendientes para `/speckit.clarify`
+## 9. Decisiones tomadas
 
-- ¿Se utilizará una librería como `jspdf` / `pdfmake` en el frontend o se generará el PDF mediante un stream desde Express en el backend?
-- ¿El cálculo de horas pico en el reporte de accesos se agrupará por horas exactas (ej. 08:00 - 09:00) o por turnos (Mañana, Tarde, Noche)?
+Las dos preguntas originales de esta sección y otras tres se resolvieron en la sesión de
+`/speckit-clarify` del 2026-11-27 y en `/speckit-plan` de la feature `005-reportes-alertas`
+(`specs/005-reportes-alertas/spec.md`, sección "Clarifications", y `research.md`).
+
+### Decisiones del clarify (2026-11-27)
+
+1. **Ventana "por vencer" única de 0 a 5 días.** El panel de alertas, el resaltado del módulo de
+   membresías y el indicador del dashboard del Sprint 3 (que usaba de 0 a 6 días) usan la misma
+   definición. Se ajustan FR-003 y FR-004 del dashboard y sus pruebas.
+2. **Horas pico por franjas de una hora exacta.** Son 24 franjas (00:00–00:59 a 23:00–23:59). La
+   hora pico es la franja con más accesos y no hay subtotales por turno.
+3. **El reporte de accesos es solo para el administrador**, que lo consulta y lo exporta. El
+   recepcionista y el entrenador conservan la consulta de accesos del Sprint 2.
+4. **Los 200 ms de la validación facial cubren todo el intento en el servidor**: comparación del
+   rostro, validación de la membresía y registro del acceso. No incluyen la captura en el navegador
+   ni la red.
+5. **El CSV trae solo el detalle**: una fila de encabezados y una fila por registro. Los totales y
+   desgloses van únicamente en el PDF.
+
+### Decisión técnica del plan
+
+- **PDF y CSV se generan en el navegador.** El PDF usa `jspdf` y `jspdf-autotable`, justificadas
+  según el principio I en `research.md` (R-04 y R-05). El CSV usa una función propia. Ningún archivo
+  se guarda en el servidor (RN-S4-03), y el backend audita cada exportación.
 
 ---
 

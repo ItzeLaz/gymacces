@@ -1,4 +1,5 @@
 import { pool } from '../config/db.js';
+import { countExpiringClients, findExpiring } from './membership.model.js';
 
 // Consultas agregadas de solo lectura para el dashboard (research R-03).
 // Nunca seleccionan datos de contacto, datos faciales ni similitud (FR-012).
@@ -7,49 +8,34 @@ import { pool } from '../config/db.js';
 const IN_RANGE = (column) => `${column} >= ? AND ${column} < DATE_ADD(?, INTERVAL 1 DAY)`;
 const rangeParams = (desde, hasta) => [`${desde} 00:00:00`, hasta];
 
-// Membresía vigente que termina entre hoy y el límite, sin otra posterior (ya renovada)
-const EXPIRING_WHERE = `
-  WHERE m.estado = 'activa' AND m.fecha_inicio <= ? AND m.fecha_fin BETWEEN ? AND ?
-    AND NOT EXISTS (
-      SELECT 1 FROM membresias n
-      WHERE n.id_cliente = m.id_cliente AND n.estado <> 'cancelada' AND n.fecha_inicio > m.fecha_fin
-    )`;
-
 export async function countClientsByStatus() {
   const [rows] = await pool.execute('SELECT estado, COUNT(*) AS total FROM clientes GROUP BY estado');
   return rows;
 }
 
-// Clientes (no membresías) por estado de membresía; las canceladas no cuentan (FR-003)
+// Clientes (no membresías) por estado de membresía; las canceladas no cuentan (FR-003).
+// "Por vencer" usa la definición única de membership.model.js (feature 005, FR-016).
 export async function membershipCounts(hoy, limite) {
-  const [rows] = await pool.execute(
-    `SELECT
-       (SELECT COUNT(DISTINCT id_cliente) FROM membresias
-         WHERE estado = 'activa' AND fecha_inicio <= ? AND fecha_fin >= ?) AS vigentes,
-       (SELECT COUNT(*) FROM (
-          SELECT id_cliente FROM membresias WHERE estado <> 'cancelada'
-          GROUP BY id_cliente HAVING MAX(fecha_fin) < ?
-        ) AS vencidos) AS vencidas,
-       (SELECT COUNT(DISTINCT m.id_cliente) FROM membresias m ${EXPIRING_WHERE}) AS por_vencer`,
-    [hoy, hoy, hoy, hoy, hoy, limite],
-  );
-  return rows[0];
+  const [[rows], porVencer] = await Promise.all([
+    pool.execute(
+      `SELECT
+         (SELECT COUNT(DISTINCT id_cliente) FROM membresias
+           WHERE estado = 'activa' AND fecha_inicio <= ? AND fecha_fin >= ?) AS vigentes,
+         (SELECT COUNT(*) FROM (
+            SELECT id_cliente FROM membresias WHERE estado <> 'cancelada'
+            GROUP BY id_cliente HAVING MAX(fecha_fin) < ?
+          ) AS vencidos) AS vencidas`,
+      [hoy, hoy, hoy],
+    ),
+    countExpiringClients(hoy, limite),
+  ]);
+  return { ...rows[0], por_vencer: porVencer };
 }
 
+// Primeras alertas de vencimiento, sin teléfono: el dashboard no muestra datos de contacto (FR-012)
 export async function expiringSoon(hoy, limite, cantidad) {
-  // LIMIT es un entero fijo del servicio; se interpola porque execute no lo admite como parámetro en MariaDB
-  const [rows] = await pool.execute(
-    `SELECT m.id_cliente, c.nombre, c.apellido, t.nombre AS tipo,
-            DATE_FORMAT(m.fecha_fin, '%Y-%m-%d') AS fecha_fin
-     FROM membresias m
-     JOIN clientes c ON c.id_cliente = m.id_cliente
-     JOIN tipos_membresia t ON t.id_tipo_membresia = m.id_tipo_membresia
-     ${EXPIRING_WHERE}
-     ORDER BY m.fecha_fin, c.apellido, c.id_cliente
-     LIMIT ${Number(cantidad)}`,
-    [hoy, hoy, limite],
-  );
-  return rows;
+  const rows = await findExpiring(hoy, limite, cantidad);
+  return rows.map(({ id_cliente, nombre, apellido, tipo, fecha_fin }) => ({ id_cliente, nombre, apellido, tipo, fecha_fin }));
 }
 
 // Solo pagos no anulados (FR-005)

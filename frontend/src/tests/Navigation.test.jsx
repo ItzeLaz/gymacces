@@ -39,6 +39,7 @@ describe('navegación por módulos', () => {
   it('el_menu_del_administrador_tiene_una_ruta_por_modulo', () => {
     expect(getMenu('administrador').map((item) => item.to)).toEqual([
       '/dashboard',
+      '/reports',
       '/users',
       '/clients',
       '/memberships',
@@ -48,6 +49,22 @@ describe('navegación por módulos', () => {
       '/schedule',
       '/training',
     ]);
+  });
+
+  it('el_menu_reportes_solo_aparece_para_el_administrador', () => {
+    expect(getMenu('administrador'), 'el administrador debe ver Reportes').toContainEqual({
+      to: '/reports',
+      label: 'Reportes',
+    });
+    for (const rol of ['recepcionista', 'entrenador', 'cliente']) {
+      expect(getMenu(rol).map((item) => item.to), `${rol} no debe ver Reportes`).not.toContain('/reports');
+    }
+  });
+
+  it('el_recepcionista_no_abre_la_pagina_de_reportes', () => {
+    auth.user = { nombre: 'Recepción', rol: 'recepcionista' };
+    renderAt('/reports');
+    expect(screen.getByText('Acceso restringido')).toBeInTheDocument();
   });
 
   it('administrador_y_recepcionista_ven_horario_y_los_demas_no', () => {
@@ -139,7 +156,7 @@ describe('navegación por módulos', () => {
     const bloque = css.match(/^\.navbar-links \{([^}]*)\}/m)[1];
     expect(bloque).toMatch(/flex-wrap:\s*wrap/);
     expect(bloque).not.toMatch(/overflow-x:\s*auto/);
-    expect(getMenu('administrador')).toHaveLength(9);
+    expect(getMenu('administrador')).toHaveLength(10);
   });
 
   it('el_contenido_se_desplaza_segun_la_altura_real_del_menu', () => {
@@ -164,5 +181,35 @@ describe('navegación por módulos', () => {
     expect(document.documentElement.style.getPropertyValue('--navbar-offset')).toBe('146px');
     delete globalThis.ResizeObserver;
     document.documentElement.style.removeProperty('--navbar-offset');
+  });
+
+  // El menú puede moverse sin cambiar de tamaño (otro punto de corte): también se recalcula al
+  // redimensionar la ventana
+  it('el_desplazamiento_se_recalcula_al_redimensionar_la_ventana', () => {
+    globalThis.ResizeObserver = vi.fn(function ResizeObserver() {
+      this.observe = vi.fn();
+      this.disconnect = vi.fn();
+    });
+    render(
+      <MemoryRouter>
+        <Layout />
+      </MemoryRouter>,
+    );
+    const barra = document.querySelector('.navbar');
+    barra.getBoundingClientRect = () => ({ bottom: 70 });
+    act(() => window.dispatchEvent(new Event('resize')));
+    expect(document.documentElement.style.getPropertyValue('--navbar-offset')).toBe('86px');
+    delete globalThis.ResizeObserver;
+    document.documentElement.style.removeProperty('--navbar-offset');
+  });
+
+  it('el_menu_se_compacta_para_caber_en_una_linea_en_pantallas_de_1366_px', () => {
+    const bloque = css.match(/@media \(min-width: 1280px\) \{([\s\S]*?)\n\}/)[1];
+    expect(bloque).toMatch(/\.navbar \{[^}]*max-width:\s*1320px/);
+    expect(bloque).toMatch(/\.navbar-links a \{[^}]*padding/);
+    // El nombre del usuario se oculta hasta 1699 px para dejar espacio a las 10 opciones
+    expect(css).toMatch(/@media \(max-width: 1699px\) \{\s*\.navbar-user-name \{\s*display: none;/);
+    // La vista móvil se conserva
+    expect(css).toMatch(/@media \(max-width: 820px\) \{\s*\.navbar \{\s*flex-wrap: wrap;/);
   });
 });

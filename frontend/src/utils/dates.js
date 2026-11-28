@@ -45,3 +45,8 @@ export function formatWeekdayDay(fecha) {
   if (!fecha) return '—';
   return `${WEEKDAYS[toLocalDate(fecha).getDay()]} ${formatDay(fecha)}`;
 }
+
+// Primer día del mes de una fecha AAAA-MM-DD ("2026-11-27" → "2026-11-01")
+export function monthStartIso(fecha = todayIso()) {
+  return `${fecha.slice(0, 8)}01`;
+}

@@ -20,6 +20,7 @@ import Payments from './pages/Payments.jsx';
 import Debts from './pages/Debts.jsx';
 import Accesses from './pages/Accesses.jsx';
 import Dashboard from './pages/Dashboard.jsx';
+import Reports from './pages/Reports.jsx';
 import Training from './pages/Training.jsx';
 import Classes from './pages/Classes.jsx';
 import ClassForm from './pages/ClassForm.jsx';
@@ -72,6 +73,7 @@ export default function App() {
             <Route path="memberships/new" element={<MembershipTypeForm />} />
             <Route path="memberships/:id" element={<MembershipTypeForm />} />
             <Route path="dashboard" element={<Dashboard />} />
+            <Route path="reports" element={<Reports />} />
             <Route path="payments" element={<Payments />} />
             <Route path="debts" element={<Debts />} />
             <Route path="classes" element={<Classes />} />

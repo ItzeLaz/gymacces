@@ -5,7 +5,7 @@ import Message from '../components/Message.jsx';
 import { formatMoney } from '../components/Money.jsx';
 import BarChart from '../components/BarChart.jsx';
 import StatCard from '../components/StatCard.jsx';
-import { REASON_LABELS } from './Accesses.jsx';
+import { ACCESS_REASON_LABELS as REASON_LABELS } from '../utils/accessReasons.js';
 import { addDays, formatDateTime, formatDay, todayIso } from '../utils/dates.js';
 
 const number = new Intl.NumberFormat('es-MX');
@@ -137,7 +137,7 @@ export default function Dashboard() {
         <StatCard
           title="Clientes con membresía por vencer"
           value={number.format(data.membresias.por_vencer)}
-          detail="En los próximos 7 días, sin renovación"
+          detail="En los próximos 5 días, sin renovación"
         />
       </div>
 
@@ -174,7 +174,7 @@ export default function Dashboard() {
 
       <h2>Membresías por vencer</h2>
       {data.por_vencer.length === 0 ? (
-        <p>No hay membresías por vencer en los próximos 7 días.</p>
+        <p>No hay membresías por vencer en los próximos 5 días.</p>
       ) : (
         <table className="table">
           <thead>

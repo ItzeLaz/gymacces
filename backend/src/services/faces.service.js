@@ -35,6 +35,38 @@ async function loadCandidates(connection = pool) {
   return candidatos;
 }
 
+// Caché de rostros activos ya descifrados (feature 005, research R-02). Descifrar 1 000 rostros
+// en cada intento tardaba unos 770 ms; con la caché, el intento solo compara vectores. La caché es
+// privada de este módulo y nunca sale de él. Se actualiza después de confirmar cada registro,
+// reemplazo o baja. Requiere un solo proceso de backend: otro proceso no vería los cambios.
+let cache = null;
+
+async function getCandidates() {
+  if (!cache) cache = await loadCandidates();
+  return cache;
+}
+
+export async function warmFaceCache() {
+  cache = await loadCandidates();
+}
+
+export function clearFaceCache() {
+  cache = null;
+}
+
+// Si la caché todavía no se cargó, la próxima identificación la carga completa desde la base
+function cacheReplace(idCliente, muestras) {
+  if (!cache) return;
+  const id = Number(idCliente);
+  cache = [...cache.filter((candidato) => candidato.id_cliente !== id), { id_cliente: id, muestras }];
+}
+
+function cacheRemove(idCliente) {
+  if (!cache) return;
+  const id = Number(idCliente);
+  cache = cache.filter((candidato) => candidato.id_cliente !== id);
+}
+
 export async function hasActiveFace(idCliente) {
   return Boolean(await faceModel.findActiveStatusByClient(idCliente));
 }
@@ -46,7 +78,7 @@ export async function getFaceStatus(idCliente) {
 
 // Registra o reemplaza la información facial; devuelve { status, replaced }
 export async function registerFace(idCliente, { muestras, version_modelo: versionModelo }, user) {
-  return withTransaction(async (connection) => {
+  const resultado = await withTransaction(async (connection) => {
     const cliente = await clientModel.lockById(idCliente, connection);
     if (!cliente) throw notFound('El cliente no existe.');
     if (cliente.estado !== 'activo') throw businessRule('El cliente está inactivo.');
@@ -74,23 +106,29 @@ export async function registerFace(idCliente, { muestras, version_modelo: versio
       replaced: Boolean(anterior),
     };
   });
+  // Solo después del commit: si la transacción falla, la caché no cambia
+  if (versionModelo === FACE_MODEL_VERSION) cacheReplace(idCliente, muestras);
+  else cacheRemove(idCliente);
+  return resultado;
 }
 
 export async function deactivateFace(idCliente, user) {
-  return withTransaction(async (connection) => {
+  const resultado = await withTransaction(async (connection) => {
     const activo = await faceModel.lockActiveByClient(idCliente, connection);
     if (!activo) throw notFound('El cliente no tiene información facial activa.');
     await faceModel.deactivate(activo.id_rostro, connection);
     await record(connection, user, AUDIT_ACTIONS.FACE_DEACTIVATE, 'rostros', activo.id_rostro, `Cliente ${idCliente}`);
     return toStatus(null);
   });
+  cacheRemove(idCliente);
+  return resultado;
 }
 
 // Identifica a un cliente en el punto de acceso. Devuelve { id_cliente, similitud }, con
 // id_cliente null si no hay coincidencia válida; similitud es la mejor obtenida (para calibrar).
 export async function identify(descriptor) {
   if (!descriptor) return { id_cliente: null, similitud: null };
-  const candidatos = await loadCandidates();
+  const candidatos = await getCandidates();
   const match = bestMatch(descriptor, candidatos, env.face);
   if (match) return match;
   const [first] = rankCandidates(descriptor, candidatos);

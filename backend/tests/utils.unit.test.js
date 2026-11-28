@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { addDays, endDateFor, isValidDate, nowInGym, today, daysBetween } from '../src/utils/dates.js';
 import { compareAmounts, fromCents, isValidAmount, toCents } from '../src/utils/money.js';
+import { EXPIRING_WINDOW_DAYS, daysLeft, expiringLimit } from '../src/utils/expiring.js';
 
 describe('utilidades de fechas', () => {
   it('today_devuelve_la_fecha_en_la_zona_del_gimnasio', () => {
@@ -62,5 +63,17 @@ describe('utilidades de montos', () => {
   it('compara_montos_correctamente', () => {
     assert.ok(compareAmounts('300.00', '250.00') > 0);
     assert.equal(compareAmounts('250', '250.00'), 0);
+  });
+});
+
+describe('ventana de membresías por vencer', () => {
+  it('la_ventana_por_vencer_es_de_5_dias', () => {
+    assert.equal(EXPIRING_WINDOW_DAYS, 5);
+    assert.equal(expiringLimit('2026-11-27'), '2026-12-02', 'el límite es hoy + 5 días');
+  });
+
+  it('dias_restantes_es_0_cuando_vence_hoy_y_5_en_el_limite', () => {
+    assert.equal(daysLeft('2026-11-27', '2026-11-27'), 0);
+    assert.equal(daysLeft('2026-11-27', '2026-12-02'), 5);
   });
 });

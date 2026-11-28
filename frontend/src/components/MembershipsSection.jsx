@@ -6,6 +6,7 @@ import Money from './Money.jsx';
 import ReasonDialog from './ReasonDialog.jsx';
 import StatusBadge from './StatusBadge.jsx';
 import { formatDay } from '../utils/dates.js';
+import { daysLeftLabel } from './ExpiringAlerts.jsx';
 
 const ACTIONS = {
   suspendida: { label: 'Suspender', title: 'Suspender membresía', message: 'El cliente no podrá entrar mientras esté suspendida. Las fechas no cambian.', done: 'Membresía suspendida.' },
@@ -103,13 +104,19 @@ export default function MembershipsSection({ clientId, rol, clientActive, refres
             </thead>
             <tbody>
               {data.historial.map((membresia) => (
-                <tr key={membresia.id_membresia}>
+                <tr key={membresia.id_membresia} className={membresia.por_vencer ? 'row-warning' : undefined}>
                   <td>{membresia.tipo.nombre}</td>
                   <td>
                     {formatDay(membresia.fecha_inicio)} al {formatDay(membresia.fecha_fin)}
                   </td>
                   <td>
                     <StatusBadge estado={membershipBadge(membresia)} />
+                    {membresia.por_vencer && (
+                      <>
+                        {' '}
+                        <StatusBadge estado="por_vencer" /> {daysLeftLabel(membresia.dias_restantes)}
+                      </>
+                    )}
                     {membresia.motivo_estado && <div className="field-hint">{membresia.motivo_estado}</div>}
                   </td>
                   {showMoney && (

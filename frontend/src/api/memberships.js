@@ -22,3 +22,8 @@ export async function changeMembershipStatus(idMembresia, estado, motivo) {
   });
   return data;
 }
+
+// Alertas de vencimiento próximo (feature 005): devuelve { data, meta: { ventana_dias, hoy } }
+export function getExpiringMemberships() {
+  return apiRequest('/memberships/expiring');
+}

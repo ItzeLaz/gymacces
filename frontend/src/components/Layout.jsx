@@ -11,13 +11,18 @@ export default function Layout() {
     const navbar = document.querySelector('.navbar');
     if (!navbar || typeof ResizeObserver === 'undefined') return undefined;
     const root = document.documentElement;
-    const observer = new ResizeObserver(() => {
+    const update = () => {
       const { bottom } = navbar.getBoundingClientRect();
       root.style.setProperty('--navbar-offset', `${Math.ceil(bottom) + GAP_BELOW_NAVBAR}px`);
-    });
+    };
+    // El tamaño cambia cuando el menú pasa a dos líneas; la posición puede cambiar sin que cambie el
+    // tamaño (otro punto de corte), por eso también se recalcula al redimensionar la ventana
+    const observer = new ResizeObserver(update);
     observer.observe(navbar);
+    window.addEventListener('resize', update);
     return () => {
       observer.disconnect();
+      window.removeEventListener('resize', update);
       root.style.removeProperty('--navbar-offset');
     };
   }, []);

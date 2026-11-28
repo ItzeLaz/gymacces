@@ -16,3 +16,9 @@ export async function renew(req, res) {
 export async function changeStatus(req, res) {
   sendData(res, await membershipsService.changeMembershipStatus(req.params.id, req.validated, req.user));
 }
+
+// Responde { data, meta } porque meta no es de paginación (contracts GET /memberships/expiring)
+export async function expiring(req, res) {
+  const { data, meta } = await membershipsService.listExpiring();
+  res.status(200).json({ data, meta });
+}

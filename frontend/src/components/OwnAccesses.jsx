@@ -3,7 +3,7 @@ import { listOwnAccesses } from '../api/access.js';
 import Message from './Message.jsx';
 import Pagination from './Pagination.jsx';
 import StatusBadge from './StatusBadge.jsx';
-import { REASON_LABELS } from '../pages/Accesses.jsx';
+import { ACCESS_REASON_LABELS as REASON_LABELS } from '../utils/accessReasons.js';
 import { formatDateTime } from '../utils/dates.js';
 
 const LIMIT = 10;

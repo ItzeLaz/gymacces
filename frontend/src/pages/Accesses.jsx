@@ -6,18 +6,9 @@ import Message from '../components/Message.jsx';
 import Pagination from '../components/Pagination.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import { formatDateTime, todayIso } from '../utils/dates.js';
+import { ACCESS_REASON_LABELS as REASON_LABELS } from '../utils/accessReasons.js';
 
 const LIMIT = 20;
-
-// Textos de los motivos de rechazo (contracts/api.md)
-export const REASON_LABELS = {
-  rostro_no_identificado: 'Rostro no identificado',
-  cliente_inactivo: 'Cliente inactivo',
-  sin_membresia_vigente: 'Sin membresía vigente',
-  membresia_vencida: 'Membresía vencida',
-  membresia_suspendida: 'Membresía suspendida',
-  membresia_cancelada: 'Membresía cancelada',
-};
 
 export default function Accesses() {
   const { user } = useAuth();

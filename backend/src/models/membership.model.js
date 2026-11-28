@@ -23,6 +23,17 @@ const VIEW_SELECT = `
 
 const todayParams = (hoy) => [hoy, hoy, hoy, hoy];
 
+// Membresía vigente de un cliente activo que termina entre hoy y el límite, sin otra posterior
+// (ya renovada). Definición única de "por vencer" para el dashboard, las alertas y la ficha del
+// cliente (feature 005, research R-08). Requiere `JOIN clientes c`. Parámetros: hoy, hoy, límite.
+export const EXPIRING_WHERE = `
+  WHERE m.estado = 'activa' AND m.fecha_inicio <= ? AND m.fecha_fin BETWEEN ? AND ?
+    AND c.estado = 'activo'
+    AND NOT EXISTS (
+      SELECT 1 FROM membresias n
+      WHERE n.id_cliente = m.id_cliente AND n.estado <> 'cancelada' AND n.fecha_inicio > m.fecha_fin
+    )`;
+
 export async function findById(id, hoy, connection = pool) {
   const [rows] = await connection.execute(`${VIEW_SELECT} WHERE m.id_membresia = ?`, [...todayParams(hoy), id]);
   return rows[0] ?? null;
@@ -97,4 +108,48 @@ export async function lockById(id, connection) {
     id,
   ]);
   return rows[0] ?? null;
+}
+
+// Una alerta por cliente: la membresía por vencer con la fecha de fin menor (data-model 3.6).
+// ROW_NUMBER conserva el id_membresia de esa fila; GROUP BY con MIN(fecha_fin) no lo garantiza.
+// `cantidad` limita la lista (el dashboard muestra las primeras 20).
+export async function findExpiring(hoy, limite, cantidad = null) {
+  const [rows] = await pool.execute(
+    `SELECT id_cliente, id_membresia, nombre, apellido, telefono, tipo, fecha_fin
+     FROM (
+       SELECT m.id_cliente, m.id_membresia, c.nombre, c.apellido, c.telefono, t.nombre AS tipo,
+              DATE_FORMAT(m.fecha_fin, '%Y-%m-%d') AS fecha_fin,
+              ROW_NUMBER() OVER (PARTITION BY m.id_cliente ORDER BY m.fecha_fin, m.id_membresia) AS n
+       FROM membresias m
+       JOIN clientes c ON c.id_cliente = m.id_cliente
+       JOIN tipos_membresia t ON t.id_tipo_membresia = m.id_tipo_membresia
+       ${EXPIRING_WHERE}
+     ) AS alertas
+     WHERE n = 1
+     ORDER BY fecha_fin, apellido, id_cliente
+     ${cantidad ? `LIMIT ${Number(cantidad)}` : ''}`,
+    [hoy, hoy, limite],
+  );
+  return rows;
+}
+
+// Clientes distintos con alguna membresía por vencer (indicador del dashboard)
+export async function countExpiringClients(hoy, limite) {
+  const [rows] = await pool.execute(
+    `SELECT COUNT(DISTINCT m.id_cliente) AS total
+     FROM membresias m JOIN clientes c ON c.id_cliente = m.id_cliente ${EXPIRING_WHERE}`,
+    [hoy, hoy, limite],
+  );
+  return Number(rows[0].total);
+}
+
+// Membresías de un cliente que están por vencer, con la misma regla (ficha del cliente, FR-009)
+export async function expiringIdsByClient(idCliente, hoy, limite) {
+  const [rows] = await pool.execute(
+    `SELECT m.id_membresia, DATE_FORMAT(m.fecha_fin, '%Y-%m-%d') AS fecha_fin
+     FROM membresias m JOIN clientes c ON c.id_cliente = m.id_cliente
+     ${EXPIRING_WHERE} AND m.id_cliente = ?`,
+    [hoy, hoy, limite, idCliente],
+  );
+  return rows;
 }

@@ -177,12 +177,36 @@ a:hover {
   padding: var(--space-6);
 }
 
-/* En pantallas angostas la cápsula se vuelve un bloque redondeado de dos filas */
-@media (max-width: 1150px) {
+/* Desde 1280 px (pantallas de 1366 px aunque haya barra de desplazamiento) las 10 opciones del administrador caben en una línea: la cápsula se ensancha y
+   las opciones se compactan. Si aun así no caben, pasan a otra línea y el contenido se desplaza
+   según la altura real del menú (Layout.jsx). */
+@media (min-width: 1280px) {
+  .navbar {
+    width: calc(100% - 3rem);
+    max-width: 1320px;
+    padding: 0.6rem 1.25rem;
+    gap: var(--space-3);
+  }
+
+  .navbar-links a {
+    padding: var(--space-2) 0.6rem;
+  }
+}
+
+@media (min-width: 1700px) {
+  .navbar {
+    max-width: 1560px;
+  }
+}
+
+/* El nombre del usuario solo cabe junto al menú completo en pantallas muy anchas */
+@media (max-width: 1699px) {
   .navbar-user-name {
     display: none;
   }
 }
+
+/* En pantallas angostas la cápsula se vuelve un bloque redondeado de dos filas */
 
 @media (max-width: 820px) {
   .navbar {
@@ -321,6 +345,64 @@ section + .card {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
+}
+
+/* Pestañas de la página de reportes (feature 005) */
+.tabs {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.tab {
+  padding: 0.6rem 1.2rem;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab:hover,
+.tab:focus-visible {
+  color: var(--text-primary);
+}
+
+.tab-active {
+  color: var(--text-primary);
+  border-bottom-color: var(--accent-orange);
+}
+
+.report-actions {
+  margin-bottom: var(--space-3);
+}
+
+/* Membresía por vencer (feature 005, FR-009): fondo ámbar; el texto "Por vencer" o los días
+   restantes acompañan siempre al color (principio XIV). El texto claro sobre el fondo oscuro
+   translúcido mantiene un contraste mayor a 4.5:1. */
+.table tbody tr.row-warning td {
+  background: var(--color-warning-bg);
+}
+
+.table tbody tr.row-warning td:first-child {
+  box-shadow: inset 3px 0 0 var(--color-warning-text);
+}
+
+.badge-por_vencer {
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+
+.expiring-alerts {
+  margin-bottom: var(--space-4);
+}
+
+/* Franja de hora pico: además del color lleva el texto "Hora pico" (principio XIV) */
+.table tbody tr.row-highlight td {
+  background: var(--accent-orange-soft);
 }
 
 /* Botones */

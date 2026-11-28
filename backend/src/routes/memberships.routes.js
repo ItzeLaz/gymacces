@@ -28,6 +28,9 @@ export const membershipsRouter = Router();
 
 membershipsRouter.use(authenticate);
 
+// Antes de /:id/status para que "expiring" no se tome como un id (feature 005)
+membershipsRouter.get('/expiring', frontDesk, membershipsController.expiring);
+
 membershipsRouter.patch(
   '/:id/status',
   authorize(ROLES.ADMIN),
