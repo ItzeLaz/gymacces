@@ -313,14 +313,14 @@ sin casilla.
   - `clients.controller.js` pasa `req.user`.
 
   **Atiende**: US2-2, US2-5, US2-7, US2-8, FR-006, FR-007. **Verificación**: T018 y T019 en verde.
-- [ ] T022 [P] [US2] Escribir en `frontend/src/tests/ClientForm.test.jsx`:
+- [X] T022 [P] [US2] Escribir en `frontend/src/tests/ClientForm.test.jsx`:
   - `el_alta_mantiene_deshabilitado_guardar_sin_la_casilla_del_aviso` (US2-1).
   - `el_alta_envia_la_aceptacion_con_la_version_vigente`.
   - `la_modificacion_de_un_cliente_pendiente_muestra_el_aviso_y_la_casilla` (US2-6).
   - `la_modificacion_se_guarda_sin_marcar_la_casilla` (US2-8).
 
   **Atiende**: US2-1, US2-6, US2-8. **Verificación**: fallan antes de T023.
-- [ ] T023 [US2] En `frontend/src/pages/ClientForm.jsx`:
+- [X] T023 [US2] En `frontend/src/pages/ClientForm.jsx`:
   - Cargar el aviso vigente con `getPrivacyNotice`.
   - Mostrar la casilla "El cliente leyó y acepta el aviso de privacidad (versión X)" y el enlace al
     aviso.
