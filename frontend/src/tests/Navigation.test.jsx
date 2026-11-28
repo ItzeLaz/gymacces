@@ -182,4 +182,34 @@ describe('navegación por módulos', () => {
     delete globalThis.ResizeObserver;
     document.documentElement.style.removeProperty('--navbar-offset');
   });
+
+  // El menú puede moverse sin cambiar de tamaño (otro punto de corte): también se recalcula al
+  // redimensionar la ventana
+  it('el_desplazamiento_se_recalcula_al_redimensionar_la_ventana', () => {
+    globalThis.ResizeObserver = vi.fn(function ResizeObserver() {
+      this.observe = vi.fn();
+      this.disconnect = vi.fn();
+    });
+    render(
+      <MemoryRouter>
+        <Layout />
+      </MemoryRouter>,
+    );
+    const barra = document.querySelector('.navbar');
+    barra.getBoundingClientRect = () => ({ bottom: 70 });
+    act(() => window.dispatchEvent(new Event('resize')));
+    expect(document.documentElement.style.getPropertyValue('--navbar-offset')).toBe('86px');
+    delete globalThis.ResizeObserver;
+    document.documentElement.style.removeProperty('--navbar-offset');
+  });
+
+  it('el_menu_se_compacta_para_caber_en_una_linea_en_pantallas_de_1366_px', () => {
+    const bloque = css.match(/@media \(min-width: 1280px\) \{([\s\S]*?)\n\}/)[1];
+    expect(bloque).toMatch(/\.navbar \{[^}]*max-width:\s*1320px/);
+    expect(bloque).toMatch(/\.navbar-links a \{[^}]*padding/);
+    // El nombre del usuario se oculta hasta 1699 px para dejar espacio a las 10 opciones
+    expect(css).toMatch(/@media \(max-width: 1699px\) \{\s*\.navbar-user-name \{\s*display: none;/);
+    // La vista móvil se conserva
+    expect(css).toMatch(/@media \(max-width: 820px\) \{\s*\.navbar \{\s*flex-wrap: wrap;/);
+  });
 });
