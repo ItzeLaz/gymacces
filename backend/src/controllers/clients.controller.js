@@ -18,12 +18,19 @@ export async function me(req, res) {
   sendData(res, await clientsService.getOwnProfile(req.user));
 }
 
+// Separa la aceptación del aviso de los datos del cliente (feature 006)
+function splitConsent({ acepta_aviso, version_aviso, ...datos }) {
+  return { datos, consentimiento: { acepta_aviso, version_aviso } };
+}
+
 export async function create(req, res) {
-  sendData(res, await clientsService.createClient(req.validated), 201);
+  const { datos, consentimiento } = splitConsent(req.validated);
+  sendData(res, await clientsService.createClient(datos, consentimiento, req.user), 201);
 }
 
 export async function update(req, res) {
-  sendData(res, await clientsService.updateClient(req.params.id, req.validated));
+  const { datos, consentimiento } = splitConsent(req.validated);
+  sendData(res, await clientsService.updateClient(req.params.id, datos, consentimiento, req.user));
 }
 
 export async function changeStatus(req, res) {

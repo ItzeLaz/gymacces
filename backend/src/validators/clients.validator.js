@@ -49,12 +49,30 @@ const direccionField = () =>
 
 const NOT_EDITABLE = ['fecha_registro', 'estado', 'id_cliente', 'actualizado_en'];
 
+// Aceptación del aviso (feature 006). Solo se valida el tipo: exigir que sea true lo hace el
+// servicio, porque la respuesta debe ser CONSENT_REQUIRED y no VALIDATION_ERROR (contrato, N2)
+const consentFields = () => [
+  body('acepta_aviso')
+    .optional()
+    .custom((value) => typeof value === 'boolean')
+    .withMessage('La aceptación del aviso no es válida.'),
+  body('version_aviso')
+    .optional()
+    .isString()
+    .withMessage('La versión del aviso no es válida.')
+    .bail()
+    .trim()
+    .isLength({ min: 1, max: 20 })
+    .withMessage('La versión del aviso debe tener entre 1 y 20 caracteres.'),
+];
+
 export const createClientRules = [
   textField('nombre', 'El nombre', 80),
   textField('apellido', 'El apellido', 80),
   telefonoField(),
   emailField().optional({ values: 'falsy' }),
   direccionField(),
+  ...consentFields(),
   ...forbiddenFields(NOT_EDITABLE),
 ];
 
@@ -74,6 +92,7 @@ export const updateClientRules = [
     .isLength({ max: 120 })
     .withMessage('El correo no debe superar 120 caracteres.'),
   direccionField(),
+  ...consentFields(),
   ...forbiddenFields(NOT_EDITABLE),
 ];
 

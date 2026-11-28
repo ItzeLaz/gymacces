@@ -258,7 +258,7 @@ sin casilla.
 
 ### Pruebas de la historia 2
 
-- [ ] T018 [P] [US2] Escribir `backend/tests/consents-clients.test.js` con:
+- [X] T018 [P] [US2] Escribir `backend/tests/consents-clients.test.js` con:
   - `el_alta_con_aceptacion_registra_el_consentimiento_de_datos_personales`: fila con versión
     `1.0`, `registrado_por` del usuario y una entrada de auditoría
     `consentimiento.datos_personales.aceptar` (US2-2).
@@ -277,7 +277,7 @@ sin casilla.
   - `modificar_con_aceptacion_ya_vigente_no_duplica_el_consentimiento`.
 
   **Atiende**: US2-2 a US2-8, FR-006, FR-007. **Verificación**: fallan antes de T020 y T021.
-- [ ] T019 [P] [US2] Ajustar las pruebas que crean clientes por la API para enviar
+- [X] T019 [P] [US2] Ajustar las pruebas que crean clientes por la API para enviar
   `acepta_aviso: true, version_aviso: '1.0'`:
   - `backend/tests/clients-write.test.js` (2 `POST`).
   - `backend/tests/encoding.test.js` (1 `POST`).
@@ -287,7 +287,7 @@ sin casilla.
 
 ### Implementación de la historia 2
 
-- [ ] T020 [US2] En `backend/src/validators/clients.validator.js`:
+- [X] T020 [US2] En `backend/src/validators/clients.validator.js`:
   - `createClientRules`: `acepta_aviso` es opcional y, si llega, debe ser booleano ("La aceptación
     del aviso no es válida."). El validador **no** exige que sea `true`: el middleware `validate`
     siempre responde `VALIDATION_ERROR` y el contrato exige `CONSENT_REQUIRED`. La regla la aplica
@@ -298,7 +298,7 @@ sin casilla.
   - Quitar los dos campos de los datos que llegan a `clientModel.create` y `clientModel.update`.
 
   **Atiende**: US2-3, FR-006. **Verificación**: T018.
-- [ ] T021 [US2] En `backend/src/services/clients.service.js`:
+- [X] T021 [US2] En `backend/src/services/clients.service.js`:
   - `createClient(datos, { acepta_aviso, version_aviso }, user, { acceptConsent } = {})`:
     - Si `acepta_aviso !== true`, lanza `consentRequired('El cliente debe aceptar el aviso de
       privacidad.')` antes de abrir la transacción.

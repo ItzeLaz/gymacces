@@ -18,8 +18,12 @@ describe('registro y modificación de clientes', () => {
 
   after(closePool);
 
+  // Desde la feature 006 el alta exige la aceptación del aviso vigente
   const post = (body, token = recepToken) =>
-    request(app).post('/api/clients').set(bearer(token)).send(body);
+    request(app)
+      .post('/api/clients')
+      .set(bearer(token))
+      .send({ ...body, acepta_aviso: true, version_aviso: '1.0' });
 
   it('recepcionista_registra_cliente_con_fecha_y_estado_activo', async () => {
     const response = await post({

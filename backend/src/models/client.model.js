@@ -45,19 +45,19 @@ export async function count(filters) {
   return Number(rows[0].total);
 }
 
-export async function create({ nombre, apellido, correo = null, telefono, direccion = null }) {
-  const [result] = await pool.execute(
+export async function create({ nombre, apellido, correo = null, telefono, direccion = null }, connection = pool) {
+  const [result] = await connection.execute(
     'INSERT INTO clientes (nombre, apellido, correo, telefono, direccion) VALUES (?, ?, ?, ?, ?)',
     [nombre, apellido, correo, telefono, direccion],
   );
   return result.insertId;
 }
 
-export async function update(id, fields) {
+export async function update(id, fields, connection = pool) {
   const entries = Object.entries(fields).filter(([key]) => UPDATABLE.includes(key));
   if (entries.length === 0) return;
   const assignments = entries.map(([key]) => `${key} = ?`).join(', ');
-  await pool.execute(`UPDATE clientes SET ${assignments} WHERE id_cliente = ?`, [
+  await connection.execute(`UPDATE clientes SET ${assignments} WHERE id_cliente = ?`, [
     ...entries.map(([, value]) => value),
     id,
   ]);

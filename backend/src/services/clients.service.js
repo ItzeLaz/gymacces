@@ -1,9 +1,11 @@
+import { withTransaction } from '../config/db.js';
 import * as clientModel from '../models/client.model.js';
-import { conflict, notFound } from '../utils/AppError.js';
+import { conflict, consentRequired, notFound } from '../utils/AppError.js';
 import { ROLES } from '../utils/roles.js';
 import { getCurrentMembership, toSummary, toView } from './memberships.service.js';
 import { hasActiveFace } from './faces.service.js';
 import { getOwnPayments } from './payments.service.js';
+import { acceptForClient, CONSENT_TYPES } from './consents.service.js';
 
 const DUPLICATE_EMAIL = 'Ya existe un cliente con ese correo.';
 
@@ -34,20 +36,47 @@ async function findOrFail(id) {
   return cliente;
 }
 
-// Registrar un cliente nunca crea una cuenta de usuario (FR-013)
-export async function createClient(datos) {
+// Registrar un cliente nunca crea una cuenta de usuario (FR-013). El cliente y su consentimiento
+// de datos personales se guardan en la misma transacción (feature 006, FR-006). acceptConsent es
+// inyectable solo para probar la reversión: en ES Modules no se puede reemplazar una función de un
+// import * as (mismo patrón de opciones inyectables de la feature 005).
+export async function createClient(
+  datos,
+  { acepta_aviso, version_aviso } = {},
+  user,
+  { acceptConsent = acceptForClient } = {},
+) {
+  if (acepta_aviso !== true) throw consentRequired('El cliente debe aceptar el aviso de privacidad.');
   const cliente = { ...datos, correo: datos.correo || null, direccion: datos.direccion || null };
   await ensureEmailAvailable(cliente.correo);
-  const id = await clientModel.create(cliente);
+  const id = await withTransaction(async (connection) => {
+    const nuevo = await clientModel.create(cliente, connection);
+    await acceptConsent(connection, nuevo, CONSENT_TYPES.PERSONAL, version_aviso, user);
+    return nuevo;
+  });
   return clientModel.findById(id);
 }
 
-export async function updateClient(id, changes) {
+// Con acepta_aviso: true registra el consentimiento junto con los cambios; sin él, guarda como
+// antes y el cliente sigue pendiente (Clarifications, pregunta 2)
+export async function updateClient(
+  id,
+  changes,
+  { acepta_aviso, version_aviso } = {},
+  user,
+  { acceptConsent = acceptForClient } = {},
+) {
   await findOrFail(id);
   const fields = { ...changes };
   if ('correo' in fields) fields.correo = fields.correo || null;
   await ensureEmailAvailable(fields.correo, id);
-  await clientModel.update(id, fields);
+  await withTransaction(async (connection) => {
+    if (acepta_aviso === true) await clientModel.lockById(id, connection);
+    await clientModel.update(id, fields, connection);
+    if (acepta_aviso === true) {
+      await acceptConsent(connection, Number(id), CONSENT_TYPES.PERSONAL, version_aviso, user);
+    }
+  });
   return clientModel.findById(id);
 }
 

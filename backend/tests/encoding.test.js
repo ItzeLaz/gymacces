@@ -58,6 +58,8 @@ describe('codificación utf8mb4 de extremo a extremo', () => {
       apellido: 'Ñúñez Ibáñez',
       telefono: '5512345678',
       direccion: 'Calle Peñón #5, Coyoacán',
+      acepta_aviso: true,
+      version_aviso: '1.0',
     });
     assert.equal(creado.status, 201, 'el registro debe responder 201');
 
