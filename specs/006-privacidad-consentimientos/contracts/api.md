@@ -70,7 +70,9 @@ Body actual más:
 
 - `201`: el cliente se crea y el consentimiento `datos_personales` se registra en la misma
   transacción, con auditoría `consentimiento.datos_personales.aceptar`.
-- `400 CONSENT_REQUIRED` si `acepta_aviso` no es `true`. No se crea el cliente.
+- `400 CONSENT_REQUIRED` si `acepta_aviso` falta o es `false`. No se crea el cliente.
+- `400 VALIDATION_ERROR` si `acepta_aviso` llega con un valor que no es booleano (por ejemplo
+  `"si"`).
 - `400 PRIVACY_NOTICE_OUTDATED` si la versión no es la vigente.
 
 ## PATCH /clients/:id — cambio (administrador, recepcionista)

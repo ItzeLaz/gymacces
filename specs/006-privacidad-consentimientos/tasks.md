@@ -173,6 +173,12 @@ prueba. Ninguna historia empieza antes de terminar esta fase.
     debe quedar **posterior** a la `1.0` (vigente desde `2026-11-28 00:00:00`). Por eso las pruebas
     nunca usan fechas fijas ni "ayer", que el 28 y el 29 de noviembre serían anteriores a la `1.0`.
     Para "fecha futura" se pasa `DATE_ADD(NOW(), INTERVAL 1 DAY)`.
+    - Devuelve una función `unpublish()` que borra la versión y los consentimientos que la
+      referencian (solo en la base de prueba). Las pruebas que publican versiones la llaman en
+      `afterEach`, así la siguiente prueba vuelve a ver la `1.0` como vigente.
+    - Cada prueba usa un número de versión distinto (`2.0`, `2.1`, `2.2`…) para no chocar con la
+      llave primaria `version` ni con el `UNIQUE` de `vigente_desde`. Si una prueba publica dos
+      versiones, pasa fechas explícitas distintas.
 
   **Atiende**: R-05 (impacto en pruebas). **Verificación**: `npm test` del backend sigue en verde
   (la migración 008 aún no bloquea nada).
