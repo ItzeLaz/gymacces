@@ -215,27 +215,27 @@ correctos, 24 franjas y la hora pico marcada; al filtrar por un cliente solo apa
 Todas en el archivo nuevo `backend/tests/reports-access.test.js`, con `createAccess` (que acepta
 `fecha_hora`).
 
-- [ ] T026 [US2] Prueba `calcula_totales_y_rechazos_por_motivo`: con 5 autorizados y 3 rechazados (2 `membresia_vencida` y 1 `rostro_no_identificado`), `totales` es `{ total: 8, autorizados: 5, rechazados: 3 }` y `rechazos_por_motivo` tiene los 6 motivos de `ACCESS_REASONS` en ese orden, con 2, 1 y ceros. **Atiende**: US2-1, US2-2, FR-003. **Verificación**: `npm test` en rojo.
-- [ ] T027 [US2] Prueba `cuenta_accesos_en_24_franjas_y_marca_la_hora_pico`:
+- [X] T026 [US2] Prueba `calcula_totales_y_rechazos_por_motivo`: con 5 autorizados y 3 rechazados (2 `membresia_vencida` y 1 `rostro_no_identificado`), `totales` es `{ total: 8, autorizados: 5, rechazados: 3 }` y `rechazos_por_motivo` tiene los 6 motivos de `ACCESS_REASONS` en ese orden, con 2, 1 y ceros. **Atiende**: US2-1, US2-2, FR-003. **Verificación**: `npm test` en rojo.
+- [X] T027 [US2] Prueba `cuenta_accesos_en_24_franjas_y_marca_la_hora_pico`:
   - Accesos a las 07:10, 07:50 y 07:59 de dos días distintos, y a las 18:30 → `por_hora` tiene 24 elementos (`hora` de 0 a 23), la franja 7 suma 6 con `pico: true` y la 18 suma 1 con `pico: false`.
   - Con un empate de máximos, ambas franjas tienen `pico: true`.
 
   **Atiende**: US2-3, US2-4, casos límite (empates), R-07. **Verificación**: `npm test` en rojo.
-- [ ] T028 [US2] Prueba `detalle_ordenado_con_cliente_o_no_identificado`: los campos son `id_acceso, fecha_hora, cliente, resultado, motivo` en orden `fecha_hora DESC, id_acceso DESC`; un rechazo sin cliente trae `cliente: null`. **Atiende**: US2-5. **Verificación**: `npm test` en rojo.
-- [ ] T029 [US2] Prueba `filtra_por_cliente_y_por_resultado_en_totales_franjas_y_detalle`:
+- [X] T028 [US2] Prueba `detalle_ordenado_con_cliente_o_no_identificado`: los campos son `id_acceso, fecha_hora, cliente, resultado, motivo` en orden `fecha_hora DESC, id_acceso DESC`; un rechazo sin cliente trae `cliente: null`. **Atiende**: US2-5. **Verificación**: `npm test` en rojo.
+- [X] T029 [US2] Prueba `filtra_por_cliente_y_por_resultado_en_totales_franjas_y_detalle`:
   - `id_cliente` deja solo los accesos de ese cliente y excluye los no identificados.
   - `resultado=rechazado` deja solo los rechazos.
   - Un `id_cliente` inexistente → 404 "El cliente no existe.".
   - `resultado=otro` → 400 con el mensaje del contrato.
 
   **Atiende**: US2-6, US2-7. **Verificación**: `npm test` en rojo.
-- [ ] T030 [US2] Prueba `periodo_sin_accesos_devuelve_ceros_sin_hora_pico`: totales en 0, los 6 motivos en 0, 24 franjas en 0, todas con `pico: false`, y `detalle: []`. Un periodo invertido o de más de 366 días → 400 con los mismos mensajes de T011. **Atiende**: US2-8, US2-9. **Verificación**: `npm test` en rojo.
-- [ ] T031 [US2] Prueba `el_reporte_de_accesos_no_expone_similitud_ni_datos_faciales`: con accesos que tienen `similitud`, ningún objeto de la respuesta tiene las llaves `similitud`, `descriptor_cifrado`, `iv`, `auth_tag` ni `muestras`. Se revisa el JSON completo con una búsqueda recursiva de llaves. **Atiende**: US2-11, FR-011. **Verificación**: `npm test` en rojo.
-- [ ] T032 [P] [US2] Agregar a `backend/tests/reports-security.test.js` la prueba `solo_el_administrador_consulta_el_reporte_de_accesos`: recepcionista, entrenador y cliente → 403 sin `data`. **Atiende**: US2-10, FR-001, SC-004. **Verificación**: `npm test` en rojo.
+- [X] T030 [US2] Prueba `periodo_sin_accesos_devuelve_ceros_sin_hora_pico`: totales en 0, los 6 motivos en 0, 24 franjas en 0, todas con `pico: false`, y `detalle: []`. Un periodo invertido o de más de 366 días → 400 con los mismos mensajes de T011. **Atiende**: US2-8, US2-9. **Verificación**: `npm test` en rojo.
+- [X] T031 [US2] Prueba `el_reporte_de_accesos_no_expone_similitud_ni_datos_faciales`: con accesos que tienen `similitud`, ningún objeto de la respuesta tiene las llaves `similitud`, `descriptor_cifrado`, `iv`, `auth_tag` ni `muestras`. Se revisa el JSON completo con una búsqueda recursiva de llaves. **Atiende**: US2-11, FR-011. **Verificación**: `npm test` en rojo.
+- [X] T032 [P] [US2] Agregar a `backend/tests/reports-security.test.js` la prueba `solo_el_administrador_consulta_el_reporte_de_accesos`: recepcionista, entrenador y cliente → 403 sin `data`. **Atiende**: US2-10, FR-001, SC-004. **Verificación**: `npm test` en rojo.
 
 ### Implementación de la historia 2
 
-- [ ] T033 [US2] Ampliar `backend/src/models/report.model.js` con consultas sobre `accesos` en el periodo, con `id_cliente` y `resultado` opcionales, que **nunca** seleccionen `similitud`:
+- [X] T033 [US2] Ampliar `backend/src/models/report.model.js` con consultas sobre `accesos` en el periodo, con `id_cliente` y `resultado` opcionales, que **nunca** seleccionen `similitud`:
   - `accessTotals(...)` → `{ total, autorizados, rechazados }`.
   - `rejectionsByReason(...)` → `{ motivo, cantidad }`.
   - `accessesByHour(...)` → `{ hora: HOUR(fecha_hora), cantidad }`.
@@ -243,21 +243,21 @@ Todas en el archivo nuevo `backend/tests/reports-access.test.js`, con `createAcc
   - `listAccesses({ ..., limit, offset })` y `listAllAccesses(...)`, con `LEFT JOIN clientes` y orden `fecha_hora DESC, id_acceso DESC`.
 
   **Atiende**: FR-003, FR-011, R-07. **Verificación**: T026 a T031 en verde después de T035.
-- [ ] T034 [US2] Implementar `getAccessReport(filtros, user)` en `reports.service.js`:
+- [X] T034 [US2] Implementar `getAccessReport(filtros, user)` en `reports.service.js`:
   - Si viene `id_cliente`, comprueba que existe con `clientModel.findById`; si no, lanza `notFound('El cliente no existe.')`.
   - Completa `rechazos_por_motivo` con los 6 valores de `ACCESS_REASONS` en ese orden.
   - Completa `por_hora` a 24 elementos y marca `pico` en todas las franjas con el máximo, solo si el máximo es mayor que 0.
   - Devuelve `{ data, meta }` como en el contrato.
 
   Este reporte no se audita (R-06). **Atiende**: US2-1 a US2-9, FR-003, FR-005. **Verificación**: T026 a T030 en verde después de T035.
-- [ ] T035 [US2] Agregar `GET /access` a `reports.routes.js` con `reportPeriodQuery()`, `accessFiltersQuery()`, `reportPagination()` y `validate`, y `access(req, res)` a `reports.controller.js`. **Atiende**: contracts `GET /reports/access`. **Verificación**: T026 a T032 en verde.
-- [ ] T036 [US2] Agregar a `frontend/src/tests/Reports.test.jsx` estas pruebas:
+- [X] T035 [US2] Agregar `GET /access` a `reports.routes.js` con `reportPeriodQuery()`, `accessFiltersQuery()`, `reportPagination()` y `validate`, y `access(req, res)` a `reports.controller.js`. **Atiende**: contracts `GET /reports/access`. **Verificación**: T026 a T032 en verde.
+- [X] T036 [US2] Agregar a `frontend/src/tests/Reports.test.jsx` estas pruebas:
   - `muestra_totales_motivos_y_24_franjas_con_la_hora_pico`: la franja pico tiene el texto "Hora pico".
   - `muestra_no_identificado_en_el_detalle_sin_cliente`.
   - `muestra_no_hay_registros_para_este_periodo_en_accesos`.
 
   **Atiende**: US2-3, US2-4, US2-5, US2-8. **Verificación**: `cd frontend && npm test` en rojo.
-- [ ] T037 [US2] Agregar a `frontend/src/pages/Reports.jsx` la pestaña **Accesos**:
+- [X] T037 [US2] Agregar a `frontend/src/pages/Reports.jsx` la pestaña **Accesos**:
   - Mismas fechas, un buscador de cliente que reutiliza `listClients(query)` de `frontend/src/api/clients.js` y un selector de resultado (todos, autorizado, rechazado).
   - Botón **Generar reporte de accesos**.
   - Tarjetas de totales y tabla de motivos con `ACCESS_REASON_LABELS`.

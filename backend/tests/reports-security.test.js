@@ -35,4 +35,8 @@ describe('permisos de los reportes', () => {
   it('solo_el_administrador_consulta_el_reporte_financiero', async () => {
     await expectForbidden(`/api/reports/financial?${PERIODO}`);
   });
+
+  it('solo_el_administrador_consulta_el_reporte_de_accesos', async () => {
+    await expectForbidden(`/api/reports/access?${PERIODO}`);
+  });
 });

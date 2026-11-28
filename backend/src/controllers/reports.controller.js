@@ -14,3 +14,15 @@ export async function financial(req, res) {
   );
   sendList(res, data, meta);
 }
+
+export async function access(req, res) {
+  const { desde, hasta, id_cliente, resultado } = req.validatedQuery;
+  const { data, meta } = await reportsService.getAccessReport({
+    desde,
+    hasta,
+    id_cliente: id_cliente || null,
+    resultado: resultado || null,
+    ...reportPagination(req.validatedQuery),
+  });
+  sendList(res, data, meta);
+}

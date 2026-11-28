@@ -81,3 +81,80 @@ export async function listAllPayments(filtros) {
   const [rows] = await pool.execute(`${PAYMENT_DETAIL} ${where} ORDER BY p.fecha_pago DESC, p.id_pago DESC`, params);
   return rows;
 }
+
+// ---------- Accesos ----------
+// Nunca se selecciona `similitud` (FR-011)
+
+function accessFilter({ desde, hasta, id_cliente, resultado }) {
+  let where = `WHERE ${IN_RANGE('a.fecha_hora')}`;
+  const params = rangeParams(desde, hasta);
+  if (id_cliente) {
+    where += ' AND a.id_cliente = ?';
+    params.push(id_cliente);
+  }
+  if (resultado) {
+    where += ' AND a.resultado = ?';
+    params.push(resultado);
+  }
+  return { where, params };
+}
+
+const ACCESS_DETAIL = `
+  SELECT a.id_acceso, a.fecha_hora, a.id_cliente, c.nombre, c.apellido, a.resultado, a.motivo
+  FROM accesos a
+  LEFT JOIN clientes c ON c.id_cliente = a.id_cliente`;
+
+export async function accessTotals(filtros) {
+  const { where, params } = accessFilter(filtros);
+  const [rows] = await pool.execute(
+    `SELECT COUNT(*) AS total,
+            COALESCE(SUM(a.resultado = 'autorizado'), 0) AS autorizados,
+            COALESCE(SUM(a.resultado = 'rechazado'), 0) AS rechazados
+     FROM accesos a ${where}`,
+    params,
+  );
+  return {
+    total: Number(rows[0].total),
+    autorizados: Number(rows[0].autorizados),
+    rechazados: Number(rows[0].rechazados),
+  };
+}
+
+export async function rejectionsByReason(filtros) {
+  const { where, params } = accessFilter(filtros);
+  const [rows] = await pool.execute(
+    `SELECT a.motivo, COUNT(*) AS cantidad FROM accesos a
+     ${where} AND a.resultado = 'rechazado' GROUP BY a.motivo`,
+    params,
+  );
+  return rows;
+}
+
+export async function accessesByHour(filtros) {
+  const { where, params } = accessFilter(filtros);
+  const [rows] = await pool.execute(
+    `SELECT HOUR(a.fecha_hora) AS hora, COUNT(*) AS cantidad FROM accesos a ${where} GROUP BY HOUR(a.fecha_hora)`,
+    params,
+  );
+  return rows;
+}
+
+export async function countAccesses(filtros) {
+  return (await accessTotals(filtros)).total;
+}
+
+export async function listAccesses({ limit, offset, ...filtros }) {
+  const { where, params } = accessFilter(filtros);
+  const [rows] = await pool.execute(
+    `${ACCESS_DETAIL} ${where} ORDER BY a.fecha_hora DESC, a.id_acceso DESC
+     LIMIT ${Number(limit)} OFFSET ${Number(offset)}`,
+    params,
+  );
+  return rows;
+}
+
+export async function listAllAccesses(filtros) {
+  const { where, params } = accessFilter(filtros);
+  const [rows] = await pool.execute(`${ACCESS_DETAIL} ${where} ORDER BY a.fecha_hora DESC, a.id_acceso DESC`, params);
+  return rows;
+}
