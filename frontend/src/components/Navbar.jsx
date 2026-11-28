@@ -13,6 +13,7 @@ const ROLE_LABELS = {
 const MENU = {
   administrador: [
     { to: '/dashboard', label: 'Dashboard' },
+    { to: '/reports', label: 'Reportes' },
     { to: '/users', label: 'Usuarios' },
     { to: '/clients', label: 'Clientes' },
     { to: '/memberships', label: 'Membresías' },

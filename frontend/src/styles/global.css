@@ -323,6 +323,39 @@ section + .card {
   gap: var(--space-2);
 }
 
+/* Pestañas de la página de reportes (feature 005) */
+.tabs {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.tab {
+  padding: 0.6rem 1.2rem;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab:hover,
+.tab:focus-visible {
+  color: var(--text-primary);
+}
+
+.tab-active {
+  color: var(--text-primary);
+  border-bottom-color: var(--accent-orange);
+}
+
+.report-actions {
+  margin-bottom: var(--space-3);
+}
+
 /* Botones */
 .btn {
   display: inline-block;

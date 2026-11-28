@@ -39,6 +39,7 @@ describe('navegación por módulos', () => {
   it('el_menu_del_administrador_tiene_una_ruta_por_modulo', () => {
     expect(getMenu('administrador').map((item) => item.to)).toEqual([
       '/dashboard',
+      '/reports',
       '/users',
       '/clients',
       '/memberships',
@@ -48,6 +49,22 @@ describe('navegación por módulos', () => {
       '/schedule',
       '/training',
     ]);
+  });
+
+  it('el_menu_reportes_solo_aparece_para_el_administrador', () => {
+    expect(getMenu('administrador'), 'el administrador debe ver Reportes').toContainEqual({
+      to: '/reports',
+      label: 'Reportes',
+    });
+    for (const rol of ['recepcionista', 'entrenador', 'cliente']) {
+      expect(getMenu(rol).map((item) => item.to), `${rol} no debe ver Reportes`).not.toContain('/reports');
+    }
+  });
+
+  it('el_recepcionista_no_abre_la_pagina_de_reportes', () => {
+    auth.user = { nombre: 'Recepción', rol: 'recepcionista' };
+    renderAt('/reports');
+    expect(screen.getByText('Acceso restringido')).toBeInTheDocument();
   });
 
   it('administrador_y_recepcionista_ven_horario_y_los_demas_no', () => {
@@ -139,7 +156,7 @@ describe('navegación por módulos', () => {
     const bloque = css.match(/^\.navbar-links \{([^}]*)\}/m)[1];
     expect(bloque).toMatch(/flex-wrap:\s*wrap/);
     expect(bloque).not.toMatch(/overflow-x:\s*auto/);
-    expect(getMenu('administrador')).toHaveLength(9);
+    expect(getMenu('administrador')).toHaveLength(10);
   });
 
   it('el_contenido_se_desplaza_segun_la_altura_real_del_menu', () => {
