@@ -128,12 +128,13 @@ a:hover {
   color: var(--accent-orange);
 }
 
+/* Si las opciones no caben, pasan a otra línea: nunca se ocultan (hallazgo de T104, captura 11) */
 .navbar-links {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: var(--space-1);
   min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 
 .navbar-links a {
@@ -198,8 +199,11 @@ a:hover {
   }
 
   .main-content {
-    margin-top: 150px;
     padding: var(--space-4);
+  }
+
+  :root {
+    --navbar-offset: 150px;
   }
 }
 
@@ -445,7 +449,8 @@ section + .card {
   color: var(--color-success-text);
 }
 
-.badge-inactivo {
+.badge-inactivo,
+.badge-inactiva {
   background: var(--color-inactive-bg);
   color: var(--color-inactive-text);
 }
@@ -946,5 +951,105 @@ section + .card {
 
   .login-showcase-scanline {
     animation: none;
+  }
+}
+
+/* Reservas de clases grupales: formulario de reserva (US2) */
+.form-inline {
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  max-width: 640px;
+}
+
+.result-list {
+  list-style: none;
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.result-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+}
+
+@media (max-width: 480px) {
+  .form-inline {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Reservas de clases grupales: horario y detalle de sesión (US4, T077) */
+.schedule {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-4);
+}
+
+.schedule-day h2 {
+  font-size: 1rem;
+  margin-bottom: var(--space-2);
+}
+
+.session-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.session-card a {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.session-card a:hover,
+.session-card a:focus-visible {
+  border-color: var(--accent-orange);
+}
+
+.session-time {
+  font-weight: 600;
+  color: var(--accent-orange);
+}
+
+.session-places {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* "Llena" se muestra en texto; el color solo refuerza (principio XIV) */
+.session-full a {
+  border-style: dashed;
+}
+
+.badge-llena {
+  background: var(--accent-orange-soft);
+  color: var(--accent-orange);
+}
+
+.badge-en-curso {
+  background: rgba(34, 197, 94, 0.15);
+  color: #4ade80;
+}
+
+@media (max-width: 480px) {
+  .schedule {
+    grid-template-columns: 1fr;
   }
 }

@@ -21,6 +21,10 @@ import Debts from './pages/Debts.jsx';
 import Accesses from './pages/Accesses.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Training from './pages/Training.jsx';
+import Classes from './pages/Classes.jsx';
+import ClassForm from './pages/ClassForm.jsx';
+import Schedule from './pages/Schedule.jsx';
+import SessionDetail from './pages/SessionDetail.jsx';
 
 const ADMIN = ['administrador'];
 const CLIENT_WRITERS = ['administrador', 'recepcionista'];
@@ -70,6 +74,9 @@ export default function App() {
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="payments" element={<Payments />} />
             <Route path="debts" element={<Debts />} />
+            <Route path="classes" element={<Classes />} />
+            <Route path="classes/new" element={<ClassForm />} />
+            <Route path="classes/:id" element={<ClassForm />} />
           </Route>
 
           <Route element={<ProtectedRoute roles={FRONT_DESK} />}>
@@ -80,6 +87,8 @@ export default function App() {
             <Route path="clients/:id/memberships/renew" element={<MembershipForm mode="renew" />} />
             <Route path="clients/:id/payments/new" element={<PaymentForm />} />
             <Route path="clients/:id/face" element={<FaceRegister />} />
+            <Route path="schedule" element={<Schedule />} />
+            <Route path="schedule/:idClase/:fecha" element={<SessionDetail />} />
           </Route>
 
           <Route element={<ProtectedRoute roles={TRAINING} />}>
