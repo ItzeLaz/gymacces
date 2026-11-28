@@ -116,7 +116,7 @@ toca todas las consultas con fecha.
   Agregar `cada_conexion_del_pool_usa_la_hora_del_gimnasio`: con el pool de pruebas,
   `SELECT @@session.time_zone` devuelve `offsetFor(env.timezone)`.
 
-  **Atiende**: R-05. **Verificación**: en rojo antes de T008 y T009.
+  **Atiende**: US1-6, FR-021, R-05. **Verificación**: en rojo antes de T008 y T009.
 
 ### Implementación de la base
 
@@ -147,12 +147,12 @@ toca todas las consultas con fecha.
   - Normaliza `GMT` a `+00:00` y `GMT-6` a `-06:00`.
   - Devuelve el formato `±HH:MM`.
 
-  **Atiende**: R-05. **Verificación**: casos unitarios de T005 en verde.
+  **Atiende**: FR-021, R-05. **Verificación**: casos unitarios de T005 en verde.
 - [ ] T009 En `backend/src/config/db.js`, en el manejador `pool.pool.on('connection', ...)`
   existente, agregar `connection.query(\`SET time_zone = '${offsetFor(env.timezone)}'\`)`. El valor
   sale de `offsetFor`, nunca del usuario; anotar en un comentario que el formato `±HH:MM` se
   valida. Explicar en otro comentario por qué no se usa el nombre de la zona (R-05). **Atiende**:
-  R-05. **Verificación**: T005 completo en verde y suite del backend en verde (sin efecto en local).
+  US1-6, FR-021, R-05. **Verificación**: T005 completo en verde y suite del backend en verde (sin efecto en local).
 
 **Punto de control**: base lista. `npm test` del backend en verde.
 
@@ -248,8 +248,9 @@ producción.
   válida o el mensaje en español si no. Casos:
   - `Admin1234`, `admin1234` y `ADMIN1234` → "Esa contraseña es la de desarrollo y no se permite en
     producción.".
-  - `Corta1Aa` (8) → "La contraseña debe tener entre 12 y 72 caracteres.".
-  - 73 caracteres → el mismo mensaje.
+  - `Corta1Aa` (8) → "La contraseña debe tener al menos 12 caracteres y no más de 72 bytes.".
+  - 73 caracteres ASCII → el mismo mensaje.
+  - `Contraseña1Ñ` + 30 `ñ` (menos de 72 caracteres pero más de 72 bytes) → el mismo mensaje.
   - `sinmayusculas123` y `SINMINUSCULAS123` → "La contraseña debe incluir una mayúscula, una
     minúscula y un número.".
   - `SinNumerosAqui` → el mismo mensaje.
@@ -298,8 +299,9 @@ producción.
 
 - [ ] T020 [P] [US2] Crear `database/scripts/lib/passwordPolicy.js` con
   `checkProductionPassword(password)`, según la tabla "Contraseña de producción" de
-  `data-model.md`: "De 12 a 72 caracteres" (medido en bytes UTF-8 para el límite de bcrypt), "Al
-  menos una mayúscula, una minúscula y un número" y "Distinta de `admin1234`, sin distinguir
+  `data-model.md`: "Al menos 12 caracteres y como máximo 72 bytes en UTF-8" (`password.length >= 12`
+  y `Buffer.byteLength(password, 'utf8') <= 72`, igual que `passwordField`), "Al menos una
+  mayúscula, una minúscula y un número" y "Distinta de `admin1234`, sin distinguir
   mayúsculas". **Atiende**: FR-005. **Verificación**: T016 en verde.
 - [ ] T021 [P] [US2] Crear `backend/src/utils/passwords.js` con
   `isForbiddenProductionPassword(password)` y modificar `login` en
@@ -379,13 +381,30 @@ producción.
 - [ ] T027 [P] [US3] Comprobar que `backend/tests/health.test.js` cubre `GET /api/health` con 200
   sin autenticación. Si no lo cubre, agregar `la_comprobacion_de_salud_responde_sin_sesion`.
   **Atiende**: US3-5. **Verificación**: en verde.
+- [ ] T028 [US3] Agregar a `backend/tests/database.test.js` la prueba
+  `una_migracion_que_falla_no_se_registra_y_el_comando_sale_con_error`:
+  - Crea en `os.tmpdir()` una carpeta con una copia de `001_...sql` y un `999_rota.sql` con SQL
+    inválido.
+  - Llama a `runMigrations('gym_access_test_migracion', { silent: true, migrationsDir })` y espera
+    que rechace la promesa, que `schema_migrations` tenga la `001` y no la `999`.
+  - Con `spawnSync` de `database/scripts/migrate.js` y `DB_PORT=1` (conexión imposible), espera
+    código de salida 1, que es lo que Railway usa para no publicar la versión nueva.
+  - En `after`, `DROP DATABASE IF EXISTS gym_access_test_migracion` y borra la carpeta.
+
+  **Atiende**: US4-3 (cobertura local; queda "no verificado en producción"), R-02.
+  **Verificación**: en rojo antes de T029.
 
 ### Implementación de la historia 3
 
-- [ ] T028 [US3] Crear `frontend/vercel.json` con
+- [ ] T029 [US3] En `database/scripts/migrate.js`, agregar la opción
+  `runMigrations(databaseName, { silent, migrationsDir = <constante actual> })`. Por omisión sigue
+  usando `database/migrations` (la constante `migrationsDir` del módulo); la opción solo existe para la prueba anterior. No cambiar el
+  comportamiento de la línea de comandos. **Atiende**: US4-3. **Verificación**: T028 en verde y
+  `database.test.js` completo en verde.
+- [ ] T030 [US3] Crear `frontend/vercel.json` con
   `{ "rewrites": [{ "source": "/((?!models/).*)", "destination": "/index.html" }] }`.
   **Atiende**: FR-008. **Verificación**: T026 en verde y `npm run build` del frontend correcto.
-- [ ] T029 [P] [US3] Crear `railway.json` en la raíz con `$schema`
+- [ ] T031 [P] [US3] Crear `railway.json` en la raíz con `$schema`
   `https://railway.com/railway.schema.json` y los valores de `contracts/backend-produccion.md`
   "Railway":
   - `build.builder: "RAILPACK"`.
@@ -395,14 +414,14 @@ producción.
   **Atiende**: FR-009, US3-4, R-02. **Verificación**: JSON válido
   (`node --input-type=module -e "import fs from 'node:fs'; JSON.parse(fs.readFileSync('railway.json', 'utf8'))"`)
   y los comandos existen en los `package.json`.
-- [ ] T030 [P] [US3] Actualizar `frontend/.env.example`:
+- [ ] T032 [P] [US3] Actualizar `frontend/.env.example`:
   - En Vercel, `VITE_API_URL` y `VITE_FACE_MODELS_URL` se definen como variables del entorno
     Production del proyecto.
   - Ejemplo `https://<backend>.up.railway.app/api`.
   - Cambiarlas exige volver a desplegar.
 
   **Atiende**: FR-015. **Verificación**: revisión.
-- [ ] T031 [US3] Reescribir la sección "Despliegue" de `README.md` como "Despliegue en producción
+- [ ] T033 [US3] Reescribir la sección "Despliegue" de `README.md` como "Despliegue en producción
   (Vercel y Railway)". Conservar el aviso de un solo proceso y el de errores sin trazas de la
   feature 005, y cubrir:
   1. Costo $0 y sin tarjeta: Vercel Hobby y prueba de Railway, con el riesgo aceptado del plan
@@ -438,11 +457,11 @@ Fase 10.
 **Objetivo**: respaldar la base a un archivo fuera del repositorio y restaurarlo en una base local
 nueva.
 
-**Prueba independiente**: quickstart 3.2 y T032 a T033.
+**Prueba independiente**: quickstart 3.2 y T034 a T035.
 
 ### Pruebas de la historia 4 ⚠️
 
-- [ ] T032 [P] [US4] Crear `backend/tests/safe-path.unit.test.js` para `assertOutsideRepo(dir, {
+- [ ] T034 [P] [US4] Crear `backend/tests/safe-path.unit.test.js` para `assertOutsideRepo(dir, {
   repoRoot })` y `defaultBackupDir({ homedir })` de `database/scripts/lib/safePath.js`:
   - Rechaza la raíz del repositorio, `database/respaldos` y una ruta relativa que resuelve dentro.
   - Acepta `os.tmpdir()` y `~/gymaccess-respaldos`.
@@ -450,8 +469,8 @@ nueva.
   - El mensaje es "No se puede guardar el respaldo dentro del repositorio: <ruta>. Usa una carpeta
     fuera, por ejemplo ~/gymaccess-respaldos.".
 
-  **Atiende**: US4-5, US4-6, FR-010. **Verificación**: en rojo antes de T034.
-- [ ] T033 [US4] Crear `backend/tests/backup-restore.test.js` con `resetTestDatabase()` y datos:
+  **Atiende**: US4-5, US4-6, FR-010. **Verificación**: en rojo antes de T036.
+- [ ] T035 [US4] Crear `backend/tests/backup-restore.test.js` con `resetTestDatabase()` y datos:
   - Un cliente con nombre `Peña Núñez` y consentimientos (columnas generadas).
   - Un rostro con descriptor cifrado (`Buffer`), con los helpers existentes.
   - Una membresía y un pago.
@@ -484,15 +503,15 @@ nueva.
     respaldo da un error con "La tabla <t> tiene <x> filas y el respaldo indicaba <y>.".
 
   **Atiende**: US4-4 a US4-12, FR-010 a FR-012, SC-006, R-07, R-08. **Verificación**: en rojo antes
-  de T035 y T036.
+  de T037 y T038.
 
 ### Implementación de la historia 4
 
-- [ ] T034 [P] [US4] Crear `database/scripts/lib/safePath.js` con `repoRoot()` (la raíz es
+- [ ] T036 [P] [US4] Crear `database/scripts/lib/safePath.js` con `repoRoot()` (la raíz es
   `database/..`), `assertOutsideRepo(dir, { repoRoot })` (`fs.realpathSync.native` del primer
   ancestro existente y comparación con `path.relative`) y `defaultBackupDir({ homedir = os.homedir
-  })` → `<home>/gymaccess-respaldos`. **Atiende**: FR-010. **Verificación**: T032 en verde.
-- [ ] T035 [US4] Crear `database/scripts/backup.js`:
+  })` → `<home>/gymaccess-respaldos`. **Atiende**: FR-010. **Verificación**: T034 en verde.
+- [ ] T037 [US4] Crear `database/scripts/backup.js`:
   - Exporta `createBackup({ connection, databaseName, outDir, now = new Date() })` con el formato de
     `data-model.md` "Respaldo":
     - Encabezado sin host ni credenciales.
@@ -514,8 +533,8 @@ nueva.
     - Mensajes del contrato `db:backup`.
 
   **Atiende**: US4-4 a US4-6, US4-12, FR-010, FR-012, R-07. **Verificación**: pruebas de respaldo de
-  T033 en verde.
-- [ ] T036 [US4] Crear `database/scripts/restore.js`:
+  T035 en verde.
+- [ ] T038 [US4] Crear `database/scripts/restore.js`:
   - Exporta `restoreBackup({ file, target, replace = false, createServerConnection,
     protectedNames })`:
     - Valida el nombre de la base con `^[A-Za-z0-9_]{1,64}$` y que no sea de `protectedNames`
@@ -535,13 +554,13 @@ nueva.
     - Los nombres protegidos salen de `getDatabaseName()` y de la base de pruebas.
     - Mensajes del contrato `db:restore`.
 
-  **Atiende**: US4-7 a US4-11, FR-011, FR-012, R-08, aclaración 2. **Verificación**: T033 completo
+  **Atiende**: US4-7 a US4-11, FR-011, FR-012, R-08, aclaración 2. **Verificación**: T035 completo
   en verde.
-- [ ] T037 [P] [US4] Agregar `"db:backup": "node scripts/backup.js"` y
+- [ ] T039 [P] [US4] Agregar `"db:backup": "node scripts/backup.js"` y
   `"db:restore": "node scripts/restore.js"` a `database/package.json`, y sus filas a
   `database/README.md`. **Atiende**: FR-010, FR-011. **Verificación**: `npm run db:backup` en local
   crea el archivo en `~/gymaccess-respaldos`.
-- [ ] T038 [US4] Agregar al `README.md`, dentro de la guía de despliegue, la subsección "Respaldo y
+- [ ] T040 [US4] Agregar al `README.md`, dentro de la guía de despliegue, la subsección "Respaldo y
   restauración":
   - Frecuencia: antes de cada despliegue y una vez por semana.
   - Comando de producción: `npm run db:backup -- --env .env.production`.
@@ -564,7 +583,7 @@ cifras en local.
 
 ### Pruebas de la historia 5 ⚠️
 
-- [ ] T039 [P] [US5] Crear `backend/tests/measure-access.unit.test.js` para
+- [ ] T041 [P] [US5] Crear `backend/tests/measure-access.unit.test.js` para
   `summarize(durations)` y `measureIdentification({ identify, descriptors, attempts })` de
   `backend/scripts/measure-access.js`:
   - `summarize([1..100])` da mediana 50.5 y percentil 95 igual a 95 (método del rango más cercano,
@@ -572,26 +591,27 @@ cifras en local.
   - Con un `identify` falso, ejecuta exactamente `attempts` llamadas.
   - Con cero descriptores, lanza "No hay rostros activos para medir.".
 
-  **Atiende**: SC-005, R-11. **Verificación**: en rojo antes de T040.
+  **Atiende**: SC-005, R-11. **Verificación**: en rojo antes de T042.
 
 ### Implementación de la historia 5
 
-- [ ] T040 [US5] Crear `backend/scripts/measure-access.js` y agregar
+- [ ] T042 [US5] Crear `backend/scripts/measure-access.js` y agregar
   `"measure:access": "node scripts/measure-access.js"` a `backend/package.json`:
   - Exporta `summarize` y `measureIdentification`.
   - El bloque principal:
-    - Carga la caché con `warmFaceCache`.
-    - Toma los descriptores de la caché con una función de solo lectura que ya exista en
-      `faces.service.js` o, si no hay, una nueva `getCachedDescriptorsForMeasurement()` que
-      devuelve copias.
-    - Agrega ruido pequeño y ejecuta 200 llamadas a `identify`.
+    - Carga la caché con `warmFaceCache`. Si no hay rostros activos, termina con "No hay rostros
+      activos para medir.".
+    - Genera 200 descriptores sintéticos de `FACE_DESCRIPTOR_LENGTH` valores (de
+      `utils/faceMatching.js`) y llama a `identify(descriptor)` con cada uno. La identificación
+      recorre todos los rostros, así que no hace falta leer descriptores reales y
+      `faces.service.js` no cambia.
     - Imprime la línea del contrato.
     - Cierra el pool.
   - No inserta accesos ni auditoría y no imprime datos.
 
-  **Atiende**: SC-005, R-11. **Verificación**: T039 en verde. En local, con la base de desarrollo,
+  **Atiende**: SC-005, R-11. **Verificación**: T041 en verde. En local, con la base de desarrollo,
   imprime cifras o "No hay rostros activos para medir.".
-- [ ] T041 [US5] Crear `docs/matriz-pruebas.md`:
+- [ ] T043 [US5] Crear `docs/matriz-pruebas.md`:
   - **Encabezado**: URL probada (sin credenciales), fecha, navegador, versión (commit) y
     responsable.
   - **Tabla** con las columnas de `data-model.md` "Caso de la matriz de pruebas": ID, Requisito,
@@ -624,7 +644,7 @@ cifras en local.
 
 **Prueba independiente**: cada hallazgo tiene archivo, riesgo, decisión y comando.
 
-- [ ] T042 [US6] Ejecutar las revisiones de la auditoría y guardar la salida para el documento:
+- [ ] T044 [US6] Ejecutar las revisiones de la auditoría y guardar la salida para el documento:
   - `git grep -nE "require\(|module\.exports" -- backend/src backend/scripts database/scripts
     database/seeds`: se espera vacío.
   - `git grep -nE "(execute|query)\(\s*\`[^\`]*\$\{" -- backend/src database/scripts`: revisar
@@ -636,11 +656,18 @@ cifras en local.
   - `npm audit --omit=dev` en `backend/`, `frontend/` y `database/`.
   - Resultado de `access-performance.test.js` en local.
 
-  **Atiende**: US6-1, SC-010. **Verificación**: salidas registradas en T043.
-- [ ] T043 [US6] Crear `docs/auditoria-produccion.md`:
+  **Atiende**: US6-1, SC-010. **Verificación**: salidas registradas en T045.
+- [ ] T045 [US6] Crear `docs/auditoria-produccion.md`:
   - **Tabla de hallazgos `AU-01`…** con las columnas de `data-model.md` "Hallazgo de auditoría",
-    para cada revisión de T042, para el hallazgo de zona horaria (R-05, Corregido) y para la
-    compatibilidad con MySQL 8+ (R-06, pendiente hasta T050).
+    para cada revisión de T044, para el hallazgo de zona horaria (R-05, Corregido) y para la
+    compatibilidad con MySQL 8+ (R-06, pendiente hasta la tarea de compatibilidad).
+  - Un hallazgo **Riesgo aceptado** para las interpolaciones en SQL que no son entrada del usuario:
+    `SET time_zone = '<desfase>'` (`db.js`, valor calculado y con formato `±HH:MM` validado) y
+    `CREATE DATABASE`/`DROP TABLE` con comillas invertidas en `restore.js` y `backup.js`
+    (nombre validado con `^[A-Za-z0-9_]{1,64}$` o tomado de `SHOW TABLES`). Los identificadores no
+    se pueden parametrizar en MySQL.
+  - Un hallazgo para US4-3: "No verificado en producción", cubierto por la prueba local de
+    migración fallida.
   - **Deuda técnica**:
     - Modo sin conexión (GYM-12), como riesgo aceptado.
     - Un solo proceso del backend por la caché.
@@ -650,12 +677,12 @@ cifras en local.
     - Bloque de más de 500 kB del frontend (aviso de Vite).
     - Advertencias de `npm audit`.
   - **Dictamen**: "Apto", "Apto con riesgos aceptados" o "No apto". Se escribe al final, después
-    de la matriz (T052), con justificación.
-  - Nota de que la aprobación del método de despliegue y del hosting (constitución, "Decisiones
-    pendientes") se registra en Jira y Notion.
+    de la matriz (T055), con justificación.
+  - Nota de que el método de despliegue y el hosting están aprobados en la constitución v2.2.0
+    ("Decisiones resueltas").
 
   **Atiende**: US6-1 a US6-3, FR-017, FR-018. **Verificación**: revisión.
-- [ ] T044 [P] [US6] Crear `docs/paquete-entrega.md`, una lista con casillas:
+- [ ] T046 [P] [US6] Crear `docs/paquete-entrega.md`, una lista con casillas:
   - Enlace a Notion y URL pública del sistema.
   - Credenciales de las tres cuentas de demostración, entregadas por un canal privado, **nunca**
     escritas aquí.
@@ -667,7 +694,7 @@ cifras en local.
 
   **Atiende**: US6-4, FR-020. **Verificación**: revisión; `git grep -n "@" docs/paquete-entrega.md`
   no muestra correos.
-- [ ] T045 [P] [US6] Actualizar `docs/project-context.md`:
+- [ ] T047 [P] [US6] Actualizar `docs/project-context.md`:
   - En las secciones 8 y 9.3, agregar que en producción (Sprint 6) la base es MySQL 8+ en Railway y
     el frontend se sirve en Vercel.
   - Agregar a la sección 16 "Sprint 6 - Despliegue en producción y cierre", con objetivo y
@@ -681,15 +708,15 @@ cifras en local.
 
 ## Fase 9: Pulido y verificación transversal
 
-- [ ] T046 Ejecutar `cd backend && npm test`, `cd frontend && npm test` y
+- [ ] T048 Ejecutar `cd backend && npm test`, `cd frontend && npm test` y
   `cd frontend && npm run build`. Anotar los totales. **Atiende**: SC-008. **Verificación**: todo
   en verde.
-- [ ] T047 En `database/`, ejecutar `npm run db:migrate` (debe decir "ya está al día") y
+- [ ] T049 En `database/`, ejecutar `npm run db:migrate` (debe decir "ya está al día") y
   `npm run db:check-encoding` sobre `gym_access`, **sin `db:reset`**. Después ejecutar
   `npm run db:backup` y `npm run db:restore -- --file <archivo> --target gym_access_restore
   --replace` (quickstart 3.2 completo). **Atiende**: FR-018, SC-006. **Verificación**: salidas del
   contrato y `git status` sin respaldos.
-- [ ] T048 Revisión de seguridad final: repetir las búsquedas de T042 sobre el estado final y
+- [ ] T050 Revisión de seguridad final: repetir las búsquedas de T044 sobre el estado final y
   confirmar que `database/.env.production` no existe en el repositorio o está ignorado.
   **Atiende**: FR-019, SC-010. **Verificación**: sin hallazgos.
 
@@ -700,34 +727,52 @@ cifras en local.
 **Propósito**: lo que requiere las cuentas y secretos de la autora. Se marca `[X]` cuando ella lo
 confirme; `/speckit-implement` no lo ejecuta.
 
-- [ ] T049 Desplegar según el `README.md` (T031): Railway (MySQL y backend con variables de R-03)
+- [ ] T051 Registrar en Jira (épica EPIC-5) y en Notion la aprobación del equipo del método de
+  despliegue y del hosting (Vercel Hobby, Railway, costo $0, 2026-11-28), con enlace a la
+  constitución v2.2.0, "Decisiones resueltas". Ya está aprobada; esta tarea solo la refleja en las
+  herramientas del curso. **Atiende**: constitución, "Decisiones resueltas"; RN-S6-07.
+- [ ] T052 Desplegar según el `README.md` (T033): Railway (MySQL y backend con variables de R-03)
   y Vercel (Root `frontend` y `VITE_*`). Ajustar `CORS_ORIGIN` y volver a desplegar. Comprobar el
-  quickstart 4.1. **Atiende**: US3, SC-003, SC-004, SC-009.
-- [ ] T050 Prueba de compatibilidad con MySQL 8+ (R-06):
-  1. Crear `backend/.env.mysql8` temporal (ignorado por `.env.*`) con la conexión pública y
-     `DB_NAME_TEST=gym_access_test`.
-  2. Ejecutar en PowerShell, dentro de `backend/`:
-     - `Copy-Item .env .env.respaldo-local`
-     - `Copy-Item .env.mysql8 .env`
-     - `node --import ./tests/helpers/setup-env.js --test --test-concurrency=1` con todos los
-       archivos de `tests/` excepto `access-performance.test.js`.
-     - `Move-Item -Force .env.respaldo-local .env`
-  3. Si falla una consulta por `ONLY_FULL_GROUP_BY`, corregirla en el modelo con un commit
-     `fix(...)` y volver a ejecutar la suite local.
-  4. Borrar la base `gym_access_test` en Railway y el archivo temporal.
+  quickstart 4.1. SC-003 queda como "no medido por otra persona", salvo que la autora indique lo
+  contrario. **Atiende**: US3, SC-003, SC-004, SC-009.
+- [ ] T053 Prueba de compatibilidad con MySQL 8+ (R-06), **sin crear ni copiar archivos `.env` de
+  producción**. `dotenv` no sobrescribe variables que ya existen, así que las de la sesión tienen
+  prioridad sobre `backend/.env` y `database/.env`. En una ventana **nueva** de PowerShell, dentro de
+  `backend/`, con los datos de la conexión pública de MySQL en Railway (pestaña *Connect*):
 
-  Registrar el resultado en `docs/auditoria-produccion.md`. **Atiende**: R-06, SC-008.
-- [ ] T051 Crear `database/.env.production`, ejecutar `npm run db:create-admin -- --env
+  ```powershell
+  $env:DB_HOST = '<host>.proxy.rlwy.net'
+  $env:DB_PORT = '<puerto>'
+  $env:DB_USER = 'root'
+  $seguro = Read-Host 'Contraseña de MySQL de Railway' -AsSecureString
+  $env:DB_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR(
+    [Runtime.InteropServices.Marshal]::SecureStringToBSTR($seguro))
+  $env:DB_NAME = 'gym_access_compat'        # nunca 'railway'
+  $env:DB_NAME_TEST = 'gym_access_test'     # la base que crean y borran las pruebas
+  $archivos = Get-ChildItem tests -Recurse -Filter *.test.js |
+    Where-Object Name -ne 'access-performance.test.js' | ForEach-Object FullName
+  node --import ./tests/helpers/setup-env.js --test --test-concurrency=1 $archivos
+  node --input-type=module -e "import mysql from 'mysql2/promise'; const c = await mysql.createConnection({ host: process.env.DB_HOST, port: Number(process.env.DB_PORT), user: process.env.DB_USER, password: process.env.DB_PASSWORD }); await c.query('DROP DATABASE IF EXISTS gym_access_test'); await c.end();"
+  Remove-Item Env:DB_HOST, Env:DB_PORT, Env:DB_USER, Env:DB_PASSWORD, Env:DB_NAME, Env:DB_NAME_TEST
+  ```
+
+  Después, cerrar la ventana. Si falla una consulta por `ONLY_FULL_GROUP_BY`, corregirla en el
+  modelo con un commit `fix(...)` y volver a ejecutar la suite local. Registrar el resultado en
+  `docs/auditoria-produccion.md`. **Atiende**: R-06, SC-008.
+- [ ] T054 Crear `database/.env.production`, ejecutar `npm run db:create-admin -- --env
   .env.production` en PowerShell y crear las tres cuentas de demostración desde la aplicación.
   Comprobar el quickstart 4.2. **Atiende**: US2, FR-020.
-- [ ] T052 Llenar `docs/matriz-pruebas.md` sobre la URL pública. Ejecutar `railway ssh` y después
+- [ ] T055 Llenar `docs/matriz-pruebas.md` sobre la URL pública. Ejecutar `railway ssh` y después
   `npm run measure:access --prefix backend` para SC-005. Respaldar producción y restaurarlo en
   `gym_access_restore` para SC-006. Escribir el dictamen en `docs/auditoria-produccion.md`.
   **Atiende**: US5, US6-3, SC-005 a SC-007.
-- [ ] T053 Registrar en la sección 5 de `quickstart.md` los resultados del recorrido, indicando con
-  honestidad lo que no se pudo medir. Grabar el video, completar `docs/paquete-entrega.md` y
-  actualizar Notion y Jira (entregables fuera del código). **Atiende**: US6-4, RN-S6-07.
-- [ ] T054 Cambiar el **Estado** de `spec.md` a "Implementada" y confirmar que no queda ninguna
+- [ ] T056 Registrar en la sección 5 de `quickstart.md` los resultados del recorrido, indicando con
+  honestidad lo que no se pudo medir (por ejemplo SC-003 "no medido por otra persona" y US4-3 "no
+  verificado en producción"). Guardar como evidencia de SC-009 las capturas del panel de facturación
+  de Vercel y de Railway con $0 y sin tarjeta registrada, sin datos personales visibles, y
+  enlazarlas en la matriz. Grabar el video, completar `docs/paquete-entrega.md` y
+  actualizar Notion y Jira (entregables fuera del código). **Atiende**: US6-4, SC-009, RN-S6-07.
+- [ ] T057 Cambiar el **Estado** de `spec.md` a "Implementada" y confirmar que no queda ninguna
   tarea `- [ ]`. **Atiende**: cierre.
 
 ---
@@ -737,30 +782,30 @@ confirme; `/speckit-implement` no lo ejecuta.
 ```text
 Fase 1 (T001-T003) ──▶ Fase 2 (T004-T009) ──┬──▶ Fase 3 US1 (T010-T015) ──┐
                                             ├──▶ Fase 4 US2 (T016-T025) ──┤
-                                            ├──▶ Fase 5 US3 (T026-T031) ──┼──▶ Fase 9 (T046-T048) ──▶ Fase 10 (T049-T054)
-                                            ├──▶ Fase 6 US4 (T032-T038) ──┤
-                                            └──▶ Fase 7 US5 (T039-T041) ──┘
-                                                 Fase 8 US6 (T042-T045): después de las fases 3 a 7
+                                            ├──▶ Fase 5 US3 (T026-T033) ──┼──▶ Fase 9 (T048-T050) ──▶ Fase 10 (T051-T057)
+                                            ├──▶ Fase 6 US4 (T034-T040) ──┤
+                                            └──▶ Fase 7 US5 (T041-T043) ──┘
+                                                 Fase 8 US6 (T044-T047): después de las fases 3 a 7
 ```
 
-- **Fase 2**: T007 (`envFile`) la usan US2 (T023) y US4 (T035, T036). T009 (`time_zone`) es
+- **Fase 2**: T007 (`envFile`) la usan US2 (T023) y US4 (T037, T038). T009 (`time_zone`) es
   transversal.
 - **US1**: independiente de las demás historias.
 - **US2**:
   - T021 usa `env.isProduction` de T013 (US1). Si se hace antes, `env.js` debe exponer
     `isProduction` primero.
   - T022 y T021 comparten `utils/passwords.js`.
-- **US3**: T031 (README) describe US2 (administrador) y US1 (variables). Se escribe al final de
+- **US3**: T033 (README) describe US2 (administrador) y US1 (variables). Se escribe al final de
   esas historias.
-- **US4**: T038 amplía el README de T031.
-- **US6**: T043 se termina (dictamen) después de T052.
-- **Fase 10**: T049 → T050 → T051 → T052 → T053 → T054.
+- **US4**: T040 amplía el README de T033.
+- **US6**: T045 se termina (dictamen) después de T055.
+- **Fase 10**: T051 → T052 → T053 → T054 → T055 → T056 → T057.
 
 ## Ejemplo de paralelismo: historia 4
 
 ```text
-En paralelo: T032 (pruebas de safePath) y T034 (safePath.js) en archivos distintos; T037 (scripts de package.json)
-Después:     T033 (pruebas de ida y vuelta) → T035 (backup.js) → T036 (restore.js) → T038 (README)
+En paralelo: T034 (pruebas de safePath) y T036 (safePath.js) en archivos distintos; T039 (scripts de package.json)
+Después:     T035 (pruebas de ida y vuelta) → T037 (backup.js) → T038 (restore.js) → T040 (README)
 ```
 
 ## Ejemplo de paralelismo: historias 1 y 2
@@ -773,7 +818,7 @@ Después:     T013 (env.js) → T021 y T022 (backend) ; T020 → T023 (create-ad
 ## Estrategia de implementación
 
 1. **Mínimo para desplegar** (fases 1 a 5): configuración segura, administrador sin `Admin1234`,
-   Vercel y Railway. Con esto se puede ejecutar T049 y T051.
+   Vercel y Railway. Con esto se puede ejecutar T052 y T054.
 2. **Recuperación** (Fase 6): respaldo y restauración antes de cargar datos de demostración reales.
 3. **Evidencia** (fases 7 y 8): matriz, medición y auditoría.
 4. **Cierre** (fases 9 y 10): suites, seguridad, recorrido en producción y entrega.
@@ -786,9 +831,9 @@ Después:     T013 (env.js) → T021 y T022 (backend) ; T020 → T023 (create-ad
 | T004-T009 | `feat(config): agregar carga aislada de .env y hora del gimnasio en MySQL (T004-T009)` |
 | T010-T015 | `feat(config): exigir configuración segura en producción (T010-T015)` |
 | T016-T025 | `feat(auth): crear el administrador de producción y rechazar Admin1234 (T016-T025)` |
-| T026-T031 | `feat(deploy): configurar Vercel y Railway y documentar el despliegue (T026-T031)` |
-| T032-T038 | `feat(database): agregar respaldo y restauración en Node (T032-T038)` |
-| T039-T041 | `feat(deploy): medir el acceso facial y agregar la matriz de pruebas (T039-T041)` |
-| T042-T045 | `docs(audit): documentar auditoría, deuda técnica y paquete de entrega (T042-T045)` |
-| T046-T048 | `test(deploy): validar suites, respaldo local y seguridad (T046-T048)` |
-| T049-T054 | `docs(quickstart): registrar el despliegue y la validación en producción (T049-T054)` |
+| T026-T033 | `feat(deploy): configurar Vercel y Railway y documentar el despliegue (T026-T033)` |
+| T034-T040 | `feat(database): agregar respaldo y restauración en Node (T034-T040)` |
+| T041-T043 | `feat(deploy): medir el acceso facial y agregar la matriz de pruebas (T041-T043)` |
+| T044-T047 | `docs(audit): documentar auditoría, deuda técnica y paquete de entrega (T044-T047)` |
+| T048-T050 | `test(deploy): validar suites, respaldo local y seguridad (T048-T050)` |
+| T051-T057 | `docs(quickstart): registrar el despliegue y la validación en producción (T051-T057)` |

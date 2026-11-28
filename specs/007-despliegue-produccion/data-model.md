@@ -55,7 +55,7 @@ Regla de `checkProductionPassword` (R-09), que aplica a `db:create-admin` y a `d
 
 | Regla | Mensaje en español (resumen) |
 |---|---|
-| De 12 a 72 caracteres | "La contraseña debe tener entre 12 y 72 caracteres." |
+| Al menos 12 caracteres y como máximo 72 bytes en UTF-8 (límite de bcrypt, igual que `passwordField`) | "La contraseña debe tener al menos 12 caracteres y no más de 72 bytes." |
 | Al menos una mayúscula, una minúscula y un número | "La contraseña debe incluir una mayúscula, una minúscula y un número." |
 | Distinta de `admin1234`, sin distinguir mayúsculas | "Esa contraseña es la de desarrollo y no se permite en producción." |
 | Las dos capturas coinciden | "Las contraseñas no coinciden." |

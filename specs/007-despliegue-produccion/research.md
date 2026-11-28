@@ -298,7 +298,8 @@ desarrolladora contra la **conexión pública** de MySQL de Railway.
 - **Confirmación**: muestra `host:puerto/base` (sin usuario ni contraseña) y pide escribir el nombre
   de la base para continuar.
 - **Política de contraseña** (`scripts/lib/passwordPolicy.js`, función pura `checkProductionPassword`):
-  - De 12 a 72 caracteres; bcrypt ignora a partir del 73.
+  - Al menos 12 caracteres y como máximo 72 bytes en UTF-8: bcrypt ignora a partir del byte 73,
+    y una tilde ocupa 2 bytes.
   - Al menos una mayúscula, una minúscula y un número.
   - Distinta de `admin1234` sin distinguir mayúsculas.
   - Mensajes en español.
@@ -358,8 +359,10 @@ siguen igual (FR-004).
 ejecuta **dentro del contenedor de Railway** con `railway ssh` (CLI de Railway, sin costo extra).
 
 - Carga la caché de rostros de producción (igual que `warmFaceCache`).
-- Ejecuta 200 identificaciones con descriptores de los rostros registrados, más ruido, contra la
-  función `identify`.
+- Ejecuta 200 identificaciones contra la función `identify` con descriptores sintéticos de
+  `FACE_DESCRIPTOR_LENGTH` (1 024) valores. La identificación recorre todos los rostros activos,
+  así que el tiempo no depende de que el descriptor coincida. No hace falta leer descriptores
+  reales ni tocar `faces.service.js`.
 - Muestra el número de rostros, la mediana y el percentil 95 en milisegundos.
 - Mide la operación del servidor, sin red (SC-005).
 - **No crea accesos ni auditoría**: llama a la identificación, no al endpoint de acceso. No

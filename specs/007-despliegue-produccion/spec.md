@@ -77,7 +77,11 @@ con la configuración completa, arranca y `/api/health` responde.
 4. Cuando el frontend desplegado hace una solicitud, el sistema DEBE aceptarla solo si su origen es
    exactamente el configurado en `CORS_ORIGIN`.
 5. Si una solicitud llega desde un origen distinto al configurado, entonces el sistema DEBE
-   responderla sin el encabezado que autoriza ese origen, de modo que el navegador la bloquee.
+   responderla sin autorizar ese origen (el encabezado de origen permitido no coincide con él), de
+   modo que el navegador la bloquee.
+6. Mientras el servidor de la base de datos o del backend esté en una zona horaria distinta de la
+   del gimnasio, cuando se registra un acceso, un pago o cualquier fecha con la hora del servidor,
+   el sistema DEBE guardarla y agruparla con la fecha y hora del gimnasio (`APP_TIMEZONE`).
 
 ---
 
@@ -268,8 +272,10 @@ archivo, riesgo y decisión, y que el dictamen es coherente con los resultados d
 - **Respaldo de MySQL de Railway restaurado en MariaDB local**: el respaldo debe cargar en el
   MariaDB de XAMPP; las tablas ya usan `utf8mb4_unicode_ci`, que ambos aceptan. Si el volcado trae
   una sintaxis que MariaDB no admite, la restauración lo reporta con un mensaje claro.
-- **Herramienta de volcado de MySQL no instalada** en la computadora que respalda: el comando lo
-  detecta y explica cómo instalarla o dónde está en XAMPP.
+- **Respaldo contra un servidor de otra versión** (MySQL 8+ de Railway respaldado desde una
+  computadora con MariaDB): el respaldo usa la conexión de la aplicación y no depende de
+  herramientas de volcado instaladas. Si el servidor rechaza la conexión, el comando lo informa con
+  el código de error.
 - **Fin de la prueba de Railway**: al pasar al plan gratuito los recursos bajan; si el servicio se
   suspende por falta de crédito, la guía explica cómo comprobarlo y que es un riesgo aceptado.
 - **Arranque en frío**: después de un reinicio, la caché de rostros se recarga antes del primer
@@ -337,6 +343,9 @@ archivo, riesgo y decisión, y que el dictamen es coherente con los resultados d
   demostración para el profesor (administrador, recepcionista y entrenador), distintas de la cuenta
   del administrador principal, con contraseñas de al menos 12 caracteres con mayúscula, minúscula y
   número, y desactivarlas al terminar la evaluación.
+- **FR-021**: Las conexiones del backend a la base de datos DEBEN usar la zona horaria del gimnasio
+  (`APP_TIMEZONE`), de modo que las fechas y horas guardadas con la hora del servidor y las
+  agrupaciones por día coincidan con las del gimnasio aunque el servidor esté en UTC.
 
 ### Entidades clave
 
@@ -360,7 +369,8 @@ No hay entidades nuevas ni cambios de esquema. Se usan:
 - **SC-002**: En producción, el 100 % de los intentos de crear el administrador o iniciar sesión
   con `Admin1234` se rechazan.
 - **SC-003**: Una persona que no participó en el desarrollo despliega el sistema completo siguiendo
-  solo la guía del `README.md` en menos de 2 horas.
+  solo la guía del `README.md` en menos de 2 horas. *Si nadie externo lo realiza antes de la
+  entrega, se registra como "no medido por otra persona".*
 - **SC-004**: La URL pública responde por HTTPS y el 100 % de las rutas de la aplicación probadas
   en la matriz se abren correctamente al recargar.
 - **SC-005**: El 95 % de las validaciones de acceso facial en el sistema desplegado se resuelven en

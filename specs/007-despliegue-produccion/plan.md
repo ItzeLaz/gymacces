@@ -92,7 +92,7 @@ Las pruebas de los scripts de `database/` viven en `backend/tests/`, como `datab
 
 | Principio | Cumplimiento |
 |---|---|
-| I. Stack fijo | Cumple con justificación. No hay frameworks ni dependencias nuevas. La constitución menciona "MySQL 8 o MariaDB 10.4+ en ejecución local". En producción se usa MySQL 8+ en Railway (ver "Seguimiento de complejidad") |
+| I. Stack fijo | Cumple (constitución v2.2.0). No hay frameworks ni dependencias nuevas. El desarrollo y las pruebas siguen en local, y solo producción usa MySQL 8+ en Railway, con la zona horaria del gimnasio (R-05) y respaldos fuera del repositorio (R-07), como permite la enmienda del principio I |
 | II. Pruebas obligatorias | Cumple. Cada regla nueva tiene prueba de caso válido y de rechazo: arranque, CORS, `Admin1234` en tres puntos, política de contraseña, respaldo, restauración y desfase horario |
 | III. Seguridad | Cumple. Secretos solo en variables de los proveedores y en `database/.env.production`, que Git ignora. La contraseña nunca va por argumento ni a archivos. Las consultas de los scripts usan escape o parámetros, y los identificadores de tabla vienen de `SHOW TABLES`, no del usuario |
 | IV. Datos y migraciones | Cumple. Sin migraciones nuevas. La base se reconstruye con `001` a `008`. `utf8mb4` en respaldo y restauración |
@@ -107,7 +107,8 @@ Las pruebas de los scripts de `database/` viven en `backend/tests/`, como `datab
 | XIII. API y errores | Cumple. Mismo formato `VALIDATION_ERROR` y mismas credenciales inválidas |
 | XIV. UX/UI | Cumple. Sin pantallas nuevas. Los mensajes de los comandos son claros y piden confirmación antes de crear o reemplazar |
 
-**Resultado**: pasa, con dos desviaciones justificadas en "Seguimiento de complejidad".
+**Resultado**: pasa, con una desviación justificada en "Seguimiento de complejidad" (los archivos
+en la raíz). La base en la nube y el hosting quedaron aprobados en la constitución v2.2.0.
 
 **Revisión posterior a la Fase 1**: el diseño mantiene el cumplimiento. Ajustes de este paso:
 
@@ -147,10 +148,11 @@ database/
 ├── package.json                       # + db:create-admin, db:backup, db:restore
 ├── seeds/001_admin_inicial.js         # política de producción con NODE_ENV=production
 └── scripts/
+    ├── migrate.js                     # runMigrations acepta migrationsDir (solo para pruebas)
     ├── create-admin.js                # nuevo
     ├── backup.js                      # nuevo
     ├── restore.js                     # nuevo
-    ├── check-encoding.js              # exporta la verificación para reutilizarla en restore
+    ├── check-encoding.js              # sin cambios: restore reutiliza findDamagedText
     └── lib/
         ├── envFile.js                 # nuevo: carga aislada de --env
         ├── prompt.js                  # nuevo: preguntas y contraseña oculta
@@ -162,7 +164,8 @@ backend/
 ├── package.json                       # + measure:access
 ├── scripts/measure-access.js          # nuevo: percentil 95 en el servidor
 ├── src/config/env.js                  # reglas de producción e isProduction
-├── src/config/db.js                   # SET time_zone por conexión
+├── src/config/db.js                   # SET time_zone por conexión (FR-021)
+├── src/services/faces.service.js      # sin cambios: measure:access usa identify y warmFaceCache
 ├── src/app.js                         # cors con el origen normalizado
 ├── src/utils/passwords.js             # nuevo: isForbiddenProductionPassword
 ├── src/utils/timezone.js              # nuevo: offsetFor(timezone, date)
@@ -202,7 +205,7 @@ en `database/scripts/lib/`.
   hecho: las variables obligatorias base, los errores sin trazas y el aviso de un solo proceso se
   conservan.
 - **Todas las features con fechas** (reportes, dashboard, reservas, accesos): `SET time_zone` por
-  conexión. Sin efecto en local, donde el servidor ya está en hora de México. Se ejecuta la suite
+  conexión (FR-021). Sin efecto en local, donde el servidor ya está en hora de México. Se ejecuta la suite
   completa para confirmarlo.
 - **Feature 006**: en producción el aviso exige responsable; `[Responsable por configurar]` deja de
   ser posible allí.
@@ -224,9 +227,8 @@ en `database/scripts/lib/`.
 
 | Desviación | Por qué hace falta | Alternativa más simple descartada |
 |---|---|---|
-| Base de datos de producción en la nube (MySQL 8+ en Railway), mientras la constitución y `project-context.md` (9.3) hablan de MySQL local | El Sprint 6 exige un sistema público con HTTPS. Una base local no es accesible desde Railway | Exponer el MariaDB de XAMPP a internet: inseguro y requiere la computadora encendida |
 | `package.json` y `railway.json` en la raíz del repositorio | Railway construye un solo servicio con `database/` (migraciones previas) y `backend/`. Railpack necesita un `package.json` raíz para detectar Node | Raíz del servicio en `backend/`: el comando previo no tendría las migraciones. Un `Dockerfile` es más complejo de mantener |
 
-La constitución lista "Método de despliegue" y "Servicio de hosting" como decisiones pendientes que
-debe aprobar el equipo. Este plan las propone (Vercel y Railway, R-01). Su aprobación formal se
-registra en Jira y Notion como parte del cierre.
+El método de despliegue y el hosting (Vercel y Railway, R-01) quedaron aprobados por el equipo el
+2026-11-28 en la constitución v2.2.0 ("Decisiones resueltas"). La tarea de aprobación de la Fase 10
+la registra también en Jira y Notion. `project-context.md` (9.3) se actualiza en la Fase 8.

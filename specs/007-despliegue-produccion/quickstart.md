@@ -92,10 +92,18 @@ Deben pasar al 100 % (SC-008). Las pruebas nuevas cubren:
 
 ### 4.3 Compatibilidad con MySQL 8+ (research R-06)
 
-Con un `backend/.env` temporal que apunte a la conexión pública de Railway y
-`DB_NAME_TEST=gym_access_test`, ejecutar la suite sin `access-performance.test.js` (comando exacto
-en `tasks.md`). Debe pasar completa. Borrar el `.env` temporal al terminar y eliminar la base
-`gym_access_test` de Railway.
+Ejecutar la suite del backend contra una base `gym_access_test` en el MySQL de Railway, con las
+variables definidas solo en la sesión de PowerShell, **sin copiar ni crear archivos `.env` de
+producción**. El comando exacto está en la tarea de compatibilidad de `tasks.md`. Debe pasar
+completa (sin `access-performance.test.js`). Al terminar, se borra la base `gym_access_test` de
+Railway y se cierra la ventana de PowerShell.
+
+### 4.3.1 Migración fallida en el despliegue (historia 4, criterio 3)
+
+**No verificado en producción**: no se despliega una migración rota a propósito. Se cubre con la
+prueba local de que `db:migrate` termina con código 1 y no registra la migración que falla. Que
+Railway conserve la versión anterior cuando el comando previo falla es comportamiento documentado
+del proveedor y se anota como tal en la matriz.
 
 ### 4.4 Flujo principal y matriz (historias 5 y 6)
 
