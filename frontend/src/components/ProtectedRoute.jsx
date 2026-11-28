@@ -1,6 +1,8 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 
+const ACCEPTANCE_PATH = '/privacy/accept';
+
 // Solo mejora la experiencia: la autorización real la hace el backend
 export default function ProtectedRoute({ roles, children }) {
   const { user, loading } = useAuth();
@@ -12,6 +14,11 @@ export default function ProtectedRoute({ roles, children }) {
 
   if (!user) {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  }
+
+  // El personal no usa el sistema hasta aceptar el aviso vigente (feature 006, US5-1)
+  if (user.aviso_pendiente && location.pathname !== ACCEPTANCE_PATH) {
+    return <Navigate to={ACCEPTANCE_PATH} replace />;
   }
 
   if (roles && !roles.includes(user.rol)) {

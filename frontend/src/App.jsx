@@ -27,6 +27,7 @@ import ClassForm from './pages/ClassForm.jsx';
 import Schedule from './pages/Schedule.jsx';
 import SessionDetail from './pages/SessionDetail.jsx';
 import PrivacyNotice from './pages/PrivacyNotice.jsx';
+import PrivacyAcceptance from './pages/PrivacyAcceptance.jsx';
 
 const ADMIN = ['administrador'];
 const CLIENT_WRITERS = ['administrador', 'recepcionista'];
@@ -47,6 +48,8 @@ export default function App() {
       {/* Público: se consulta sin iniciar sesión (FR-001) */}
       <Route path="/privacy" element={<PrivacyNotice />} />
       <Route element={<ProtectedRoute />}>
+        {/* Pantalla de aceptación del aviso para el personal, sin menú (feature 006, US5) */}
+        <Route path="privacy/accept" element={<PrivacyAcceptance />} />
         {/* La estación ocupa toda la pantalla, fuera del menú (FR-037) */}
         <Route element={<ProtectedRoute roles={FRONT_DESK} />}>
           <Route path="access/station" element={<AccessStation />} />

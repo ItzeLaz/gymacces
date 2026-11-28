@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import * as authApi from '../api/auth.js';
-import { getStoredToken, setUnauthenticatedHandler } from '../api/client.js';
+import { getStoredToken, setNoticePendingHandler, setUnauthenticatedHandler } from '../api/client.js';
 
 const TOKEN_KEY = 'gym_token';
 const AuthContext = createContext(null);
@@ -30,6 +30,20 @@ export function AuthProvider({ children }) {
     setUnauthenticatedHandler(logout);
     return () => setUnauthenticatedHandler(null);
   }, [logout]);
+
+  // Si el aviso cambia durante la sesión, el backend responde 403 PRIVACY_NOTICE_PENDING y la
+  // aplicación lleva a la pantalla de aceptación (feature 006, US5-4)
+  useEffect(() => {
+    setNoticePendingHandler(() => setUser((actual) => (actual ? { ...actual, aviso_pendiente: true } : actual)));
+    return () => setNoticePendingHandler(null);
+  }, []);
+
+  // Vuelve a leer el usuario, por ejemplo después de aceptar el aviso
+  const refreshUser = useCallback(async () => {
+    const me = await authApi.getMe(getStoredToken());
+    setUser(me);
+    return me;
+  }, []);
 
   // Recupera la sesión al recargar la página
   useEffect(() => {
@@ -63,8 +77,8 @@ export function AuthProvider({ children }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, token, loading, login, logout }),
-    [user, token, loading, login, logout],
+    () => ({ user, token, loading, login, logout, refreshUser }),
+    [user, token, loading, login, logout, refreshUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

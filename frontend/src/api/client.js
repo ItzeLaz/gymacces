@@ -16,6 +16,12 @@ export function setUnauthenticatedHandler(handler) {
   onUnauthenticated = handler;
 }
 
+// Escucha global del aviso de privacidad pendiente del personal (feature 006, US5-4)
+let onNoticePending = null;
+export function setNoticePendingHandler(handler) {
+  onNoticePending = handler;
+}
+
 export function getStoredToken() {
   try {
     return sessionStorage.getItem('gym_token');
@@ -60,6 +66,9 @@ export async function apiRequest(path, { method = 'GET', body, token = getStored
     );
     if (response.status === 401 && error.code === 'UNAUTHENTICATED' && onUnauthenticated) {
       onUnauthenticated();
+    }
+    if (response.status === 403 && error.code === 'PRIVACY_NOTICE_PENDING' && onNoticePending) {
+      onNoticePending();
     }
     throw apiError;
   }

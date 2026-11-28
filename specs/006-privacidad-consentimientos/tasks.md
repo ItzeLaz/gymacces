@@ -601,7 +601,7 @@ API; tras aceptar, acceso normal.
   Ruta `POST /privacy-notice/acceptance` con `authorize(ADMIN, RECEPTIONIST, TRAINER)`.
   **Atiende**: US5-3, US5-4. **Verificación**: T038 en verde y `npm test` completo en verde (el
   bloqueo no rompe las demás pruebas gracias a T011).
-- [ ] T042 [P] [US5] Escribir `frontend/src/tests/PrivacyAcceptance.test.jsx` y agregar a
+- [X] T042 [P] [US5] Escribir `frontend/src/tests/PrivacyAcceptance.test.jsx` y agregar a
   `frontend/src/tests/ProtectedRoute.test.jsx`:
   - `el_personal_con_aviso_pendiente_solo_ve_la_pantalla_de_aceptacion` (US5-1).
   - `al_aceptar_se_actualiza_la_sesion_y_entra_a_la_pagina_principal` (US5-3).
@@ -609,7 +609,7 @@ API; tras aceptar, acceso normal.
   - `el_cliente_no_ve_la_pantalla_de_aceptacion`.
 
   **Atiende**: US5-1, US5-3, US5-4. **Verificación**: fallan antes de T043.
-- [ ] T043 [US5] Crear `frontend/src/pages/PrivacyAcceptance.jsx` (aviso con `NoticeText`, botones
+- [X] T043 [US5] Crear `frontend/src/pages/PrivacyAcceptance.jsx` (aviso con `NoticeText`, botones
   "Acepto el aviso de privacidad" y "Cerrar sesión") en la ruta `/privacy/accept`.
   - `ProtectedRoute.jsx` redirige ahí si `user.aviso_pendiente`.
   - `AuthContext.jsx` expone `refreshUser()`.
