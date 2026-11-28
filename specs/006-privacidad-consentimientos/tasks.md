@@ -518,13 +518,13 @@ persona deja de ser reconocida sin reiniciar y el historial no cambia.
 - [X] T035 [US4] Agregar a `consents.routes.js` `POST /biometric/revocation` con
   `authorize(ADMIN)`, validación del motivo y el controlador que llama a `revokeBiometricConsent`.
   **Atiende**: US4-7, US4-9, FR-013. **Verificación**: T031 en verde.
-- [ ] T036 [P] [US4] Escribir `frontend/src/tests/ConsentSection.test.jsx`:
+- [X] T036 [P] [US4] Escribir `frontend/src/tests/ConsentSection.test.jsx`:
   - `el_administrador_ve_revocar_y_debe_confirmar_la_eliminacion_permanente` (US4-1).
   - `la_revocacion_pide_motivo_y_actualiza_el_estado_a_revocado` (US4-2).
   - `el_recepcionista_no_ve_el_boton_de_revocar`.
 
   **Atiende**: US4-1, US4-2, FR-013. **Verificación**: fallan antes de T037.
-- [ ] T037 [US4] Crear `frontend/src/components/ConsentSection.jsx`:
+- [X] T037 [US4] Crear `frontend/src/components/ConsentSection.jsx`:
   - Muestra el estado de "Datos personales" y "Datos biométricos" con su versión y fecha, y la
     etiqueta "Previa al aviso" para `previa`.
   - Para el administrador, si el biométrico es `vigente` o `por_actualizar`, muestra el botón
