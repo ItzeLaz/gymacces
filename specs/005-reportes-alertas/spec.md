@@ -12,6 +12,28 @@ feature nueva, distinta de 004-reservas-clases que ya está implementada. Report
 accesos con filtros por fecha, alertas de membresías que vencen en 5 días o menos, exportación a
 PDF y CSV, e índices de base de datos. La migración nueva debe ser 007_reportes_indices.sql."
 
+## Clarifications
+
+### Session 2026-11-27
+
+- Q: ¿El indicador "por vencer" del dashboard del Sprint 3 (de 0 a 6 días) debe cambiar a 0–5 días
+  como las alertas nuevas, o cada pantalla conserva su ventana? → A: Unificar en 0–5 días: el
+  dashboard, el panel de alertas y el módulo de membresías usan la misma definición de membresía por
+  vencer; se ajustan FR-003 y FR-004 del dashboard y sus pruebas.
+- Q: En el reporte de accesos, ¿las horas pico se agrupan por franjas de una hora exacta o por
+  turnos del día? → A: Por 24 franjas de una hora exacta (00:00–00:59 a 23:00–23:59); la hora pico
+  es la franja con más accesos y no hay subtotales por turno.
+- Q: ¿El reporte de accesos es solo para el administrador, o también pueden consultarlo el
+  recepcionista y el entrenador? → A: Solo el administrador lo consulta y lo exporta; el
+  recepcionista y el entrenador conservan únicamente la consulta de accesos existente del Sprint 2.
+- Q: ¿El límite de 200 ms de la validación de acceso cubre solo la búsqueda del cliente y su
+  membresía, o todo el intento en el servidor? → A: Todo el procesamiento del intento en el
+  servidor (comparación del rostro, validación de la membresía y registro del acceso), sin incluir
+  la captura en el navegador ni la red.
+- Q: ¿El CSV de cada reporte trae solo el detalle de registros o también los totales y desgloses?
+  → A: Solo el detalle (una fila de encabezados y una fila por registro); los totales y desgloses
+  van únicamente en el PDF.
+
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
 Todos los criterios de aceptación siguen los patrones EARS del principio VI de la constitución
@@ -96,8 +118,8 @@ accesos.
 2. CUANDO el administrador genere el reporte de accesos con un periodo válido, el sistema DEBE
    mostrar el número de rechazos por cada motivo de rechazo.
 3. CUANDO el administrador genere el reporte de accesos con un periodo válido, el sistema DEBE
-   mostrar el número de accesos por cada franja de una hora (de 00:00 a 23:59) sumando todos los
-   días del periodo.
+   mostrar el número de accesos en cada una de las 24 franjas de una hora exacta (00:00–00:59 a
+   23:00–23:59), sumando todos los días del periodo e incluyendo las franjas con cero accesos.
 4. CUANDO el administrador genere el reporte de accesos con accesos en el periodo, el sistema DEBE
    destacar como "Hora pico" la franja (o las franjas empatadas) con más accesos.
 5. CUANDO el administrador genere el reporte de accesos con un periodo válido, el sistema DEBE
@@ -112,8 +134,8 @@ accesos.
    la pantalla.
 9. SI la fecha inicial es posterior a la fecha final o el periodo abarca más de 366 días, ENTONCES
    el sistema DEBE rechazar la consulta con el mismo mensaje del reporte financiero.
-10. SI un usuario que no es administrador solicita el reporte de accesos, ENTONCES el sistema DEBE
-    rechazar la solicitud con un error de permisos (403).
+10. SI un usuario con rol recepcionista, entrenador o cliente solicita el reporte de accesos,
+    ENTONCES el sistema DEBE rechazar la solicitud con un error de permisos (403).
 11. El sistema NO DEBE incluir en el reporte de accesos descriptores faciales, imágenes ni el valor
     de similitud del reconocimiento.
 
@@ -155,6 +177,8 @@ amarillo y con los días restantes; un entrenador no puede ver el panel.
     sistema DEBE rechazar la solicitud con un error de permisos (403).
 11. CUANDO el usuario elija una alerta, el sistema DEBE abrir la ficha del cliente para iniciar la
     renovación con el flujo existente.
+12. CUANDO el administrador abra el dashboard, el sistema DEBE contar y listar como "por vencer"
+    exactamente las mismas membresías que muestra el panel de alertas (de 0 a 5 días restantes).
 
 ---
 
@@ -167,7 +191,8 @@ archivarlos o presentarlos fuera del sistema.
 presentación y archivo, pero los reportes ya son útiles en pantalla.
 
 **Prueba independiente**: el administrador genera el reporte financiero del mes, descarga el PDF y
-el CSV, y comprueba que ambos tienen los mismos totales y filas que la pantalla; abre el CSV en una
+el CSV, y comprueba que el PDF tiene los mismos totales y filas que la pantalla y el CSV las mismas
+filas; abre el CSV en una
 hoja de cálculo y los nombres con tildes y eñes se ven correctamente.
 
 **Criterios de aceptación (EARS)**:
@@ -180,14 +205,15 @@ hoja de cálculo y los nombres con tildes y eñes se ven correctamente.
 3. CUANDO el administrador exporte el reporte de accesos a PDF, el sistema DEBE incluir los totales,
    los rechazos por motivo, los accesos por franja horaria con la hora pico y el detalle de accesos.
 4. CUANDO el administrador pulse "Exportar CSV" en un reporte generado, el sistema DEBE descargar un
-   archivo CSV con una fila por registro del detalle y una fila de encabezados con los nombres de
-   las columnas en español.
+   archivo CSV con una fila de encabezados con los nombres de las columnas en español y una fila por
+   cada registro del detalle, sin filas de totales ni desgloses.
 5. El sistema DEBE generar el CSV de forma que una hoja de cálculo muestre correctamente las tildes
    y eñes al abrirlo.
 6. El sistema DEBE nombrar cada archivo con el tipo de reporte y el periodo, por ejemplo
    `reporte-ingresos_2026-11-01_2026-11-30.pdf`.
-7. El sistema DEBE incluir en cada exportación exactamente los registros y totales del reporte con
-   los mismos filtros, aunque el detalle en pantalla esté paginado.
+7. El sistema DEBE incluir en cada exportación exactamente los registros del reporte con los mismos
+   filtros (y, en el PDF, los mismos totales y desgloses), aunque el detalle en pantalla esté
+   paginado.
 8. SI el reporte generado no tiene registros, ENTONCES el sistema DEBE desactivar los botones de
    exportación y mantener visible la leyenda "No hay registros para este periodo".
 9. El sistema NO DEBE dejar guardado en el servidor ningún archivo exportado después de entregarlo.
@@ -212,9 +238,10 @@ se reconstruye desde cero con todas las migraciones.
 
 **Criterios de aceptación (EARS)**:
 
-1. CUANDO se valida un intento de acceso por reconocimiento facial, el sistema DEBE resolver la
-   búsqueda del cliente y el estado de su membresía en menos de 200 milisegundos, medidos en el
-   servidor con el volumen de referencia.
+1. CUANDO el servidor reciba un intento de acceso por reconocimiento facial, el sistema DEBE
+   comparar el rostro, validar la membresía del cliente identificado, registrar el acceso y
+   responder en menos de 200 milisegundos, medidos en el servidor desde que recibe el intento hasta
+   que envía la respuesta, con el volumen de referencia.
 2. El sistema DEBE contar con un índice explícito en cada llave foránea y en cada columna de filtro
    frecuente de los reportes y alertas (cliente, fecha de pago, fecha y hora de acceso, estado y
    fecha de fin de membresía).
@@ -306,8 +333,10 @@ entra al sistema.
   aplique y periodo.
 - **FR-011**: Las respuestas y exportaciones de reportes y alertas NO DEBEN contener contraseñas,
   tokens, secretos, descriptores faciales, imágenes ni valores de similitud.
-- **FR-012**: La validación de acceso facial DEBE resolver la búsqueda del cliente y el estado de su
-  membresía en menos de 200 ms con el volumen de referencia.
+- **FR-012**: El procesamiento completo de un intento de acceso facial en el servidor (comparación
+  del rostro, validación de la membresía y registro del acceso) DEBE tardar menos de 200 ms con el
+  volumen de referencia. La captura del rostro y el cálculo del descriptor en el navegador, así como
+  el tiempo de red, quedan fuera de esta medición.
 - **FR-013**: La migración `007_reportes_indices.sql` DEBE agregar solo los índices que falten para
   las consultas de reportes, alertas y validación de acceso, sin modificar las migraciones 001 a
   006.
@@ -316,6 +345,9 @@ entra al sistema.
   detener su arranque si falta una variable obligatoria.
 - **FR-015**: Todos los mensajes, encabezados de reportes y columnas de exportación DEBEN estar en
   español, y los errores NO DEBEN revelar información técnica interna.
+- **FR-016**: El indicador y la lista "por vencer" del dashboard del Sprint 3 DEBEN usar la misma
+  definición de membresía por vencer de este documento (de 0 a 5 días restantes) en lugar de 0 a 6
+  días; el resto de las reglas del dashboard no cambia y sus pruebas DEBEN actualizarse.
 
 ### Entidades clave
 
@@ -340,16 +372,17 @@ entra al sistema.
   desde que pulsa "Generar", con el volumen de referencia.
 - **SC-002**: El total del reporte financiero coincide al centavo con la suma manual de los pagos no
   anulados del periodo en el 100 % de las pruebas.
-- **SC-003**: El administrador descarga el PDF o el CSV de un reporte en menos de 5 segundos, y sus
-  totales coinciden con los de la pantalla en el 100 % de las pruebas.
+- **SC-003**: El administrador descarga el PDF o el CSV de un reporte en menos de 5 segundos; los
+  totales del PDF y el número de filas del CSV coinciden con los de la pantalla en el 100 % de las
+  pruebas.
 - **SC-004**: El 100 % de las solicitudes de reportes y exportaciones hechas por roles distintos de
   administrador son rechazadas, y el 100 % de las solicitudes de alertas hechas por entrenador o
   cliente son rechazadas.
 - **SC-005**: El panel de alertas muestra el 100 % de las membresías por vencer y ninguna fuera de
   la ventana de 0 a 5 días, en un conjunto de prueba que cubra hoy, 5, 6 días, renovadas,
   suspendidas y canceladas.
-- **SC-006**: El 95 % de las validaciones de acceso facial resuelven al cliente y su membresía en
-  menos de 200 ms, con el volumen de referencia.
+- **SC-006**: El 95 % de los intentos de acceso facial se procesan por completo en el servidor
+  (identificación, validación y registro) en menos de 200 ms, con el volumen de referencia.
 - **SC-007**: Un recepcionista identifica en menos de 10 segundos, al abrir la página principal,
   qué clientes deben renovar esta semana.
 - **SC-008**: Una persona del equipo instala y arranca el sistema en modo producción siguiendo solo
@@ -357,15 +390,14 @@ entra al sistema.
 
 ## Supuestos
 
-- **Volumen de referencia** para las métricas de rendimiento: 1 000 clientes, 3 000 membresías,
+- **Volumen de referencia** para las métricas de rendimiento: 1 000 clientes, todos con rostro
+  registrado y activo, 3 000 membresías,
   10 000 pagos y 100 000 accesos, en el equipo local de desarrollo (MySQL local).
-- La ventana de "por vencer" de este sprint (0 a 5 días) aplica al panel de alertas y al resaltado
-  del módulo de membresías. El indicador "por vencer" del dashboard del Sprint 3 (de 0 a 6 días,
-  FR-003 de `specs/003-dashboard-administrativo/spec.md`) no se modifica en esta feature; si el
-  equipo decide unificar ambas ventanas, se resolverá en `/speckit-clarify`.
-- Las horas pico se agrupan por franjas de una hora exacta; la agrupación por turnos (mañana,
-  tarde, noche) queda fuera. Pendiente de confirmar en `/speckit-clarify` (sección 9 de
-  `docs/sprint-4-reportes.md`).
+- La ventana de "por vencer" (0 a 5 días) es única en todo el sistema: panel de alertas, resaltado
+  del módulo de membresías y dashboard del Sprint 3, que hoy usa de 0 a 6 días (FR-003 y FR-004 de
+  `specs/003-dashboard-administrativo/spec.md`) y se ajusta en esta feature (FR-016).
+- Las horas pico se agrupan por franjas de una hora exacta (decidido en la sesión de
+  clarificación del 2026-11-27); la agrupación por turnos (mañana, tarde, noche) queda fuera.
 - Si el PDF se genera en el navegador o en el servidor es una decisión técnica que se tomará en
   `/speckit-plan`; cualquiera de las dos cumple esta especificación siempre que no queden archivos
   guardados en el servidor.
