@@ -153,3 +153,28 @@ Las migraciones 001 a 007 se aplican sin errores y todas las pruebas pasan. En
 | SC-003 | Cronometra la descarga del PDF y del CSV del mes con el volumen de referencia: menos de 5 s |
 | SC-007 | Un recepcionista identifica, en menos de 10 s desde que abre la página principal, quién debe renovar esta semana |
 | SC-008 | Una persona del equipo completa la sección 3.7 sin ayuda |
+
+## 5. Resultados de validación
+
+**Fecha**: 2026-11-28 · **Navegador**: Google Chrome · **Recorrido**: la autora, a mano (T087).
+
+| Sección | Qué se comprobó | Resultado |
+|---|---|---|
+| 3.1 Reporte financiero | Reporte de ingresos generado; exportación a PDF; CSV abierto en Excel con tildes y eñes correctas | Aprobada |
+| 3.1 Periodo vacío | Periodo sin registros: totales en cero y leyenda "No hay registros para este periodo" | Aprobada |
+| 3.2 Reporte de accesos | Reporte de accesos con la hora pico marcada | Aprobada |
+| 3.3 Alertas de vencimiento | Panel de alertas y resaltado amarillo "Por vencer" en la ficha del cliente | Aprobada |
+| 3.4 Permisos | La recepcionista no ve la opción **Reportes** en el menú | Aprobada |
+
+Hallazgo corregido durante la validación: con la opción **Reportes**, el menú flotante del
+administrador pasaba a dos renglones y tapaba el título de la página. Desde 1280 px el menú se
+compacta y cabe en una línea (comprobado en Chrome con 1280, 1366 y 1920 px), y el contenido se
+desplaza según la altura real del menú también al redimensionar la ventana.
+
+Pruebas automáticas al cerrar la feature: backend 292 aprobadas y frontend 111 aprobadas, sin
+fallos ni pruebas omitidas.
+
+No se registraron tiempos cronometrados de SC-001, SC-003, SC-007 ni SC-008 en este recorrido. Las
+pruebas automáticas cubren la parte de la API: `reports-volume.test.js` (reportes del mes en menos
+de 2 s con el volumen de referencia) y `access-performance.test.js` (p95 de 32 ms con 1 000
+rostros).
