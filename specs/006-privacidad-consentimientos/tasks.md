@@ -401,7 +401,7 @@ versión actual.
   - `POST /biometric` con `authorize(ADMIN, RECEPTIONIST)`.
 
   **Atiende**: contrato. **Verificación**: T024 en verde.
-- [ ] T029 [P] [US3] Escribir `frontend/src/tests/FaceRegister.test.jsx`:
+- [X] T029 [P] [US3] Escribir `frontend/src/tests/FaceRegister.test.jsx`:
   - `la_camara_no_se_activa_sin_registrar_el_consentimiento_biometrico` (US3-1).
   - `al_confirmar_la_casilla_registra_el_consentimiento_y_activa_la_camara` (US3-2).
   - `con_consentimiento_vigente_muestra_la_casilla_marcada_con_la_fecha` (US3-6).
@@ -409,7 +409,7 @@ versión actual.
 
   Simular `CameraView` como en las pruebas existentes de la estación de acceso. **Atiende**: US3-1,
   US3-2, US3-4, US3-6. **Verificación**: fallan antes de T030.
-- [ ] T030 [US3] Crear `frontend/src/api/consents.js` (`grantBiometricConsent`,
+- [X] T030 [US3] Crear `frontend/src/api/consents.js` (`grantBiometricConsent`,
   `revokeBiometricConsent`, `getConsentHistory`). En `frontend/src/pages/FaceRegister.jsx`:
   - Reemplazar la casilla actual por "El cliente autoriza expresamente el tratamiento de sus datos
     biométricos" y el botón "Registrar consentimiento y activar cámara".
