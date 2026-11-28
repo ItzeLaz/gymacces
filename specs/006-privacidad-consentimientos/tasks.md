@@ -62,8 +62,8 @@ fases 7 y 8 (P2) siguen después.
 
 ## Fase 1: Configuración inicial
 
-- [ ] T001 Ejecutar `cd backend && npm test` y `cd frontend && npm test` en `main` actualizada y
-  anotar en el mensaje del primer commit de implementación la línea base (pruebas aprobadas en cada
+- [ ] T001 Ejecutar `cd backend && npm test` y `cd frontend && npm test` en la rama
+  `006-privacidad-consentimientos`, antes de cambiar código, y anotar en el mensaje del primer commit de implementación la línea base (pruebas aprobadas en cada
   carpeta). **Atiende**: principio II. **Verificación**: 0 fallidas en ambas carpetas.
 - [ ] T002 [P] Agregar a `backend/.env.example` las variables opcionales `PRIVACY_CONTROLLER_NAME`
   y `PRIVACY_CONTROLLER_ADDRESS`, sin valores, con la descripción en español "Nombre (o domicilio)
@@ -84,6 +84,8 @@ prueba. Ninguna historia empieza antes de terminar esta fase.
   - Un `INSERT` con `id_cliente` e `id_usuario` a la vez falla por `CHECK`.
   - Dos consentimientos `vigente` del mismo cliente y tipo fallan por el índice único.
   - Un consentimiento `datos_biometricos` con `id_usuario` falla.
+  - Un `UPDATE` que pasa a `revocado` un consentimiento `datos_personales` falla por el `CHECK`
+    (FR-011).
 
   **Atiende**: FR-002, FR-005, FR-022, data-model 1 y 2. **Verificación**: la prueba falla antes de
   T004.
@@ -167,7 +169,10 @@ prueba. Ninguna historia empieza antes de terminar esta fase.
     `grantBiometricConsent(idCliente, { version } = {})`, que insertan directamente (por omisión, la
     versión vigente).
   - `publishNoticeVersion(version, vigenteDesde)`, que inserta una versión nueva para las pruebas de
-    cambio de versión.
+    cambio de versión. Si no se pasa `vigenteDesde`, usa `DATE_SUB(NOW(), INTERVAL 1 SECOND)`:
+    debe quedar **posterior** a la `1.0` (vigente desde `2026-11-28 00:00:00`). Por eso las pruebas
+    nunca usan fechas fijas ni "ayer", que el 28 y el 29 de noviembre serían anteriores a la `1.0`.
+    Para "fecha futura" se pasa `DATE_ADD(NOW(), INTERVAL 1 DAY)`.
 
   **Atiende**: R-05 (impacto en pruebas). **Verificación**: `npm test` del backend sigue en verde
   (la migración 008 aún no bloquea nada).
@@ -190,11 +195,12 @@ inicio de sesión, el pie, el alta y el registro facial.
   - `el_aviso_vigente_se_consulta_sin_autenticacion`: `GET /api/privacy-notice` responde 200 con
     `version: '1.0'`, `vigente_desde` y `texto`, sin cabecera `Authorization` (US1-1).
   - `el_aviso_sustituye_los_datos_del_responsable`: con `PRIVACY_CONTROLLER_NAME` y `_ADDRESS`
-    definidos, el texto los contiene, no tiene `{{` y `responsable_configurado` es `true` (US1-6).
+    asignados en `process.env` dentro de la prueba (y restaurados al terminar), el texto los contiene, no tiene `{{` y `responsable_configurado` es `true` (US1-6).
   - `sin_responsable_configurado_muestra_el_marcador`: el texto contiene
     "[Responsable por configurar]" y `responsable_configurado` es `false` (US1-7).
-  - `el_aviso_vigente_es_la_version_publicada_mas_reciente`: tras `publishNoticeVersion('2.0', ayer)`
-    responde `2.0`; con fecha futura sigue `1.0` (FR-002).
+  - `el_aviso_vigente_es_la_version_publicada_mas_reciente`: tras `publishNoticeVersion('2.0')`
+    (fecha por omisión, un segundo antes de ahora) responde `2.0`; con fecha futura sigue `1.0`
+    (FR-002).
   - `el_aviso_menciona_datos_biometricos_y_su_finalidad_de_acceso` (US1-8).
 
   **Atiende**: US1-1, US1-6 a US1-8, FR-001 a FR-003. **Verificación**: fallan antes de T014.
@@ -207,11 +213,14 @@ inicio de sesión, el pie, el alta y el registro facial.
 
 ### Implementación de la historia 1
 
-- [ ] T014 [US1] Leer en `backend/src/config/env.js` las variables opcionales
-  `PRIVACY_CONTROLLER_NAME` y `PRIVACY_CONTROLLER_ADDRESS` (`env.privacy.controllerName` y
-  `env.privacy.controllerAddress`, `null` si faltan). Crear
-  `backend/src/services/privacyNotice.service.js` con `getCurrentNotice()`, que sustituye los
-  marcadores y calcula `responsable_configurado`. **Atiende**: FR-001, FR-003, R-04.
+- [ ] T014 [US1] Crear `backend/src/services/privacyNotice.service.js` con `getCurrentNotice()`,
+  que sustituye los marcadores y calcula `responsable_configurado`.
+  - Lee `process.env.PRIVACY_CONTROLLER_NAME` y `process.env.PRIVACY_CONTROLLER_ADDRESS` **en cada
+    llamada**, con una función `controllerData()` del servicio. No los lee del objeto congelado
+    `env` de `config/env.js`, que se evalúa una sola vez al importar.
+  - Un valor vacío o solo con espacios cuenta como no configurado.
+  - Así T012 prueba los dos casos en el mismo proceso: asigna las variables en la prueba y las
+    restaura en `afterEach`. **Atiende**: FR-001, FR-003, R-04.
   **Verificación**: T012.
 - [ ] T015 [US1] Crear `backend/src/controllers/privacyNotice.controller.js` y
   `backend/src/routes/privacyNotice.routes.js` con `GET /` público. Montarlo en
@@ -251,9 +260,12 @@ sin casilla.
     "El cliente debe aceptar el aviso de privacidad." y el conteo de `clientes` sin cambios (US2-3).
   - `el_alta_con_version_anterior_responde_400_aviso_cambio`: tras `publishNoticeVersion('2.0')`,
     enviar `version_aviso: '1.0'` da `PRIVACY_NOTICE_OUTDATED` (US2-4).
-  - `si_falla_el_consentimiento_no_queda_el_cliente`: forzar un fallo en el registro del
-    consentimiento (por ejemplo, una versión que no existe) y comprobar que no queda el cliente
-    (US2-5).
+  - `si_falla_el_consentimiento_no_queda_el_cliente`: llamar directamente a
+    `clientsService.createClient(datos, { acepta_aviso: true, version_aviso: '1.0' }, user, {
+    acceptConsent: async () => { throw new Error('fallo simulado') } })`. Comprobar que:
+    - La promesa se rechaza.
+    - No existe ningún cliente con el correo de la prueba y el conteo de `clientes` no cambió.
+    - No hay filas nuevas en `consentimientos` (US2-5).
   - `modificar_con_aceptacion_registra_el_consentimiento_junto_con_los_cambios` (US2-7).
   - `modificar_sin_aceptacion_guarda_los_cambios_y_el_cliente_sigue_pendiente` (US2-8).
   - `modificar_con_aceptacion_ya_vigente_no_duplica_el_consentimiento`.
@@ -270,9 +282,10 @@ sin casilla.
 ### Implementación de la historia 2
 
 - [ ] T020 [US2] En `backend/src/validators/clients.validator.js`:
-  - `createClientRules`: agregar `acepta_aviso`, cuyo valor distinto de `true` da el mensaje "El
-    cliente debe aceptar el aviso de privacidad.". El servicio lo traduce a `CONSENT_REQUIRED`, o el
-    validador lanza directamente `consentRequired`; la prueba exige el código `CONSENT_REQUIRED`.
+  - `createClientRules`: `acepta_aviso` es opcional y, si llega, debe ser booleano ("La aceptación
+    del aviso no es válida."). El validador **no** exige que sea `true`: el middleware `validate`
+    siempre responde `VALIDATION_ERROR` y el contrato exige `CONSENT_REQUIRED`. La regla la aplica
+    `clients.service.createClient` (T021).
   - `version_aviso`: texto de 1 a 20 caracteres.
   - `updateClientRules`: ambos campos opcionales; un cuerpo con solo `acepta_aviso: true` es
     válido.
@@ -280,9 +293,15 @@ sin casilla.
 
   **Atiende**: US2-3, FR-006. **Verificación**: T018.
 - [ ] T021 [US2] En `backend/src/services/clients.service.js`:
-  - `createClient(datos, consentimiento, user)` usa `withTransaction`: crea el cliente y llama a
-    `consentsService.acceptForClient(connection, id, 'datos_personales', version, user)`. Si falla
-    cualquiera de los dos, no queda nada.
+  - `createClient(datos, { acepta_aviso, version_aviso }, user, { acceptConsent } = {})`:
+    - Si `acepta_aviso !== true`, lanza `consentRequired('El cliente debe aceptar el aviso de
+      privacidad.')` antes de abrir la transacción.
+    - Con `withTransaction`, crea el cliente y llama a `acceptConsent(connection, id,
+      'datos_personales', version_aviso, user)`, que por omisión es
+      `consentsService.acceptForClient`. Si falla cualquiera de los dos, no queda nada.
+    - `acceptConsent` es inyectable solo para probar la reversión (T018). Es el patrón de opciones
+      inyectables de la feature 005: no se usa `mock.method` sobre un `import * as`, que en ES
+      Modules es de solo lectura.
   - `updateClient` hace lo mismo cuando llega `acepta_aviso: true`. Si no llega, guarda como antes.
   - `clientModel.create` y `clientModel.update` aceptan una conexión.
   - `clients.controller.js` pasa `req.user`.
@@ -432,8 +451,21 @@ persona deja de ser reconocida sin reiniciar y el historial no cambia.
   - `revocar_registra_en_la_auditoria_la_revocacion_y_la_eliminacion_sin_datos_biometricos`:
     exactamente una fila de `consentimiento.biometrico.revocar` y una de `rostro.eliminar` (FR-019,
     SC-008).
-  - `si_falla_la_auditoria_no_se_borra_ningun_rostro`: forzar el fallo (por ejemplo con un motivo
-    que rompa el `CHECK`, o simulando el modelo) y comprobar que las filas siguen.
+  - `si_falla_la_auditoria_no_se_borra_ningun_rostro`: llamar directamente a
+    `facesService.revokeBiometricConsent(id, { motivo }, admin, { recordAudit })`, con un
+    `recordAudit` que delega en el real y lanza un error en su segunda llamada (la de
+    `rostro.eliminar`, después del `DELETE`). Comprobar que:
+    - La promesa se rechaza.
+    - Las filas de `rostros` del cliente siguen.
+    - El consentimiento sigue `vigente`.
+    - No quedó ninguna fila de auditoría de la revocación.
+    - Un intento de acceso con el mismo descriptor sigue identificando al cliente (la caché no
+      cambió).
+
+    No se usa `mock.method` sobre `auditModel` ni `consentModel` (son `import * as` de solo
+    lectura).
+  - `se_puede_revocar_el_consentimiento_de_un_cliente_inactivo`: desactivar al cliente y revocar;
+    responde 200 y elimina sus rostros (caso límite del spec).
 
   **Atiende**: US4-2 a US4-10, FR-013 a FR-016, FR-019. **Verificación**: fallan antes de T033 y
   T034.
@@ -462,7 +494,8 @@ persona deja de ser reconocida sin reiniciar y el historial no cambia.
   `backend/src/models/face.model.js` (`DELETE FROM rostros WHERE id_cliente = ?`, devuelve
   `affectedRows`).
 
-  Agregar `revokeBiometricConsent(idCliente, { motivo }, user)` a `faces.service.js`. En una
+  Agregar `revokeBiometricConsent(idCliente, { motivo }, user, { recordAudit = record } = {})` a
+  `faces.service.js`. `recordAudit` es inyectable solo para la prueba de reversión de T031. En una
   transacción:
   1. `clientModel.lockById`: 404 si no existe.
   2. `consentModel.lockCurrentByClient(id, 'datos_biometricos')`: si no hay, `conflict('El cliente
@@ -497,7 +530,11 @@ persona deja de ser reconocida sin reiniciar y el historial no cambia.
     ficha.
 
   Integrarla en `frontend/src/pages/ClientDetail.jsx` para el administrador y el recepcionista.
-  **Atiende**: US4-1, US4-2, US6-1, principio XIV. **Verificación**: T036 en verde.
+  Comprobar que las pruebas del frontend que montan `ClientDetail` o sus secciones siguen en verde
+  (`grep -rln "ClientDetail" frontend/src/tests`). Si alguna monta la ficha completa como
+  administrador, agregar a su simulación de `fetch` la respuesta de `GET
+  /api/clients/:id/consents` (lista vacía). **Atiende**: US4-1, US4-2, US6-1, principio XIV.
+  **Verificación**: T036 en verde y `cd frontend && npm test` completo en verde.
 
 **Punto de control (mínimo entregable P1)**: commits `feat(consents): revocar el consentimiento
 biométrico y eliminar la información facial (T031-T035)` y `feat(frontend): mostrar
@@ -525,7 +562,7 @@ API; tras aceptar, acceso normal.
     /api/privacy-notice/acceptance` con `{ version: '1.0' }` responde 201 y deja la auditoría
     `aviso.aceptar_personal`; con el mismo token, `GET /api/clients` responde 200 (US5-3).
   - `al_publicarse_una_version_nueva_se_vuelve_a_pedir_la_aceptacion`: tras
-    `publishNoticeVersion('2.0', ayer)`, la siguiente solicitud responde 403 y la aceptación `1.0`
+    `publishNoticeVersion('2.0')` (fecha por omisión), la siguiente solicitud responde 403 y la aceptación `1.0`
     queda `reemplazado` al aceptar la `2.0` (US5-4, FR-010).
   - `el_rol_cliente_nunca_se_bloquea_y_no_puede_aceptar_como_personal` (Clarifications, pregunta 4).
   - `el_login_devuelve_aviso_pendiente`.
@@ -534,9 +571,12 @@ API; tras aceptar, acceso normal.
 
 ### Implementación de la historia 5
 
-- [ ] T039 [US5] En `backend/src/models/user.model.js`, `findById` devuelve además `aviso_aceptado`
-  (booleano) con un `LEFT JOIN` a `consentimientos` (vigente, `datos_personales`, `id_usuario`) y a
-  la versión vigente. Sigue siendo una sola consulta. **Atiende**: R-05. **Verificación**: T038.
+- [ ] T039 [US5] En `backend/src/models/user.model.js`, `findById` **y `findByEmail`** devuelven
+  además `aviso_aceptado` (booleano) con un `LEFT JOIN` a `consentimientos` (vigente,
+  `datos_personales`, `id_usuario`) y a la versión vigente.
+  - Comparten el fragmento SQL, y cada función sigue siendo una sola consulta.
+  - `findByEmail` lo necesita porque `auth.service.login` lo usa para responder `aviso_pendiente` en
+    `POST /auth/login`. **Atiende**: R-05. **Verificación**: T038.
 - [ ] T040 [US5] En `backend/src/middlewares/authenticate.js`:
   - Exportar `authenticate`, que lanza `noticePending()` si el rol es del personal y
     `aviso_aceptado` es falso.
@@ -709,9 +749,11 @@ T037                                  después de T035 (usa el endpoint)
 
 ## Estrategia de implementación
 
-1. **Mínimo entregable para el lunes 30**: fases 1 a 6. Con eso se cumple el flujo demostrable de
-   `docs/sprint-5.md`, pasos 1, 2, 3, 5 y 6.
-2. **Después**: fase 7, aceptación del personal (paso 4 del flujo y US-S5-04).
+1. **Mínimo entregable para el lunes 30**: fases 1 a 6. Con eso se cumplen los **6 pasos** del
+   flujo demostrable de `docs/sprint-5.md`. El paso 4 (el administrador ve en la ficha la fecha, la
+   versión y el estado de cada consentimiento) lo cubre `ConsentSection` (T037) con los datos de
+   `GET /clients/:id`.
+2. **Después**: fase 7, aceptación del personal (US-S5-04; no forma parte del flujo demostrable).
 3. **Después**: fase 8, historial y filtro (US-S5-06).
 4. **Cierre**: fase 9.
 
