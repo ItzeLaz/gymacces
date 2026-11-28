@@ -382,6 +382,10 @@ El sistema utilizará una arquitectura separada en tres partes principales:
 
 El frontend no tendrá acceso directo a MySQL.
 
+En producción (Sprint 6, `specs/007-despliegue-produccion/`), el frontend compilado se sirve en
+Vercel y el backend y MySQL 8+ corren en Railway, con HTTPS y un solo proceso del backend. El
+desarrollo y las pruebas siguen con MySQL local (constitución v2.2.0, principio I).
+
 Todas las operaciones relacionadas con la base de datos pasarán por el backend.
 
 ---
@@ -434,7 +438,9 @@ module.exports
 * Llaves primarias.
 * Llaves foráneas.
 
-La base de datos no estará alojada en la nube durante el desarrollo del MVP.
+La base de datos no estará alojada en la nube durante el desarrollo del MVP. Desde el Sprint 6,
+solo el entorno de producción usa MySQL 8+ administrado en Railway, con la zona horaria del gimnasio
+en cada conexión y respaldos fuera del repositorio (constitución v2.2.0).
 
 ---
 
@@ -1046,6 +1052,27 @@ junto con la posibilidad de revocar el consentimiento y eliminar los datos biom�
 
 El detalle está en `docs/sprint-5.md` y en `specs/006-privacidad-consentimientos/`.
 
+## Sprint 6 - Despliegue en producción y cierre
+
+### Objetivo
+
+Publicar el sistema con HTTPS y costo $0 (frontend en Vercel Hobby, backend y MySQL 8+ en Railway),
+con una configuración de producción segura, respaldos verificables y la evidencia de cierre del
+curso.
+
+### Funcionalidades principales
+
+* Arranque de producción que exige `DB_PASSWORD`, `PRIVACY_CONTROLLER_*` y `CORS_ORIGIN` HTTPS.
+* `Admin1234` rechazada en producción y administrador creado con `db:create-admin`, que pide la
+  contraseña oculta.
+* `railway.json` (migraciones automáticas antes de cada despliegue) y `frontend/vercel.json`
+  (recarga de rutas de React).
+* Hora del gimnasio en cada conexión a MySQL, aunque el servidor esté en UTC.
+* Respaldo y restauración en Node (`db:backup` y `db:restore`) fuera del repositorio.
+* Matriz de pruebas, auditoría con deuda técnica y paquete de entrega en `docs/`.
+
+El detalle está en `docs/sprint-6.md` y en `specs/007-despliegue-produccion/`.
+
 ---
 
 # 17. Criterios generales para considerar terminado el MVP
@@ -1089,6 +1116,12 @@ Resueltas en la feature 005 (ver `specs/005-reportes-alertas/research.md`):
 * ~~Formato de los reportes~~: reportes en pantalla con totales, desgloses y detalle paginado.
 * ~~Formato de exportación de reportes~~: PDF con `jspdf` y `jspdf-autotable`, y CSV en UTF-8 con
   BOM, ambos generados en el navegador.
+
+Resueltas en la feature 007 (ver `specs/007-despliegue-produccion/research.md` y la constitución
+v2.2.0, "Decisiones resueltas"):
+
+* ~~Método de despliegue~~ y ~~servicio de hosting~~: Vercel Hobby para el frontend y Railway para
+  el backend y MySQL 8+, costo $0, aprobados por el equipo el 2026-11-28.
 
 ---
 

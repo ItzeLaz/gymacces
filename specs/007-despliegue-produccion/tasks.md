@@ -645,7 +645,7 @@ cifras en local.
 
 **Prueba independiente**: cada hallazgo tiene archivo, riesgo, decisión y comando.
 
-- [ ] T044 [US6] Ejecutar las revisiones de la auditoría y guardar la salida para el documento:
+- [X] T044 [US6] Ejecutar las revisiones de la auditoría y guardar la salida para el documento:
   - `git grep -nE "require\(|module\.exports" -- backend/src backend/scripts database/scripts
     database/seeds`: se espera vacío.
   - `git grep -nE "(execute|query)\(\s*\`[^\`]*\$\{" -- backend/src database/scripts`: revisar
@@ -658,7 +658,7 @@ cifras en local.
   - Resultado de `access-performance.test.js` en local.
 
   **Atiende**: US6-1, SC-010. **Verificación**: salidas registradas en T045.
-- [ ] T045 [US6] Crear `docs/auditoria-produccion.md`:
+- [X] T045 [US6] Crear `docs/auditoria-produccion.md`:
   - **Tabla de hallazgos `AU-01`…** con las columnas de `data-model.md` "Hallazgo de auditoría",
     para cada revisión de T044, para el hallazgo de zona horaria (R-05, Corregido) y para la
     compatibilidad con MySQL 8+ (R-06, pendiente hasta la tarea de compatibilidad).
@@ -683,7 +683,7 @@ cifras en local.
     ("Decisiones resueltas").
 
   **Atiende**: US6-1 a US6-3, FR-017, FR-018. **Verificación**: revisión.
-- [ ] T046 [P] [US6] Crear `docs/paquete-entrega.md`, una lista con casillas:
+- [X] T046 [P] [US6] Crear `docs/paquete-entrega.md`, una lista con casillas:
   - Enlace a Notion y URL pública del sistema.
   - Credenciales de las tres cuentas de demostración, entregadas por un canal privado, **nunca**
     escritas aquí.
@@ -695,7 +695,7 @@ cifras en local.
 
   **Atiende**: US6-4, FR-020. **Verificación**: revisión; `git grep -n "@" docs/paquete-entrega.md`
   no muestra correos.
-- [ ] T047 [P] [US6] Actualizar `docs/project-context.md`:
+- [X] T047 [P] [US6] Actualizar `docs/project-context.md`:
   - En las secciones 8 y 9.3, agregar que en producción (Sprint 6) la base es MySQL 8+ en Railway y
     el frontend se sirve en Vercel.
   - Agregar a la sección 16 "Sprint 6 - Despliegue en producción y cierre", con objetivo y
