@@ -167,7 +167,7 @@ toca todas las consultas con fecha.
 
 ### Pruebas de la historia 1 ⚠️
 
-- [ ] T010 [P] [US1] Crear `backend/tests/origin.unit.test.js` para `normalizeOrigin` e
+- [X] T010 [P] [US1] Crear `backend/tests/origin.unit.test.js` para `normalizeOrigin` e
   `isValidProductionOrigin` de `backend/src/utils/origin.js`:
   - Quita la barra final.
   - Acepta `https://gymaccess.vercel.app`.
@@ -175,7 +175,7 @@ toca todas las consultas con fecha.
     `https://[::1]` y `no-es-url`.
 
   **Atiende**: US1-2, FR-002, caso límite "barra final". **Verificación**: en rojo antes de T013.
-- [ ] T011 [US1] Agregar a `backend/tests/env.test.js` un `describe('arranque en producción')`
+- [X] T011 [US1] Agregar a `backend/tests/env.test.js` un `describe('arranque en producción')`
   con `spawnSync` como la prueba existente. El entorno hijo debe ser completo y válido para
   producción: `NODE_ENV=production`, `CORS_ORIGIN=https://gymaccess.vercel.app`,
   `PRIVACY_CONTROLLER_NAME`, `PRIVACY_CONTROLLER_ADDRESS`, `DB_PASSWORD=x` y las variables
@@ -193,7 +193,7 @@ toca todas las consultas con fecha.
 
   **Atiende**: US1-1, US1-2, US1-3, FR-001, FR-003, FR-004. **Verificación**: en rojo antes de
   T013.
-- [ ] T012 [P] [US1] Crear `backend/tests/cors.test.js` con supertest sobre `app`:
+- [X] T012 [P] [US1] Crear `backend/tests/cors.test.js` con supertest sobre `app`:
   - `acepta_el_origen_configurado`: con `Origin: env.corsOrigin`, `access-control-allow-origin` es
     igual al origen.
   - `no_autoriza_un_origen_ajeno`: con `Origin: https://atacante.example`, el encabezado no es
@@ -205,7 +205,7 @@ toca todas las consultas con fecha.
 
 ### Implementación de la historia 1
 
-- [ ] T013 [US1] Crear `backend/src/utils/origin.js` (`normalizeOrigin`, `isValidProductionOrigin`)
+- [X] T013 [US1] Crear `backend/src/utils/origin.js` (`normalizeOrigin`, `isValidProductionOrigin`)
   y modificar `backend/src/config/env.js`:
   - `const isProduction = process.env.NODE_ENV === 'production'`.
   - En producción, `REQUIRED` suma `DB_PASSWORD`, `PRIVACY_CONTROLLER_NAME` y
@@ -217,10 +217,10 @@ toca todas las consultas con fecha.
 
   **Atiende**: FR-001 a FR-004, R-10. **Verificación**: T010 y T011 en verde, y suite completa en
   verde.
-- [ ] T014 [US1] Revisar `backend/src/app.js`: `cors({ origin: env.corsOrigin })` ya usa el valor
+- [X] T014 [US1] Revisar `backend/src/app.js`: `cors({ origin: env.corsOrigin })` ya usa el valor
   normalizado. Solo agregar un comentario en español que remita a R-10. **Atiende**: US1-4.
   **Verificación**: T012 en verde.
-- [ ] T015 [P] [US1] Actualizar el bloque "Producción" de `backend/.env.example`:
+- [X] T015 [P] [US1] Actualizar el bloque "Producción" de `backend/.env.example`:
   - `DB_PASSWORD` obligatoria.
   - `PRIVACY_CONTROLLER_NAME` y `PRIVACY_CONTROLLER_ADDRESS` obligatorias en producción.
   - `CORS_ORIGIN` con `https://` y sin `localhost`, por ejemplo `https://<proyecto>.vercel.app`,
