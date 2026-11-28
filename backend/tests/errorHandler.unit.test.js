@@ -34,4 +34,30 @@ describe('manejador central de errores', () => {
       registro.mock.restore();
     }
   });
+
+  // Feature 005, historia 6, criterio 3: en producción tampoco hay trazas ni SQL
+  it('en_produccion_un_error_interno_no_incluye_trazas', async () => {
+    const anterior = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'production';
+    const app = express();
+    app.get('/falla', () => {
+      const error = new Error('ER_NO_SUCH_TABLE: SELECT * FROM pagos');
+      error.sql = 'SELECT * FROM pagos';
+      throw error;
+    });
+    app.use(errorHandler);
+    const registro = mock.method(console, 'error', () => {});
+    try {
+      const response = await request(app).get('/falla');
+      assert.equal(response.status, 500);
+      assert.deepEqual(response.body, {
+        error: { code: 'INTERNAL_ERROR', message: 'Ocurrió un error inesperado. Intenta de nuevo más tarde.' },
+      });
+      assert.equal(response.body.error.stack, undefined, 'la respuesta no debe tener la llave stack');
+      assert.equal(response.body.error.sql, undefined, 'la respuesta no debe tener la llave sql');
+    } finally {
+      registro.mock.restore();
+      process.env.NODE_ENV = anterior;
+    }
+  });
 });

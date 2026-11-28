@@ -100,8 +100,8 @@ El administrador inicia sesión directamente en el dashboard (también en **Dash
 Muestra, calculado en el momento:
 
 - Clientes activos e inactivos.
-- Clientes con membresía vigente, vencida y por vencer en los próximos 7 días (sin contar a quienes
-  ya renovaron), con la lista para contactarlos.
+- Clientes con membresía vigente, vencida y por vencer en los próximos 5 días (sin contar a quienes
+  ya renovaron ni a los clientes inactivos), con la lista para contactarlos.
 - Pagos e ingresos del periodo y el adeudo total actual.
 - Accesos autorizados y rechazados del periodo, los rechazos por motivo y los 10 más recientes.
 - La evolución diaria de ingresos y accesos.
@@ -109,6 +109,83 @@ Muestra, calculado en el momento:
 El periodo se elige arriba: hoy, últimos 7 días, mes en curso (por omisión) o un rango de hasta 366
 días. Cada gráfica tiene el botón **Ver datos** para consultar los valores en una tabla. Solo el
 administrador puede abrir el dashboard.
+
+## Alertas de vencimiento
+
+El administrador y la recepción ven en la página principal el panel **Alertas de vencimiento
+próximo**: las membresías activas de clientes activos que terminan entre hoy y los próximos 5 días,
+sin contar a quienes ya renovaron. Cada alerta muestra el teléfono, el tipo y los días restantes
+("Vence hoy" si termina hoy) y enlaza a la ficha del cliente, donde la membresía aparece en amarillo
+con la etiqueta "Por vencer". El dashboard usa la misma definición.
+
+## Reportes
+
+Solo el administrador abre **Reportes** en el menú. Tiene dos pestañas:
+
+- **Ingresos**: total, desglose por método de pago y por tipo de membresía, y detalle de los pagos
+  no anulados de un periodo, con filtro por método.
+- **Accesos**: totales de autorizados y rechazados, rechazos por motivo, accesos en las 24 franjas
+  horarias con la **hora pico** marcada, y detalle, con filtros por cliente y resultado.
+
+El periodo se elige con dos fechas (por omisión, del día 1 del mes a hoy) y no puede superar un año.
+Cada reporte se exporta con **Exportar PDF** o **Exportar CSV**. Los archivos se generan en el
+navegador y no se guardan en el servidor, pero cada exportación queda en la auditoría.
+
+- El PDF incluye el detalle hasta **5 000** registros. Con más, lleva los totales y los desgloses y
+  una nota para descargar el detalle en CSV.
+- El CSV admite hasta **100 000** registros. Con más, hay que reducir el periodo.
+- El CSV usa UTF-8 con BOM para que Excel muestre bien las tildes.
+
+## Despliegue
+
+Pasos para instalar GymAccess en un servidor de producción (research R-11 de
+`specs/005-reportes-alertas/`):
+
+1. Instala las dependencias exactas del `package-lock.json` en cada carpeta:
+
+   ```powershell
+   cd database; npm ci; cd ..
+   cd backend;  npm ci; cd ..
+   cd frontend; npm ci; cd ..
+   ```
+
+2. Configura `backend/.env`, `database/.env` y `frontend/.env` a partir de sus `.env.example`. El
+   bloque "Producción" de `backend/.env.example` explica qué cambia: `NODE_ENV=production`,
+   `CORS_ORIGIN` con la URL real del frontend, un usuario de MySQL distinto de `root` y secretos
+   nuevos. En `frontend/.env`, `VITE_API_URL` debe tener la URL pública de la API **antes** de
+   compilar.
+3. Aplica las migraciones (001 a 007) y, la primera vez, crea el administrador inicial:
+
+   ```powershell
+   cd database; npm run db:migrate; npm run db:seed
+   ```
+
+4. Compila el frontend; el resultado queda en `frontend/dist`:
+
+   ```powershell
+   cd frontend; npm run build
+   ```
+
+5. Inicia el backend en modo producción:
+
+   ```bash
+   cd backend && NODE_ENV=production npm start
+   ```
+
+   En PowerShell: `cd backend; $env:NODE_ENV='production'; npm start`.
+
+6. Sirve `frontend/dist` con un servidor estático (por ejemplo Nginx, Apache o IIS), configurado para
+   devolver `index.html` en cualquier ruta de la aplicación. Sírvelo con HTTPS: el navegador solo
+   permite la cámara en un contexto seguro.
+
+Si falta una variable obligatoria, el backend no arranca y muestra "Faltan variables de entorno
+obligatorias: ...", sin mostrar ningún valor. Ante un error interno, la API responde "Ocurrió un
+error inesperado. Intenta de nuevo más tarde." sin trazas.
+
+**Limitación**: ejecuta **un solo proceso** del backend. La información facial activa se guarda en
+memoria para que el acceso responda en menos de 200 ms con 1 000 rostros, y se actualiza al
+registrar o desactivar un rostro. Un segundo proceso (un clúster o varias réplicas) no vería esos
+cambios hasta reiniciarse.
 
 ## Pruebas
 
@@ -123,12 +200,13 @@ Las pruebas faciales del backend usan descriptores sintéticos y no necesitan c�
 
 | Rol | Puede |
 |-----|-------|
-| Administrador | Todo lo anterior, más dashboard, usuarios y roles, tipos de membresía, cambios de estado de membresías, historial general de pagos, adeudos y anulación de pagos |
-| Recepcionista | Clientes, asignar y renovar membresías, registrar pagos, registrar información facial, abrir la estación de acceso y consultar accesos |
+| Administrador | Todo lo anterior, más dashboard, reportes y exportación, usuarios y roles, tipos de membresía, cambios de estado de membresías, historial general de pagos, adeudos y anulación de pagos |
+| Recepcionista | Clientes, alertas de vencimiento, asignar y renovar membresías, registrar pagos, registrar información facial, abrir la estación de acceso y consultar accesos |
 | Entrenador | Consultar clientes, estado de sus membresías y accesos, sin información financiera |
 | Cliente | Consultar su información, su membresía, sus pagos, su adeudo y sus accesos |
 
 Guías de validación:
 [Sprint 1](specs/001-base-usuarios-clientes/quickstart.md) ·
 [Sprint 2](specs/002-membresias-pagos-acceso/quickstart.md) ·
-[Sprint 3](specs/003-dashboard-administrativo/quickstart.md).
+[Sprint 3](specs/003-dashboard-administrativo/quickstart.md) ·
+[Sprint 4](specs/005-reportes-alertas/quickstart.md).

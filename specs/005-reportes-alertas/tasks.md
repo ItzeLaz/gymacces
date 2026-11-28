@@ -497,23 +497,23 @@ backend con `NODE_ENV=production` y entra al sistema.
 
 ### Pruebas de la historia 6 (escribir primero y comprobar que fallan) ⚠️
 
-- [ ] T077 [US6] Crear `backend/tests/env.test.js` con la prueba `el_backend_no_arranca_si_falta_una_variable_obligatoria`:
+- [X] T077 [US6] Crear `backend/tests/env.test.js` con la prueba `el_backend_no_arranca_si_falta_una_variable_obligatoria`:
   - Usa `spawnSync(process.execPath, ['-e', "import('./src/config/env.js')"], { cwd: backendDir, env, encoding: 'utf8' })`, con un `env` copiado de `process.env` y `JWT_SECRET: ''`. `dotenv` no sobrescribe una variable que ya existe aunque esté vacía, así que `backend/.env` no la rellena. Explicarlo en un comentario de la prueba.
   - Comprueba que el código de salida es 1, que `stderr` contiene "Faltan variables de entorno obligatorias: JWT_SECRET" y que no contiene los valores de `DB_PASSWORD`, `FACE_DATA_KEY` ni `DB_USER` del entorno de prueba (solo se comprueban los que no están vacíos; `includes('')` siempre sería verdadero).
 
   **Atiende**: US6-2, FR-014. **Verificación**: `npm test` en verde si el comportamiento actual ya cumple; en ese caso, romper temporalmente `REQUIRED` en `env.js` para comprobar que la prueba falla y luego restaurar (principio II).
-- [ ] T078 [US6] Agregar a `backend/tests/errorHandler.unit.test.js` la prueba `en_produccion_un_error_interno_no_incluye_trazas`: con `NODE_ENV=production` simulado, un error no previsto responde 500 con `{ error: { code: 'INTERNAL_ERROR', message: 'Ocurrió un error inesperado. Intenta de nuevo más tarde.' } }` y sin las llaves `stack` ni `sql`. **Atiende**: US6-3. **Verificación**: igual que T077 (si ya pasa, comprobar en rojo rompiendo temporalmente el manejador).
+- [X] T078 [US6] Agregar a `backend/tests/errorHandler.unit.test.js` la prueba `en_produccion_un_error_interno_no_incluye_trazas`: con `NODE_ENV=production` simulado, un error no previsto responde 500 con `{ error: { code: 'INTERNAL_ERROR', message: 'Ocurrió un error inesperado. Intenta de nuevo más tarde.' } }` y sin las llaves `stack` ni `sql`. **Atiende**: US6-3. **Verificación**: igual que T077 (si ya pasa, comprobar en rojo rompiendo temporalmente el manejador).
 
 ### Implementación de la historia 6
 
-- [ ] T079 [P] [US6] Actualizar `backend/.env.example`:
+- [X] T079 [P] [US6] Actualizar `backend/.env.example`:
   - Una descripción en español junto a cada variable.
   - Bloque "Producción": `NODE_ENV=production`; `CORS_ORIGIN` con la URL real del frontend compilado; `PORT`; usar un usuario de MySQL distinto de `root` y una contraseña.
   - Recordatorio de que `FACE_DATA_KEY` y `JWT_SECRET` deben ser distintos de los de desarrollo.
 
   Sin valores sensibles. **Atiende**: US6-1, FR-014. **Verificación**: revisión; cada variable de `REQUIRED` en `env.js` y cada opcional (`APP_TIMEZONE`, `FACE_MATCH_*`, `ACCESS_DEDUP_SECONDS`, `JWT_EXPIRES_IN`, `DB_NAME_TEST`) aparece documentada.
-- [ ] T080 [P] [US6] Actualizar `frontend/.env.example` con una nota en español: `VITE_API_URL` y `VITE_FACE_MODELS_URL` se fijan **al compilar** (`npm run build`), así que deben tener los valores de producción antes de compilar. **Atiende**: US6-1, R-11. **Verificación**: revisión.
-- [ ] T081 [US6] Agregar al `README.md` una sección "Despliegue" con los pasos de research R-11:
+- [X] T080 [P] [US6] Actualizar `frontend/.env.example` con una nota en español: `VITE_API_URL` y `VITE_FACE_MODELS_URL` se fijan **al compilar** (`npm run build`), así que deben tener los valores de producción antes de compilar. **Atiende**: US6-1, R-11. **Verificación**: revisión.
+- [X] T081 [US6] Agregar al `README.md` una sección "Despliegue" con los pasos de research R-11:
   1. `npm ci` en `database/`, `backend/` y `frontend/`.
   2. Configurar `backend/.env`, `database/.env` y `frontend/.env`.
   3. `npm run db:migrate` en `database/`.
