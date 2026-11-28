@@ -2,6 +2,7 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 import * as userModel from '../models/user.model.js';
+import { isNoticePending } from '../utils/roles.js';
 import { invalidCredentials } from '../utils/AppError.js';
 
 // Hash válido para comparar cuando el correo no existe y no revelar por tiempo de respuesta
@@ -23,6 +24,7 @@ export async function login(correo, password) {
     expiresIn: env.jwtExpiresIn,
   });
 
-  const { password: _password, ...publicUser } = user;
-  return { token, expiresIn: env.jwtExpiresIn, user: publicUser };
+  // aviso_pendiente indica al frontend si debe mostrar la pantalla de aceptación (feature 006)
+  const { password: _password, aviso_aceptado: _avisoAceptado, ...publicUser } = user;
+  return { token, expiresIn: env.jwtExpiresIn, user: { ...publicUser, aviso_pendiente: isNoticePending(user) } };
 }

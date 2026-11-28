@@ -558,7 +558,7 @@ API; tras aceptar, acceso normal.
 
 ### Pruebas de la historia 5
 
-- [ ] T038 [P] [US5] Agregar a `backend/tests/privacy-notice.test.js`:
+- [X] T038 [P] [US5] Agregar a `backend/tests/privacy-notice.test.js`:
   - `el_personal_sin_aceptacion_recibe_403_privacy_notice_pending_en_la_api`: con
     `createUser({ rol, aceptaAviso: false })` para los tres roles, `GET /api/clients` responde 403
     con el código y el mensaje del contrato (US5-2).
@@ -577,13 +577,13 @@ API; tras aceptar, acceso normal.
 
 ### Implementación de la historia 5
 
-- [ ] T039 [US5] En `backend/src/models/user.model.js`, `findById` **y `findByEmail`** devuelven
+- [X] T039 [US5] En `backend/src/models/user.model.js`, `findById` **y `findByEmail`** devuelven
   además `aviso_aceptado` (booleano) con un `LEFT JOIN` a `consentimientos` (vigente,
   `datos_personales`, `id_usuario`) y a la versión vigente.
   - Comparten el fragmento SQL, y cada función sigue siendo una sola consulta.
   - `findByEmail` lo necesita porque `auth.service.login` lo usa para responder `aviso_pendiente` en
     `POST /auth/login`. **Atiende**: R-05. **Verificación**: T038.
-- [ ] T040 [US5] En `backend/src/middlewares/authenticate.js`:
+- [X] T040 [US5] En `backend/src/middlewares/authenticate.js`:
   - Exportar `authenticate`, que lanza `noticePending()` si el rol es del personal y
     `aviso_aceptado` es falso.
   - Exportar `authenticateAllowingPendingNotice`, que no bloquea.
@@ -592,7 +592,7 @@ API; tras aceptar, acceso normal.
   Usar la variante permisiva en `GET /auth/me` (`auth.routes.js`) y en `POST /acceptance`.
   `auth.service.js` agrega `aviso_pendiente` al login y a `me`. **Atiende**: US5-1, US5-2, FR-012.
   **Verificación**: T038.
-- [ ] T041 [US5] Agregar a `privacyNotice.service.js` `acceptAsStaff(user, version)`, con
+- [X] T041 [US5] Agregar a `privacyNotice.service.js` `acceptAsStaff(user, version)`, con
   `withTransaction` y bloqueo del usuario:
   - Si la versión no es la vigente, `noticeOutdated()`.
   - Si ya aceptó esa versión, devuelve la existente (200).

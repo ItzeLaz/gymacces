@@ -78,6 +78,12 @@ describe('consentimiento de datos personales en el alta y la modificación de cl
 
   it('el_alta_con_version_anterior_responde_400_aviso_cambio', async () => {
     unpublish = await publishNoticeVersion('2.0');
+    // La recepcionista también debe aceptar la versión nueva para seguir usando el sistema (US5)
+    const aceptacion = await request(app)
+      .post('/api/privacy-notice/acceptance')
+      .set(bearer(token))
+      .send({ version: '2.0' });
+    assert.equal(aceptacion.status, 201);
     const antes = await contar('clientes');
     const response = await post(datos(ACEPTA));
     assert.equal(response.status, 400);

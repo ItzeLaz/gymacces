@@ -94,8 +94,11 @@ export async function grantFaceConsents(idCliente) {
 
 // Publica una versión del aviso para probar el cambio de versión. Por omisión queda vigente desde
 // un segundo antes de ahora, siempre después de la 1.0. Devuelve unpublish(), que la borra junto
-// con los consentimientos que la usan; las pruebas la llaman en afterEach (N1).
+// con los consentimientos que la usan y vuelve a dejar vigentes los que esa versión reemplazó; las
+// pruebas la llaman en afterEach (N1).
 export async function publishNoticeVersion(version, vigenteDesde = null) {
+  const [vigentes] = await pool.execute("SELECT id_consentimiento FROM consentimientos WHERE estado = 'vigente'");
+  const ids = vigentes.map((fila) => fila.id_consentimiento);
   await pool.execute(
     `INSERT INTO avisos_privacidad (version, vigente_desde, texto)
      VALUES (?, ${vigenteDesde ? '?' : 'DATE_SUB(NOW(), INTERVAL 1 SECOND)'}, ?)`,
@@ -104,6 +107,12 @@ export async function publishNoticeVersion(version, vigenteDesde = null) {
   return async function unpublish() {
     await pool.execute('DELETE FROM consentimientos WHERE version = ?', [version]);
     await pool.execute('DELETE FROM avisos_privacidad WHERE version = ?', [version]);
+    if (ids.length > 0) {
+      await pool.query(
+        "UPDATE consentimientos SET estado = 'vigente', reemplazado_en = NULL WHERE estado = 'reemplazado' AND id_consentimiento IN (?)",
+        [ids],
+      );
+    }
   };
 }
 
