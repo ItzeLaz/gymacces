@@ -92,7 +92,7 @@ toca todas las consultas con fecha.
 
 ### Pruebas de la base ⚠️
 
-- [ ] T004 [P] Crear `backend/tests/env-file.unit.test.js` para `loadEnvFile` de
+- [X] T004 [P] Crear `backend/tests/env-file.unit.test.js` para `loadEnvFile` de
   `database/scripts/lib/envFile.js`. Usa archivos temporales en `os.tmpdir()`:
   - `carga_solo_el_archivo_indicado_y_fija_produccion`: devuelve las claves y deja
     `NODE_ENV=production` en el objeto de destino inyectado (no en `process.env` de la prueba).
@@ -107,7 +107,7 @@ toca todas las consultas con fecha.
 
   **Atiende**: R-09, caso límite "archivo de conexión incompleto". **Verificación**: en rojo antes
   de T007.
-- [ ] T005 [P] Crear `backend/tests/timezone.unit.test.js` para `offsetFor` de
+- [X] T005 [P] Crear `backend/tests/timezone.unit.test.js` para `offsetFor` de
   `backend/src/utils/timezone.js`:
   - `America/Mexico_City` en `2026-11-28T12:00:00Z` da `-06:00`.
   - `UTC` da `+00:00`.
@@ -121,7 +121,7 @@ toca todas las consultas con fecha.
 
 ### Implementación de la base
 
-- [ ] T006 [P] Crear `database/scripts/lib/prompt.js`:
+- [X] T006 [P] Crear `database/scripts/lib/prompt.js`:
   - `ask(question, { input, output })` con `readline`.
   - `askHidden(question, { input, output })`:
     - Si `input.isTTY` es falso o no hay `setRawMode`, lanza un error con el mensaje "Esta terminal
@@ -133,7 +133,7 @@ toca todas las consultas con fecha.
 
   **Atiende**: US2-3, R-09. **Verificación**: lo cubre T013 con entradas falsas; revisión manual
   en Fase 10.
-- [ ] T007 Crear `database/scripts/lib/envFile.js` con
+- [X] T007 Crear `database/scripts/lib/envFile.js` con
   `loadEnvFile(file, { target = process.env, cwd = database/ })`:
   - Resuelve la ruta relativa a `database/`, lee con `fs` y `dotenv.parse`.
   - Exige no vacías `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` y `DB_NAME`.
@@ -143,13 +143,13 @@ toca todas las consultas con fecha.
     `connection.js`.
 
   **Atiende**: R-09. **Verificación**: T004 en verde.
-- [ ] T008 [P] Crear `backend/src/utils/timezone.js` con `offsetFor(timezone, date = new Date())`:
+- [X] T008 [P] Crear `backend/src/utils/timezone.js` con `offsetFor(timezone, date = new Date())`:
   - Calcula el desfase con `Intl.DateTimeFormat(..., { timeZoneName: 'longOffset' })`.
   - Normaliza `GMT` a `+00:00` y `GMT-6` a `-06:00`.
   - Devuelve el formato `±HH:MM`.
 
   **Atiende**: FR-021, R-05. **Verificación**: casos unitarios de T005 en verde.
-- [ ] T009 En `backend/src/config/db.js`, en el manejador `pool.pool.on('connection', ...)`
+- [X] T009 En `backend/src/config/db.js`, en el manejador `pool.pool.on('connection', ...)`
   existente, agregar `connection.query(\`SET time_zone = '${offsetFor(env.timezone)}'\`)`. El valor
   sale de `offsetFor`, nunca del usuario; anotar en un comentario que el formato `±HH:MM` se
   valida. Explicar en otro comentario por qué no se usa el nombre de la zona (R-05). **Atiende**:
