@@ -5,7 +5,7 @@ import Message from '../components/Message.jsx';
 import { formatMoney } from '../components/Money.jsx';
 import BarChart from '../components/BarChart.jsx';
 import StatCard from '../components/StatCard.jsx';
-import { REASON_LABELS } from './Accesses.jsx';
+import { ACCESS_REASON_LABELS as REASON_LABELS } from '../utils/accessReasons.js';
 import { addDays, formatDateTime, formatDay, todayIso } from '../utils/dates.js';
 
 const number = new Intl.NumberFormat('es-MX');

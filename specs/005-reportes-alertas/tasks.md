@@ -66,8 +66,8 @@ regla de negocio del backend y `npm test` en verde antes de cada commit de imple
 
 **Propósito**: confirmar la línea base e instalar las dependencias justificadas.
 
-- [ ] T001 Confirmar que la rama es `005-reportes-alertas`, que `git status` está limpio y que `npm test` pasa en `backend/` y en `frontend/` antes de tocar código (línea base). Anotar el número de pruebas de cada carpeta. **Atiende**: principio II. **Verificación**: `git branch --show-current`, `git status` y `npm test` en ambas carpetas sin fallos.
-- [ ] T002 Instalar en `frontend/` las dependencias exactas `jspdf@4.2.1` y `jspdf-autotable@5.0.9` con `npm install --save-exact`, de modo que queden en `frontend/package.json` (`dependencies`) y en `frontend/package-lock.json`. Si npm pide aprobar scripts de instalación, no aprobarlos: ninguna de las dos los necesita. **Atiende**: R-04, R-05, principio I. **Verificación**: `npm ls jspdf jspdf-autotable` en `frontend/` muestra las dos versiones y `npm test` sigue en verde.
+- [X] T001 Confirmar que la rama es `005-reportes-alertas`, que `git status` está limpio y que `npm test` pasa en `backend/` y en `frontend/` antes de tocar código (línea base). Anotar el número de pruebas de cada carpeta. **Atiende**: principio II. **Verificación**: `git branch --show-current`, `git status` y `npm test` en ambas carpetas sin fallos.
+- [X] T002 Instalar en `frontend/` las dependencias exactas `jspdf@4.2.1` y `jspdf-autotable@5.0.9` con `npm install --save-exact`, de modo que queden en `frontend/package.json` (`dependencies`) y en `frontend/package-lock.json`. Si npm pide aprobar scripts de instalación, no aprobarlos: ninguna de las dos los necesita. **Atiende**: R-04, R-05, principio I. **Verificación**: `npm ls jspdf jspdf-autotable` en `frontend/` muestra las dos versiones y `npm test` sigue en verde.
 
 ---
 
@@ -78,18 +78,18 @@ periodo y routers vacíos.
 
 **⚠️ CRÍTICO**: ninguna historia puede empezar hasta terminar esta fase.
 
-- [ ] T003 Agregar a `backend/tests/database.test.js` la prueba `la_migracion_007_crea_los_indices_de_reportes_y_alertas`. Debe consultar `information_schema.STATISTICS` de la base de pruebas y comprobar:
+- [X] T003 Agregar a `backend/tests/database.test.js` la prueba `la_migracion_007_crea_los_indices_de_reportes_y_alertas`. Debe consultar `information_schema.STATISTICS` de la base de pruebas y comprobar:
   - Que existen `membresias.idx_membresias_estado_fin` con las columnas `estado, fecha_fin` en ese orden, y `rostros.idx_rostros_estado` con la columna `estado`.
   - Que `schema_migrations` contiene `007_reportes_indices.sql`.
 
   **Atiende**: US5-2, US5-3, FR-013, R-03. **Verificación**: `npm test` en rojo hasta T004.
-- [ ] T004 Crear `database/migrations/007_reportes_indices.sql` con un comentario inicial en español (estilo de `005_indices_dashboard.sql`) y exactamente estas dos sentencias, sin `IF NOT EXISTS`:
+- [X] T004 Crear `database/migrations/007_reportes_indices.sql` con un comentario inicial en español (estilo de `005_indices_dashboard.sql`) y exactamente estas dos sentencias, sin `IF NOT EXISTS`:
   - `ALTER TABLE membresias ADD KEY idx_membresias_estado_fin (estado, fecha_fin);`
   - `ALTER TABLE rostros ADD KEY idx_rostros_estado (estado);`
 
   No modificar las migraciones 001 a 006. **Atiende**: US5-3, FR-013, R-03, principio IV. **Verificación**: T003 en verde; `git diff --stat main -- database/migrations` solo muestra el archivo 007.
-- [ ] T005 [P] Agregar a `AUDIT_ACTIONS` de `backend/src/services/audit.service.js` las constantes `REPORT_FINANCIAL_VIEW: 'reporte.financiero.consultar'` y `REPORT_EXPORT: 'reporte.exportar'`, y actualizar el comentario del catálogo para mencionar la feature 005. **Atiende**: FR-010, data-model 1. **Verificación**: `npm test` en verde (las pruebas de auditoría existentes no cambian).
-- [ ] T006 [P] Crear `backend/src/utils/expiring.js`. Exporta:
+- [X] T005 [P] Agregar a `AUDIT_ACTIONS` de `backend/src/services/audit.service.js` las constantes `REPORT_FINANCIAL_VIEW: 'reporte.financiero.consultar'` y `REPORT_EXPORT: 'reporte.exportar'`, y actualizar el comentario del catálogo para mencionar la feature 005. **Atiende**: FR-010, data-model 1. **Verificación**: `npm test` en verde (las pruebas de auditoría existentes no cambian).
+- [X] T006 [P] Crear `backend/src/utils/expiring.js`. Exporta:
   - `EXPIRING_WINDOW_DAYS = 5`.
   - `expiringLimit(hoy)`, que devuelve `addDays(hoy, EXPIRING_WINDOW_DAYS)`.
   - `daysLeft(hoy, fechaFin)`, que devuelve `daysBetween(hoy, fechaFin)`.
@@ -99,8 +99,8 @@ periodo y routers vacíos.
   - `dias_restantes_es_0_cuando_vence_hoy_y_5_en_el_limite`.
 
   **Atiende**: FR-008, FR-016, R-08. **Verificación**: pruebas unitarias en verde.
-- [ ] T007 Mover sin cambios la condición `EXPIRING_WHERE` de `backend/src/models/dashboard.model.js` a `backend/src/models/membership.model.js` (exportada), y hacer que `membershipCounts` y `expiringSoon` de `dashboard.model.js` la importen. Es un traslado sin cambio de comportamiento: la condición sigue siendo `m.estado = 'activa' AND m.fecha_inicio <= ? AND m.fecha_fin BETWEEN ? AND ? AND NOT EXISTS (SELECT 1 FROM membresias n WHERE n.id_cliente = m.id_cliente AND n.estado <> 'cancelada' AND n.fecha_inicio > m.fecha_fin)`. El filtro de cliente activo se agrega en T045, después de sus pruebas (T039 y T044), y la ventana de 5 días en T048. **Atiende**: R-08, FR-016. **Verificación**: `npm test` en verde, sin cambiar ninguna prueba existente del dashboard.
-- [ ] T008 [P] Crear `backend/src/validators/reports.validator.js` siguiendo `validators/common.js`. Exporta:
+- [X] T007 Mover sin cambios la condición `EXPIRING_WHERE` de `backend/src/models/dashboard.model.js` a `backend/src/models/membership.model.js` (exportada), y hacer que `membershipCounts` y `expiringSoon` de `dashboard.model.js` la importen. Es un traslado sin cambio de comportamiento: la condición sigue siendo `m.estado = 'activa' AND m.fecha_inicio <= ? AND m.fecha_fin BETWEEN ? AND ? AND NOT EXISTS (SELECT 1 FROM membresias n WHERE n.id_cliente = m.id_cliente AND n.estado <> 'cancelada' AND n.fecha_inicio > m.fecha_fin)`. El filtro de cliente activo se agrega en T045, después de sus pruebas (T039 y T044), y la ventana de 5 días en T048. **Atiende**: R-08, FR-016. **Verificación**: `npm test` en verde, sin cambiar ninguna prueba existente del dashboard.
+- [X] T008 [P] Crear `backend/src/validators/reports.validator.js` siguiendo `validators/common.js`. Exporta:
   - `reportPeriodQuery()`:
     - `desde` obligatoria; si falta, "La fecha inicial es obligatoria."; si no es válida, "La fecha inicial debe ser una fecha válida con formato AAAA-MM-DD.".
     - `hasta` igual, con "La fecha final es obligatoria." y "La fecha final debe ser una fecha válida con formato AAAA-MM-DD.".
@@ -111,8 +111,8 @@ periodo y routers vacíos.
   - `reportPagination()`: reutiliza `paginationQuery()`.
 
   No modificar `dateRangeQuery()` de `common.js`. **Atiende**: FR-004, R-06. **Verificación**: lo comprueban T011, T012 y T013 cuando pasen a verde.
-- [ ] T009 Crear `backend/src/routes/reports.routes.js` con `reportsRouter` (Router de Express) y `reportsRouter.use(authenticate, authorize(ROLES.ADMIN))`, todavía sin rutas, y montarlo en `backend/src/routes/index.js` con `apiRouter.use('/reports', reportsRouter)`. Crear `backend/src/controllers/reports.controller.js` y `backend/src/services/reports.service.js` vacíos, con un comentario de propósito en español. **Atiende**: FR-001, R-06. **Verificación**: `npm test` en verde; `GET /api/reports/financial` responde 404 (ruta aún no definida).
-- [ ] T010 [P] Mover el mapa de etiquetas de motivos de rechazo de `frontend/src/pages/Accesses.jsx` a `frontend/src/utils/accessReasons.js` (exportado como `ACCESS_REASON_LABELS`) y hacer que `Accesses.jsx` lo importe, sin cambiar los textos. **Atiende**: data-model 3.4. **Verificación**: `cd frontend && npm test` en verde.
+- [X] T009 Crear `backend/src/routes/reports.routes.js` con `reportsRouter` (Router de Express) y `reportsRouter.use(authenticate, authorize(ROLES.ADMIN))`, todavía sin rutas, y montarlo en `backend/src/routes/index.js` con `apiRouter.use('/reports', reportsRouter)`. Crear `backend/src/controllers/reports.controller.js` y `backend/src/services/reports.service.js` vacíos, con un comentario de propósito en español. **Atiende**: FR-001, R-06. **Verificación**: `npm test` en verde; `GET /api/reports/financial` responde 404 (ruta aún no definida).
+- [X] T010 [P] Mover el mapa de etiquetas de motivos de rechazo de `frontend/src/pages/Accesses.jsx` a `frontend/src/utils/accessReasons.js` (exportado como `ACCESS_REASON_LABELS`) y hacer que `Accesses.jsx` lo importe, sin cambiar los textos. **Atiende**: data-model 3.4. **Verificación**: `cd frontend && npm test` en verde.
 
 **Punto de control**: la base tiene la migración 007, existe la definición única de "por vencer" y
 el router `/reports` está montado solo para el administrador.

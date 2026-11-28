@@ -8,6 +8,7 @@ import { clientPaymentsRouter, debtsRouter, paymentsRouter } from './payments.ro
 import { facesRouter } from './faces.routes.js';
 import { accessRouter } from './access.routes.js';
 import { dashboardRouter } from './dashboard.routes.js';
+import { reportsRouter } from './reports.routes.js';
 import { classesRouter } from './classes.routes.js';
 import { reservationsRouter } from './reservations.routes.js';
 
@@ -25,6 +26,7 @@ apiRouter.use('/payments', paymentsRouter);
 apiRouter.use('/debts', debtsRouter);
 apiRouter.use('/access', accessRouter);
 apiRouter.use('/dashboard', dashboardRouter);
+apiRouter.use('/reports', reportsRouter);
 apiRouter.use('/classes', classesRouter);
 apiRouter.use('/reservations', reservationsRouter);
 // Las subrutas de un cliente van antes del router de clientes

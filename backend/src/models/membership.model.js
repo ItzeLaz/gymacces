@@ -23,6 +23,16 @@ const VIEW_SELECT = `
 
 const todayParams = (hoy) => [hoy, hoy, hoy, hoy];
 
+// Membresía vigente que termina entre hoy y el límite, sin otra posterior (ya renovada).
+// Definición única de "por vencer" para el dashboard, las alertas y la ficha del cliente
+// (feature 005, research R-08). Parámetros: hoy, hoy, límite.
+export const EXPIRING_WHERE = `
+  WHERE m.estado = 'activa' AND m.fecha_inicio <= ? AND m.fecha_fin BETWEEN ? AND ?
+    AND NOT EXISTS (
+      SELECT 1 FROM membresias n
+      WHERE n.id_cliente = m.id_cliente AND n.estado <> 'cancelada' AND n.fecha_inicio > m.fecha_fin
+    )`;
+
 export async function findById(id, hoy, connection = pool) {
   const [rows] = await connection.execute(`${VIEW_SELECT} WHERE m.id_membresia = ?`, [...todayParams(hoy), id]);
   return rows[0] ?? null;

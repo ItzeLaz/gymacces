@@ -202,4 +202,28 @@ describe('estructura de la base de datos', () => {
       );
     });
   });
+
+  // Feature 005: índices de reportes y alertas (research R-03, FR-013)
+  it('la_migracion_007_crea_los_indices_de_reportes_y_alertas', async () => {
+    const [rows] = await pool.execute(
+      `SELECT TABLE_NAME AS tabla, INDEX_NAME AS indice,
+              GROUP_CONCAT(COLUMN_NAME ORDER BY SEQ_IN_INDEX) AS columnas
+       FROM information_schema.STATISTICS
+       WHERE TABLE_SCHEMA = ? AND INDEX_NAME IN ('idx_membresias_estado_fin', 'idx_rostros_estado')
+       GROUP BY TABLE_NAME, INDEX_NAME ORDER BY TABLE_NAME`,
+      [env.db.name],
+    );
+    assert.deepEqual(
+      rows.map((row) => [row.tabla, row.indice, row.columnas]),
+      [
+        ['membresias', 'idx_membresias_estado_fin', 'estado,fecha_fin'],
+        ['rostros', 'idx_rostros_estado', 'estado'],
+      ],
+      'la migración 007 debe crear los dos índices con sus columnas en orden',
+    );
+    const [migraciones] = await pool.execute(
+      "SELECT nombre FROM schema_migrations WHERE nombre = '007_reportes_indices.sql'",
+    );
+    assert.equal(migraciones.length, 1, 'la migración 007 debe quedar registrada');
+  });
 });

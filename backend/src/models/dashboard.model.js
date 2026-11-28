@@ -1,4 +1,5 @@
 import { pool } from '../config/db.js';
+import { EXPIRING_WHERE } from './membership.model.js';
 
 // Consultas agregadas de solo lectura para el dashboard (research R-03).
 // Nunca seleccionan datos de contacto, datos faciales ni similitud (FR-012).
@@ -7,13 +8,7 @@ import { pool } from '../config/db.js';
 const IN_RANGE = (column) => `${column} >= ? AND ${column} < DATE_ADD(?, INTERVAL 1 DAY)`;
 const rangeParams = (desde, hasta) => [`${desde} 00:00:00`, hasta];
 
-// Membresía vigente que termina entre hoy y el límite, sin otra posterior (ya renovada)
-const EXPIRING_WHERE = `
-  WHERE m.estado = 'activa' AND m.fecha_inicio <= ? AND m.fecha_fin BETWEEN ? AND ?
-    AND NOT EXISTS (
-      SELECT 1 FROM membresias n
-      WHERE n.id_cliente = m.id_cliente AND n.estado <> 'cancelada' AND n.fecha_inicio > m.fecha_fin
-    )`;
+// La condición de "por vencer" es única y vive en membership.model.js (feature 005, research R-08)
 
 export async function countClientsByStatus() {
   const [rows] = await pool.execute('SELECT estado, COUNT(*) AS total FROM clientes GROUP BY estado');
