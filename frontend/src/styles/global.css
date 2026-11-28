@@ -1135,3 +1135,53 @@ section + .card {
     grid-template-columns: 1fr;
   }
 }
+
+/* Aviso de privacidad (feature 006) */
+.privacy-page {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: var(--space-6);
+}
+
+.privacy-meta {
+  color: var(--text-secondary);
+}
+
+.notice-text h2 {
+  margin: var(--space-6) 0 var(--space-2);
+  font-size: 1.15rem;
+}
+
+.notice-text p {
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.app-footer {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-6) var(--space-6);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.app-footer a,
+.login-support a,
+.consent-box a {
+  color: var(--accent-orange);
+}
+
+.consent-box {
+  margin: var(--space-4) 0;
+  padding: var(--space-4);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  background: var(--bg-card);
+}
+
+.consent-box label {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+}

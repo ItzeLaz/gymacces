@@ -50,3 +50,9 @@ export function formatWeekdayDay(fecha) {
 export function monthStartIso(fecha = todayIso()) {
   return `${fecha.slice(0, 8)}01`;
 }
+
+// Fecha y hora ISO → "28/11/2026"
+export function formatShortDate(value) {
+  if (!value) return '—';
+  return new Date(value).toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}

@@ -232,12 +232,12 @@ inicio de sesión, el pie, el alta y el registro facial.
   `backend/src/routes/privacyNotice.routes.js` con `GET /` público. Montarlo en
   `backend/src/routes/index.js` como `/privacy-notice`. **Atiende**: FR-001. **Verificación**:
   T012 en verde.
-- [ ] T016 [P] [US1] Crear `frontend/src/api/privacyNotice.js` (`getPrivacyNotice`), el componente
+- [X] T016 [P] [US1] Crear `frontend/src/api/privacyNotice.js` (`getPrivacyNotice`), el componente
   `frontend/src/components/NoticeText.jsx` (divide por líneas en blanco y pinta `## ` como `<h2>`;
   solo texto React) y la página pública `frontend/src/pages/PrivacyNotice.jsx`, con versión y
   "Vigente desde DD/MM/AAAA". Agregar la ruta `/privacy` fuera de las rutas protegidas en
   `frontend/src/App.jsx`. **Atiende**: US1-1. **Verificación**: T013.
-- [ ] T017 [US1] Agregar el enlace "Aviso de privacidad" (a `/privacy`, con `target="_blank"`) en
+- [X] T017 [US1] Agregar el enlace "Aviso de privacidad" (a `/privacy`, con `target="_blank"`) en
   `frontend/src/pages/Login.jsx` y en un `<footer className="app-footer">` de
   `frontend/src/components/Layout.jsx`, con su estilo en `frontend/src/styles/global.css`. Comprobar
   que `Navigation.test.jsx` sigue en verde. **Atiende**: US1-2, US1-3, FR-004. **Verificación**:
