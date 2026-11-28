@@ -1,7 +1,7 @@
 import * as auditModel from '../models/audit.model.js';
 
 // Catálogo de acciones auditadas: Sprint 2 (FR-042), clases grupales (feature 004, FR-012) y
-// reportes (feature 005, FR-010)
+// reportes (feature 005, FR-010) y consentimientos (feature 006, FR-019)
 export const AUDIT_ACTIONS = Object.freeze({
   TYPE_CREATE: 'tipo_membresia.crear',
   TYPE_UPDATE: 'tipo_membresia.modificar',
@@ -23,6 +23,11 @@ export const AUDIT_ACTIONS = Object.freeze({
   RESERVATION_CANCEL: 'reserva.cancelar',
   REPORT_FINANCIAL_VIEW: 'reporte.financiero.consultar',
   REPORT_EXPORT: 'reporte.exportar',
+  CONSENT_PERSONAL_ACCEPT: 'consentimiento.datos_personales.aceptar',
+  CONSENT_BIOMETRIC_ACCEPT: 'consentimiento.biometrico.aceptar',
+  NOTICE_STAFF_ACCEPT: 'aviso.aceptar_personal',
+  CONSENT_BIOMETRIC_REVOKE: 'consentimiento.biometrico.revocar',
+  FACE_DELETE: 'rostro.eliminar',
 });
 
 const VALID_ACTIONS = new Set(Object.values(AUDIT_ACTIONS));

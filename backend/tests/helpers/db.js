@@ -2,6 +2,8 @@ import bcrypt from 'bcrypt';
 import { env } from '../../src/config/env.js';
 import { pool } from '../../src/config/db.js';
 import { clearFaceCache } from '../../src/services/faces.service.js';
+import { CURRENT_VERSION_SQL } from '../../src/models/privacyNotice.model.js';
+import { STAFF_ROLES } from '../../src/utils/roles.js';
 import { resetDatabase } from '../../../database/scripts/reset.js';
 
 let counter = 0;
@@ -42,12 +44,57 @@ export async function createUser(datos = {}) {
     id_cliente: null,
     ...datos,
   };
-  const hash = await bcrypt.hash(usuario.password, 4);
+  const { aceptaAviso = true, ...campos } = usuario;
+  const hash = await bcrypt.hash(campos.password, 4);
   const [result] = await pool.execute(
     'INSERT INTO usuarios (nombre, correo, password, rol, estado, id_cliente) VALUES (?, ?, ?, ?, ?, ?)',
-    [usuario.nombre, usuario.correo, hash, usuario.rol, usuario.estado, usuario.id_cliente],
+    [campos.nombre, campos.correo, hash, campos.rol, campos.estado, campos.id_cliente],
   );
-  return { ...usuario, id_usuario: result.insertId };
+  // El personal acepta el aviso vigente por omisión para que el bloqueo de la feature 006 no
+  // afecte a las demás pruebas (research R-05); { aceptaAviso: false } lo desactiva
+  if (aceptaAviso && STAFF_ROLES.includes(campos.rol)) {
+    await pool.execute(
+      `INSERT INTO consentimientos (id_usuario, tipo, version, registrado_por)
+       VALUES (?, 'datos_personales', ${CURRENT_VERSION_SQL}, ?)`,
+      [result.insertId, result.insertId],
+    );
+  }
+  return { ...campos, id_usuario: result.insertId };
+}
+
+// Usuario que registra los consentimientos directos de las pruebas
+async function anyUserId() {
+  const [rows] = await pool.execute('SELECT id_usuario FROM usuarios ORDER BY id_usuario LIMIT 1');
+  if (rows[0]) return rows[0].id_usuario;
+  return (await createUser({ rol: 'administrador' })).id_usuario;
+}
+
+async function grantConsent(idCliente, tipo, { version } = {}) {
+  const registra = await anyUserId();
+  await pool.execute(
+    `INSERT INTO consentimientos (id_cliente, tipo, version, registrado_por)
+     VALUES (?, ?, ${version ? '?' : CURRENT_VERSION_SQL}, ?)`,
+    version ? [idCliente, tipo, version, registra] : [idCliente, tipo, registra],
+  );
+}
+
+// Inserción directa de consentimientos vigentes (por omisión, de la versión vigente)
+export const grantPersonalConsent = (idCliente, opciones) => grantConsent(idCliente, 'datos_personales', opciones);
+export const grantBiometricConsent = (idCliente, opciones) => grantConsent(idCliente, 'datos_biometricos', opciones);
+
+// Publica una versión del aviso para probar el cambio de versión. Por omisión queda vigente desde
+// un segundo antes de ahora, siempre después de la 1.0. Devuelve unpublish(), que la borra junto
+// con los consentimientos que la usan; las pruebas la llaman en afterEach (N1).
+export async function publishNoticeVersion(version, vigenteDesde = null) {
+  await pool.execute(
+    `INSERT INTO avisos_privacidad (version, vigente_desde, texto)
+     VALUES (?, ${vigenteDesde ? '?' : 'DATE_SUB(NOW(), INTERVAL 1 SECOND)'}, ?)`,
+    vigenteDesde ? [version, vigenteDesde, `## Aviso ${version}`] : [version, `## Aviso ${version}`],
+  );
+  return async function unpublish() {
+    await pool.execute('DELETE FROM consentimientos WHERE version = ?', [version]);
+    await pool.execute('DELETE FROM avisos_privacidad WHERE version = ?', [version]);
+  };
 }
 
 // Crea un usuario con rol cliente vinculado a un cliente nuevo

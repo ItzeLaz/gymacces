@@ -8,8 +8,10 @@ import { runMigrations } from '../../database/scripts/migrate.js';
 const SPRINT_TABLES = [
   'accesos',
   'auditoria',
+  'avisos_privacidad',
   'clases',
   'clientes',
+  'consentimientos',
   'membresias',
   'pagos',
   'reservas',
@@ -225,5 +227,53 @@ describe('estructura de la base de datos', () => {
       "SELECT nombre FROM schema_migrations WHERE nombre = '007_reportes_indices.sql'",
     );
     assert.equal(migraciones.length, 1, 'la migración 007 debe quedar registrada');
+  });
+
+  // Feature 006 (FR-002, FR-005, FR-011, FR-022; data-model 1 y 2)
+  it('la_migracion_008_crea_avisos_y_consentimientos_con_sus_restricciones', async () => {
+    const [avisos] = await pool.execute('SELECT version, vigente_desde FROM avisos_privacidad ORDER BY version');
+    assert.deepEqual(
+      avisos.map((aviso) => [aviso.version, aviso.vigente_desde === null]),
+      [
+        ['1.0', false],
+        ['previa', true],
+      ],
+      'deben existir la versión 1.0 con fecha de vigencia y la versión previa sin fecha',
+    );
+
+    const [usuarios] = await pool.execute("SELECT id_usuario FROM usuarios WHERE rol = 'administrador' LIMIT 1");
+    const registra = usuarios[0]?.id_usuario ?? (await createUser({ rol: 'administrador', aceptaAviso: false })).id_usuario;
+    const otro = await createClient();
+
+    await expectRejected(
+      "INSERT INTO consentimientos (id_cliente, id_usuario, tipo, version, registrado_por) VALUES (?, ?, 'datos_personales', '1.0', ?)",
+      [otro.id_cliente, registra, registra],
+      'un consentimiento no puede tener dos titulares',
+    );
+
+    const insertar = () =>
+      pool.execute(
+        "INSERT INTO consentimientos (id_cliente, tipo, version, registrado_por) VALUES (?, 'datos_personales', '1.0', ?)",
+        [otro.id_cliente, registra],
+      );
+    const [primero] = await insertar();
+    await assert.rejects(insertar(), 'no puede haber dos consentimientos vigentes del mismo cliente y tipo');
+
+    await expectRejected(
+      "INSERT INTO consentimientos (id_usuario, tipo, version, registrado_por) VALUES (?, 'datos_biometricos', '1.0', ?)",
+      [registra, registra],
+      'el personal no puede tener consentimiento biométrico',
+    );
+
+    await expectRejected(
+      "UPDATE consentimientos SET estado = 'revocado', revocado_en = NOW(), revocado_por = ?, motivo_revocacion = 'Prueba' WHERE id_consentimiento = ?",
+      [registra, primero.insertId],
+      'el consentimiento de datos personales no se puede revocar',
+    );
+
+    const [migraciones] = await pool.execute(
+      "SELECT nombre FROM schema_migrations WHERE nombre = '008_consentimientos.sql'",
+    );
+    assert.equal(migraciones.length, 1, 'la migración 008 debe quedar registrada');
   });
 });

@@ -62,10 +62,10 @@ fases 7 y 8 (P2) siguen después.
 
 ## Fase 1: Configuración inicial
 
-- [ ] T001 Ejecutar `cd backend && npm test` y `cd frontend && npm test` en la rama
+- [X] T001 Ejecutar `cd backend && npm test` y `cd frontend && npm test` en la rama
   `006-privacidad-consentimientos`, antes de cambiar código, y anotar en el mensaje del primer commit de implementación la línea base (pruebas aprobadas en cada
   carpeta). **Atiende**: principio II. **Verificación**: 0 fallidas en ambas carpetas.
-- [ ] T002 [P] Agregar a `backend/.env.example` las variables opcionales `PRIVACY_CONTROLLER_NAME`
+- [X] T002 [P] Agregar a `backend/.env.example` las variables opcionales `PRIVACY_CONTROLLER_NAME`
   y `PRIVACY_CONTROLLER_ADDRESS`, sin valores, con la descripción en español "Nombre (o domicilio)
   del responsable que aparece en el aviso de privacidad; si falta, se muestra [Responsable por
   configurar]". **Atiende**: FR-003, R-04. **Verificación**: revisión; sin valores sensibles.
@@ -77,7 +77,7 @@ fases 7 y 8 (P2) siguen después.
 **Propósito**: tablas, versión inicial del aviso, modelos base, errores, auditoría y helpers de
 prueba. Ninguna historia empieza antes de terminar esta fase.
 
-- [ ] T003 Escribir en `backend/tests/database.test.js` la prueba
+- [X] T003 Escribir en `backend/tests/database.test.js` la prueba
   `la_migracion_008_crea_avisos_y_consentimientos_con_sus_restricciones`. Comprueba:
   - Las tablas `avisos_privacidad` y `consentimientos` existen.
   - Hay filas `1.0` (con `vigente_desde` no nulo) y `previa` (con `vigente_desde` nulo).
@@ -89,7 +89,7 @@ prueba. Ninguna historia empieza antes de terminar esta fase.
 
   **Atiende**: FR-002, FR-005, FR-022, data-model 1 y 2. **Verificación**: la prueba falla antes de
   T004.
-- [ ] T004 Crear `database/migrations/008_consentimientos.sql` según
+- [X] T004 Crear `database/migrations/008_consentimientos.sql` según
   [data-model.md](./data-model.md):
   - Tabla `avisos_privacidad`: `version VARCHAR(20)` PK, `vigente_desde DATETIME NULL UNIQUE`,
     `texto MEDIUMTEXT NOT NULL` y `creado_en`.
@@ -110,7 +110,7 @@ prueba. Ninguna historia empieza antes de terminar esta fase.
   El archivo debe estar en UTF-8 y no modificar las migraciones 001 a 007. **Atiende**: FR-002,
   FR-021, FR-022, R-03, R-07. **Verificación**: T003 pasa; `cd database && npm run db:migrate &&
   npm run db:check-encoding` en `gym_access` termina sin errores.
-- [ ] T005 [P] Agregar a `backend/src/utils/AppError.js` las fábricas:
+- [X] T005 [P] Agregar a `backend/src/utils/AppError.js` las fábricas:
   - `consentRequired(message)` → 400 `CONSENT_REQUIRED`.
   - `noticeOutdated()` → 400 `PRIVACY_NOTICE_OUTDATED`, "El aviso de privacidad cambió; revisa la
     versión vigente.".
@@ -119,7 +119,7 @@ prueba. Ninguna historia empieza antes de terminar esta fase.
 
   **Atiende**: contrato, códigos de error. **Verificación**: usadas por las pruebas de las fases
   siguientes.
-- [ ] T006 [P] Agregar a `AUDIT_ACTIONS` de `backend/src/services/audit.service.js` las acciones de
+- [X] T006 [P] Agregar a `AUDIT_ACTIONS` de `backend/src/services/audit.service.js` las acciones de
   data-model 3:
   - `CONSENT_PERSONAL_ACCEPT: 'consentimiento.datos_personales.aceptar'`
   - `CONSENT_BIOMETRIC_ACCEPT: 'consentimiento.biometrico.aceptar'`
@@ -128,13 +128,13 @@ prueba. Ninguna historia empieza antes de terminar esta fase.
   - `FACE_DELETE: 'rostro.eliminar'`
 
   **Atiende**: FR-019. **Verificación**: revisión.
-- [ ] T007 Crear `backend/src/models/privacyNotice.model.js` con:
+- [X] T007 Crear `backend/src/models/privacyNotice.model.js` con:
   - `findCurrent(connection = pool)`: versión de mayor `vigente_desde` que sea `<= NOW()`; nunca
     `previa`.
   - `findByVersion(version, connection)`.
 
   **Atiende**: FR-001, R-03. **Verificación**: pruebas de US1.
-- [ ] T008 Crear `backend/src/models/consent.model.js` con:
+- [X] T008 Crear `backend/src/models/consent.model.js` con:
   - `findCurrentByClient(idCliente, tipo, connection)`
   - `findCurrentByUser(idUsuario, connection)`
   - `findLatestByClient(idCliente, tipo, connection)`
@@ -145,7 +145,7 @@ prueba. Ninguna historia empieza antes de terminar esta fase.
 
   Ninguna selecciona columnas de otras tablas salvo el nombre de los usuarios. **Atiende**: FR-005,
   R-06. **Verificación**: pruebas de US2 a US4.
-- [ ] T009 Crear `backend/src/services/consents.service.js` con:
+- [X] T009 Crear `backend/src/services/consents.service.js` con:
   - `visibleState(vigente, ultimo, versionVigente)`, que devuelve `vigente`, `por_actualizar`,
     `revocado` o `sin_consentimiento` según la tabla de data-model 2.
   - `acceptForClient(connection, idCliente, tipo, version, user)`:
@@ -157,11 +157,11 @@ prueba. Ninguna historia empieza antes de terminar esta fase.
 
   Recibe una conexión ya abierta para usarse dentro de otras transacciones. **Atiende**: FR-005,
   FR-010, R-06. **Verificación**: prueba unitaria `T010`.
-- [ ] T010 [P] Escribir `backend/tests/consent-state.unit.test.js` con
+- [X] T010 [P] Escribir `backend/tests/consent-state.unit.test.js` con
   `el_estado_visible_distingue_vigente_por_actualizar_revocado_y_sin_consentimiento`, que cubre las
   cuatro filas de data-model 2. **Atiende**: FR-010, US6-1. **Verificación**: falla antes de T009
   y pasa después.
-- [ ] T011 Modificar `backend/tests/helpers/db.js`:
+- [X] T011 Modificar `backend/tests/helpers/db.js`:
   - `createUser` registra por omisión, con inserción directa, un consentimiento `datos_personales`
     vigente de la versión vigente para los roles `administrador`, `recepcionista` y `entrenador`.
     Se desactiva con `{ aceptaAviso: false }`.
