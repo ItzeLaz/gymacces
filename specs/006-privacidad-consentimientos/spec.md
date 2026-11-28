@@ -4,7 +4,7 @@
 
 **Creada**: 2026-11-28
 
-**Estado**: Borrador
+**Estado**: Implementada
 
 **Entrada**: Descripción del usuario: "Sprint 5 de GymAccess según docs/sprint-5.md, tomando en
 cuenta docs/project-context.md y docs/reglas.md. Aviso de privacidad versionado y público,

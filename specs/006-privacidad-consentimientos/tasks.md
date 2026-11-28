@@ -707,7 +707,7 @@ solo para el administrador; filtro "Consentimiento pendiente".
 
   **Atiende**: principio VIII, justificación de alcance del spec. **Verificación**: revisión contra
   `spec.md`.
-- [ ] T052 Ejecutar `cd backend && npm test`, `cd frontend && npm test` y `npm run build`, y en
+- [X] T052 Ejecutar `cd backend && npm test`, `cd frontend && npm test` y `npm run build`, y en
   `database` `npm run db:migrate && npm run db:check-encoding` (sin `db:reset`). Comprobar que
   `schema_migrations` lista `008_consentimientos.sql` en `gym_access`. **Atiende**: principio II y
   IV. **Verificación**: 0 fallidas y un total mayor que la línea base de T001.
@@ -715,7 +715,7 @@ solo para el administrador; filtro "Consentimiento pendiente".
   SC-005, SC-006 y SC-007. Registrar fecha, secciones aprobadas y tiempos en una sección nueva
   "Resultados de validación" de ese archivo. **Atiende**: SC-005 a SC-007. **Verificación**:
   revisión de la sección.
-- [ ] T054 Cambiar el estado de `specs/006-privacidad-consentimientos/spec.md` de "Borrador" a
+- [X] T054 Cambiar el estado de `specs/006-privacidad-consentimientos/spec.md` de "Borrador" a
   "Implementada" y marcar como `[X]` las tareas terminadas. **Atiende**: principio VII.
   **Verificación**: revisión.
 
