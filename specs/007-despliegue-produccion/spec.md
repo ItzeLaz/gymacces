@@ -103,9 +103,8 @@ iniciar sesión funciona. Intentar iniciar sesión en producción con `Admin1234
 2. Mientras el modo sea producción, si la contraseña del administrador tiene menos de 12
    caracteres, o le falta una mayúscula, una minúscula o un número, entonces el sistema DEBE negarse
    a crearlo y explicar la regla.
-3. Cuando se ejecuta la creación del administrador en una terminal sin `ADMIN_PASSWORD` definida,
-   el sistema DEBE pedir la contraseña dos veces sin mostrarla en pantalla y crear la cuenta solo si
-   ambas coinciden.
+3. Cuando se ejecuta la creación del administrador de producción, el sistema DEBE pedir la
+   contraseña dos veces sin mostrarla en pantalla y crear la cuenta solo si ambas coinciden.
 4. El sistema DEBE crear el administrador sin escribir la contraseña en ningún archivo del
    repositorio ni en la salida del comando.
 5. Si ya existe un administrador, entonces el sistema DEBE informar que no creó otro, como hasta
@@ -255,8 +254,12 @@ archivo, riesgo y decisión, y que el dictamen es coherente con los resultados d
   producción configurado.
 - **`Admin1234` con otras mayúsculas** (`admin1234`): también se rechaza en producción; la
   comparación no distingue mayúsculas.
-- **Crear el administrador sin terminal interactiva** (por ejemplo desde el panel del proveedor):
-  se usa `ADMIN_PASSWORD` definida solo durante ese comando, y la guía indica borrarla después.
+- **Terminal que no permite ocultar lo que se escribe** (por ejemplo Git Bash en Windows): la
+  creación del administrador se niega a pedir la contraseña y explica que se ejecute en PowerShell
+  o CMD. Nunca acepta la contraseña como argumento ni desde un archivo.
+- **Archivo de conexión de producción incompleto**: si al archivo `.env` local de producción le
+  falta una variable de conexión, el comando se niega a continuar en lugar de usar los valores de
+  desarrollo de `database/.env`.
 - **Respaldo con la base inaccesible** (credenciales o red incorrectas): el comando termina con un
   mensaje claro y no deja un archivo vacío o a medias.
 - **Restaurar sobre la base de producción o de desarrollo por error**: la restauración se hace en una
@@ -290,8 +293,11 @@ archivo, riesgo y decisión, y que el dictamen es coherente con los resultados d
   exigir las variables nuevas.
 - **FR-005**: La creación del administrador en producción DEBE rechazar `Admin1234` (sin distinguir
   mayúsculas) y cualquier contraseña de menos de 12 caracteres o sin mayúscula, minúscula y número.
-- **FR-006**: La creación del administrador DEBE poder pedir la contraseña en la terminal sin
-  mostrarla, dos veces, cuando no se define `ADMIN_PASSWORD`.
+- **FR-006**: La creación del administrador de producción DEBE ejecutarse desde la computadora de
+  la desarrolladora con la conexión pública de MySQL de Railway escrita en un archivo `.env` local
+  ignorado por Git; DEBE pedir la contraseña dos veces sin mostrarla, no aceptarla como argumento
+  ni guardarla, y mostrar la base de destino (sin la contraseña) para confirmarla antes de crear la
+  cuenta.
 - **FR-007**: En producción, el inicio de sesión DEBE rechazar la contraseña `Admin1234` con el
   mensaje genérico de credenciales inválidas, y el alta y la modificación de usuarios DEBEN
   rechazarla con un error de validación.
@@ -387,9 +393,9 @@ No hay entidades nuevas ni cambios de esquema. Se usan:
 - **Migraciones en producción**: las aplica Railway en cada despliegue con un comando previo al
   inicio del backend (`db:migrate`), usando las variables del servicio; no hace falta un
   `database/.env` con credenciales de producción en la computadora de la desarrolladora.
-- **Administrador en producción**: se crea una sola vez con el comando seguro de la historia 2,
-  ejecutado con las variables del servicio de Railway (no desde un archivo local). El plan elige
-  cómo se abre esa terminal.
+- **Administrador en producción**: se crea una sola vez desde la computadora de la desarrolladora,
+  con la conexión pública de MySQL de Railway en un archivo `.env` local ignorado por Git (por
+  ejemplo `database/.env.production`). El mismo archivo sirve para el respaldo de producción.
 - **Frecuencia de respaldos**: manual, antes de cada despliegue y una vez por semana durante el
   curso, guardados en la computadora de la desarrolladora fuera del repositorio.
 - **Prueba de restauración**: se demuestra en la computadora de la desarrolladora, restaurando el
