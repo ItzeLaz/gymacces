@@ -63,15 +63,16 @@ las fases 6 a 8 siguen después.
 
 **Propósito**: línea base y archivos de soporte del despliegue.
 
-- [ ] T001 Registrar la línea base: `cd backend && npm test` y `cd frontend && npm test`. Anotar en
+- [X] T001 Registrar la línea base: `cd backend && npm test` y `cd frontend && npm test`. Anotar en
   este archivo, junto a esta tarea, el número de pruebas aprobadas (al cierre de la feature 006
   eran 338 y 132). **Verificación**: ambas suites en verde.
-- [ ] T002 [P] Agregar a `.gitignore`, en una sección "Respaldos de la base de datos (nunca se
+  **Resultado (2026-11-28)**: backend 338 de 338 y frontend 132 de 132 aprobadas.
+- [X] T002 [P] Agregar a `.gitignore`, en una sección "Respaldos de la base de datos (nunca se
   suben)", las reglas `*.sql.gz`, `*.sql.gz.parcial` y `respaldos/`. Comprobar con
   `git check-ignore database/.env.production` que la regla `.env.*` ya lo ignora. **Atiende**:
   FR-013, R-09. **Verificación**: `git check-ignore -v respaldos/x.sql.gz database/.env.production`
   imprime las dos reglas.
-- [ ] T003 [P] Crear `package.json` en la raíz:
+- [X] T003 [P] Crear `package.json` en la raíz:
   - `"name": "gymaccess"`, `"private": true` y `"type": "module"`.
   - `"engines": { "node": "24.x" }`, sin `dependencies`.
   - Scripts `"build:railway": "npm ci --prefix database && npm ci --prefix backend"`,

@@ -29,3 +29,8 @@ Thumbs.db
 
 # Modelos de reconocimiento facial (los copia el postinstall de frontend/)
 frontend/public/models/
+
+# Respaldos de la base de datos (nunca se suben)
+*.sql.gz
+*.sql.gz.parcial
+respaldos/
