@@ -735,10 +735,12 @@ cifras en local.
 **Propósito**: lo que requiere las cuentas y secretos de la autora. Se marca `[X]` cuando ella lo
 confirme; `/speckit-implement` no lo ejecuta.
 
-- [ ] T051 Registrar en Jira (épica EPIC-5) y en Notion la aprobación del equipo del método de
+- [X] T051 Registrar en Jira (épica EPIC-5) y en Notion la aprobación del equipo del método de
   despliegue y del hosting (Vercel Hobby, Railway, costo $0, 2026-11-28), con enlace a la
   constitución v2.2.0, "Decisiones resueltas". Ya está aprobada; esta tarea solo la refleja en las
   herramientas del curso. **Atiende**: constitución, "Decisiones resueltas"; RN-S6-07.
+  **Resultado (2026-11-28)**: aprobación registrada en Jira (comentario en GYM-43) y en Notion
+  (página Fase 5).
 - [X] T052 Desplegar según el `README.md` (T033): Railway (MySQL y backend con variables de R-03)
   y Vercel (Root `frontend` y `VITE_*`). Ajustar `CORS_ORIGIN` y volver a desplegar. Comprobar el
   quickstart 4.1. SC-003 queda como "no medido por otra persona", salvo que la autora indique lo
