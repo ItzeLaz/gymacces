@@ -61,8 +61,11 @@ Deben pasar al 100 % (SC-008). Las pruebas nuevas cubren:
 ### 4.1 Despliegue (historia 3)
 
 1. **Railway**:
-   - Crear el proyecto con la plantilla MySQL y un servicio desde el repositorio (raíz `/`, con
-     `railway.json`).
+   - Crear el proyecto con la plantilla MySQL y un servicio desde el repositorio (raíz `/`).
+   - En **Settings** del servicio, escribir Build Command, Pre-deploy Command, Start Command y
+     Healthcheck Path con los valores del `README.md`. Railway ignora `railway.json` en los
+     servicios nuevos (*Config as Code* está obsoleto y deja de leerse el 1 de diciembre de 2026);
+     el archivo queda solo como referencia.
    - Cargar las variables de research R-03 y desplegar.
    - En los registros, el comando previo muestra "Migración aplicada: 001…008" y `/api/health`
      responde 200.
@@ -116,5 +119,29 @@ del proveedor y se anota como tal en la matriz.
 
 ## 5. Resultados de validación
 
-*(Se llena después del recorrido: fecha, navegador, URL desplegada (sin credenciales), resultado de
-cada sección y lo que no se pudo medir.)*
+Recorrido en producción del 2026-11-28 (resultados reportados por la autora).
+
+| Sección | Resultado |
+|---|---|
+| 4.1 Backend en Railway | Desplegado en `https://gymacces-production-26139076.up.railway.app`; `/api/health` responde `ok` |
+| 4.1 Configuración de Railway | `railway.json` fue ignorado (servicio nuevo, *Config as Code* obsoleto). Los comandos se configuraron en Settings: Build `npm ci --prefix database && npm ci --prefix backend`, Pre-deploy `npm run db:migrate --prefix database`, Start `npm start --prefix backend`, Healthcheck `/api/health` |
+| 4.1 Migraciones | 001 a 008 aplicadas por el comando previo al despliegue; la base tiene 13 tablas (12 del sistema y `schema_migrations`) |
+| 4.1 Frontend en Vercel | Conectado al backend (CORS con la URL de Vercel) |
+| 4.2 Administrador de producción | Creado con `db:create-admin`; el comando rechazó una contraseña débil antes de aceptar una fuerte |
+| 4.2 Aviso de privacidad | Muestra el responsable configurado en `PRIVACY_CONTROLLER_*` |
+| 4.4 Acceso facial | Acceso autorizado en producción por HTTPS, con similitud 0.9133 y la hora local del gimnasio correcta |
+| 4.4 Respaldo y restauración | Respaldo de producción (13 tablas, 36 filas) restaurado en `gym_access_restore` en local, sin texto dañado (SC-006) |
+| Seguridad | La conexión pública de MySQL de Railway se retiró después de crear el administrador y respaldar |
+
+**Pendiente o no medido**:
+
+- 4.3 Compatibilidad de la suite con MySQL 8+ (T053): no registrada todavía.
+- Recarga de rutas, `/models/` inexistente y migraciones repetidas (4.1, pasos 4 a 6): no
+  registrados todavía.
+- Cuentas de demostración (4.2, paso 5), matriz completa, percentil 95 en el servidor (SC-005) y
+  capturas de facturación (SC-009): pendientes.
+- US4-3 (migración fallida en el despliegue): no verificado en producción, cubierto por la prueba
+  local.
+- SC-003: no medido por otra persona.
+- La conexión pública de MySQL se retiró: para volver a ejecutar `db:backup` o `db:create-admin`
+  desde la computadora hay que habilitarla de nuevo temporalmente.

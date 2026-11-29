@@ -196,7 +196,7 @@ No actives nada que requiera plan de pago: réplicas adicionales, suspensión po
 (*serverless*), dominios propios ni compilaciones de vistas previas. Al terminar la prueba de
 Railway los recursos bajan; es un riesgo aceptado para la evaluación del curso.
 
-**Limitación**: ejecuta **un solo proceso** del backend (`numReplicas: 1` en `railway.json`). La
+**Limitación**: ejecuta **un solo proceso** del backend (una réplica en **Settings → Deploy** de Railway). La
 información facial activa se guarda en memoria para que el acceso responda en menos de 200 ms con
 1 000 rostros, y se actualiza al registrar o desactivar un rostro. Un segundo proceso no vería esos
 cambios hasta reiniciarse.
@@ -205,12 +205,27 @@ cambios hasta reiniciarse.
 
 1. En [railway.com](https://railway.com) crea un proyecto nuevo y agrega la plantilla **MySQL**.
 2. En el mismo proyecto, agrega un servicio **desde el repositorio de GitHub**, con la raíz del
-   repositorio (`/`). Railway lee `railway.json`:
-   - Compila con `npm ci` en `database/` y `backend/`.
-   - Antes de cada despliegue aplica las migraciones pendientes (`npm run db:migrate`). Si una
-     falla, el despliegue se detiene y sigue en servicio la versión anterior.
-   - Arranca `npm start` en `backend/` y comprueba `/api/health`.
-3. En **Variables** del servicio del backend, define:
+   repositorio (`/`).
+3. En **Settings** del servicio del backend, escribe los comandos a mano:
+
+   | Campo de Settings | Valor |
+   |---|---|
+   | Build Command | `npm ci --prefix database && npm ci --prefix backend` |
+   | Pre-deploy Command | `npm run db:migrate --prefix database` |
+   | Start Command | `npm start --prefix backend` |
+   | Healthcheck Path | `/api/health` |
+
+   Deja una sola réplica y no actives la suspensión por inactividad. Antes de cada despliegue,
+   Railway aplica las migraciones pendientes; si una falla, el despliegue se detiene y sigue en
+   servicio la versión anterior.
+
+   > **Sobre `railway.json`**: Railway ignora este archivo en los servicios nuevos. Su
+   > configuración como código (*Config as Code*) está obsoleta y deja de leerse el 1 de diciembre
+   > de 2026, así que en el despliegue real los comandos se configuraron en Settings. El archivo se
+   > conserva en el repositorio **solo como referencia** de esos valores; cambiarlo no modifica el
+   > servicio.
+
+4. En **Variables** del servicio del backend, define:
 
    | Variable | Valor |
    |---|---|
@@ -239,9 +254,9 @@ cambios hasta reiniciarse.
    El primero es `JWT_SECRET` y el segundo `FACE_DATA_KEY`. Resguarda `FACE_DATA_KEY` en un lugar
    seguro: si se pierde, hay que volver a registrar todos los rostros.
 
-4. En **Settings → Networking** del backend, genera el dominio público
+5. En **Settings → Networking** del backend, genera el dominio público
    (`https://<backend>.up.railway.app`).
-5. En los registros del despliegue debe aparecer "Migración aplicada: 001…008" la primera vez, o
+6. En los registros del despliegue debe aparecer "Migración aplicada: 001…008" la primera vez, o
    "La base … ya está al día." después, y la comprobación de salud debe pasar. Si el backend no
    arranca, el registro muestra "Faltan variables de entorno obligatorias: …" o el mensaje de
    `CORS_ORIGIN`, sin valores.
