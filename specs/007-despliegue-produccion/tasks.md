@@ -739,11 +739,12 @@ confirme; `/speckit-implement` no lo ejecuta.
   despliegue y del hosting (Vercel Hobby, Railway, costo $0, 2026-11-28), con enlace a la
   constitución v2.2.0, "Decisiones resueltas". Ya está aprobada; esta tarea solo la refleja en las
   herramientas del curso. **Atiende**: constitución, "Decisiones resueltas"; RN-S6-07.
-- [ ] T052 Desplegar según el `README.md` (T033): Railway (MySQL y backend con variables de R-03)
+- [X] T052 Desplegar según el `README.md` (T033): Railway (MySQL y backend con variables de R-03)
   y Vercel (Root `frontend` y `VITE_*`). Ajustar `CORS_ORIGIN` y volver a desplegar. Comprobar el
   quickstart 4.1. SC-003 queda como "no medido por otra persona", salvo que la autora indique lo
   contrario. **Atiende**: US3, SC-003, SC-004, SC-009.
-- [ ] T053 Prueba de compatibilidad con MySQL 8+ (R-06), **sin crear ni copiar archivos `.env` de
+  **Resultado (2026-11-28)**: backend en Railway con `/api/health` ok y frontend en Vercel conectado por HTTPS; recarga de `/clients` sin 404. Los comandos se configuraron en Settings porque Railway ignora `railway.json` (AU-13). Siguen pendientes en la matriz: `/clients/<id>`, `/models/` inexistente (MP-018 y MP-036). SC-003 queda "no medido por otra persona".
+- [X] T053 Prueba de compatibilidad con MySQL 8+ (R-06), **sin crear ni copiar archivos `.env` de
   producción**. `dotenv` no sobrescribe variables que ya existen, así que las de la sesión tienen
   prioridad sobre `backend/.env` y `database/.env`. En una ventana **nueva** de PowerShell, dentro de
   `backend/`, con los datos de la conexión pública de MySQL en Railway (pestaña *Connect*):
@@ -767,13 +768,16 @@ confirme; `/speckit-implement` no lo ejecuta.
   Después, cerrar la ventana. Si falla una consulta por `ONLY_FULL_GROUP_BY`, corregirla en el
   modelo con un commit `fix(...)` y volver a ejecutar la suite local. Registrar el resultado en
   `docs/auditoria-produccion.md`. **Atiende**: R-06, SC-008.
-- [ ] T054 Crear `database/.env.production`, ejecutar `npm run db:create-admin -- --env
+  **Resultado (2026-11-28)**: la autora decidió cubrir esta tarea con la verificación en producción: el dashboard, el reporte de accesos y el reporte de ingresos funcionan contra MySQL 8 de Railway (MP-011 a MP-014 y MP-026). La suite automática no se ejecutó contra MySQL 8.
+- [X] T054 Crear `database/.env.production`, ejecutar `npm run db:create-admin -- --env
   .env.production` en PowerShell y crear las tres cuentas de demostración desde la aplicación.
   Comprobar el quickstart 4.2. **Atiende**: US2, FR-020.
+  **Resultado (2026-11-28)**: administrador de producción creado con `db:create-admin`, que rechazó una contraseña débil; aviso aceptado con el responsable configurado; las tres cuentas de demostración creadas. Siguen pendientes en la matriz los rechazos de `Admin1234` (MP-003 y MP-004).
 - [ ] T055 Llenar `docs/matriz-pruebas.md` sobre la URL pública. Ejecutar `railway ssh` y después
   `npm run measure:access --prefix backend` para SC-005. Respaldar producción y restaurarlo en
   `gym_access_restore` para SC-006. Escribir el dictamen en `docs/auditoria-produccion.md`.
   **Atiende**: US5, US6-3, SC-005 a SC-007.
+  **Avance (2026-11-28)**: matriz con 19 casos aprobados, 17 pendientes y 1 no verificado; respaldo de producción (13 tablas, 36 filas) restaurado en `gym_access_restore` sin texto dañado (SC-006). Faltan el percentil 95 (SC-005), los casos pendientes y el dictamen.
 - [ ] T056 Registrar en la sección 5 de `quickstart.md` los resultados del recorrido, indicando con
   honestidad lo que no se pudo medir (por ejemplo SC-003 "no medido por otra persona" y US4-3 "no
   verificado en producción"). Guardar como evidencia de SC-009 las capturas del panel de facturación
