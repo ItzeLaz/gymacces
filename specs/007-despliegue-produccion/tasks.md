@@ -773,17 +773,23 @@ confirme; `/speckit-implement` no lo ejecuta.
   .env.production` en PowerShell y crear las tres cuentas de demostración desde la aplicación.
   Comprobar el quickstart 4.2. **Atiende**: US2, FR-020.
   **Resultado (2026-11-28)**: administrador de producción creado con `db:create-admin`, que rechazó una contraseña débil; aviso aceptado con el responsable configurado; las tres cuentas de demostración creadas. Siguen pendientes en la matriz los rechazos de `Admin1234` (MP-003 y MP-004).
-- [ ] T055 Llenar `docs/matriz-pruebas.md` sobre la URL pública. Ejecutar `railway ssh` y después
+- [X] T055 Llenar `docs/matriz-pruebas.md` sobre la URL pública. Ejecutar `railway ssh` y después
   `npm run measure:access --prefix backend` para SC-005. Respaldar producción y restaurarlo en
   `gym_access_restore` para SC-006. Escribir el dictamen en `docs/auditoria-produccion.md`.
   **Atiende**: US5, US6-3, SC-005 a SC-007.
-  **Avance (2026-11-28)**: matriz con 19 casos aprobados, 17 pendientes y 1 no verificado; respaldo de producción (13 tablas, 36 filas) restaurado en `gym_access_restore` sin texto dañado (SC-006). Faltan el percentil 95 (SC-005), los casos pendientes y el dictamen.
+  **Resultado (2026-11-28)**: matriz con 28 casos aprobados, 1 pendiente (MP-037, después de la
+  evaluación) y 8 no verificados en producción, sin defectos. Respaldo de producción (13 tablas, 36
+  filas) restaurado sin texto dañado (SC-006). SC-005 medido solo en local (percentil 95 de 32 ms).
+  Dictamen: "Apto con riesgos aceptados".
 - [ ] T056 Registrar en la sección 5 de `quickstart.md` los resultados del recorrido, indicando con
   honestidad lo que no se pudo medir (por ejemplo SC-003 "no medido por otra persona" y US4-3 "no
   verificado en producción"). Guardar como evidencia de SC-009 las capturas del panel de facturación
   de Vercel y de Railway con $0 y sin tarjeta registrada, sin datos personales visibles, y
   enlazarlas en la matriz. Grabar el video, completar `docs/paquete-entrega.md` y
   actualizar Notion y Jira (entregables fuera del código). **Atiende**: US6-4, SC-009, RN-S6-07.
+  **Avance (2026-11-28)**: resultados registrados en la sección 5 del quickstart y evidencia de SC-009
+  confirmada (Vercel Hobby sin cargos; Railway Trial sin método de pago ni cobros). Faltan el video,
+  `docs/paquete-entrega.md`, Notion y Jira.
 - [ ] T057 Cambiar el **Estado** de `spec.md` a "Implementada" y confirmar que no queda ninguna
   tarea `- [ ]`. **Atiende**: cierre.
 
