@@ -133,15 +133,28 @@ Recorrido en producción del 2026-11-28 (resultados reportados por la autora).
 | 4.4 Respaldo y restauración | Respaldo de producción (13 tablas, 36 filas) restaurado en `gym_access_restore` en local, sin texto dañado (SC-006) |
 | Seguridad | La conexión pública de MySQL de Railway se retiró después de crear el administrador y respaldar |
 
-**Pendiente o no medido**:
+**Resultados finales** (detalle en `docs/matriz-pruebas.md` y dictamen en
+`docs/auditoria-produccion.md`):
 
-- 4.3 Compatibilidad de la suite con MySQL 8+ (T053): no registrada todavía.
-- Recarga de rutas, `/models/` inexistente y migraciones repetidas (4.1, pasos 4 a 6): no
-  registrados todavía.
-- Cuentas de demostración (4.2, paso 5), matriz completa, percentil 95 en el servidor (SC-005) y
-  capturas de facturación (SC-009): pendientes.
+- Matriz: 28 casos aprobados, 1 pendiente (MP-037, desactivar las cuentas de demostración después
+  de la evaluación) y 8 no verificados en producción, sin defectos.
+- 4.1: recarga de `/clients` y `/privacy` sin 404, y `/models/no-existe.json` responde 404.
+- 4.2: las tres cuentas de demostración están creadas; `Admin1234` se rechaza al iniciar sesión y
+  en Usuarios.
+- 4.3: compatibilidad con MySQL 8+ verificada en producción con el dashboard y los reportes. La
+  suite automática no se ejecutó contra MySQL 8.
+- 4.4: membresías, pagos y exportación a PDF y CSV aprobados.
+- SC-009: Vercel Hobby sin cargos y Railway Trial sin método de pago ni historial de cobros.
+- Dictamen: **Apto con riesgos aceptados**.
+
+**No medido o no verificado**:
+
+- SC-005: percentil 95 medido solo en local (32 ms), no en el servidor.
 - US4-3 (migración fallida en el despliegue): no verificado en producción, cubierto por la prueba
   local.
+- MP-010, MP-018, MP-019, MP-021, MP-027 y MP-028: no verificados en producción, cubiertos por las
+  pruebas automáticas.
+- Migraciones repetidas (4.1, paso 6): no registradas.
 - SC-003: no medido por otra persona.
 - La conexión pública de MySQL se retiró: para volver a ejecutar `db:backup` o `db:create-admin`
   desde la computadora hay que habilitarla de nuevo temporalmente.
