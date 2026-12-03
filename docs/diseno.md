@@ -43,3 +43,19 @@ Sigue detenidamente estas especificaciones de UI/UX y arquitectura:
    - Ajusta el contenedor principal (main-content) con un margin-top: 110px para que el Navbar flotante no empape ni cubra los títulos de cada página.
 
 Ejecuta la refactorización en los archivos de React y CSS, y verifica que el proyecto compile sin errores.
+
+---
+
+## Actualización del 2 de diciembre de 2026: paleta rojo y negro (cambio CC-02)
+
+El acento naranja (#f05a24) de este rediseño se sustituyó por rojo, para que la app coincida con el sitio de Notion del proyecto (cambio CC-01). El fondo negro, la tipografía y la estructura no cambian. Variables actuales en `frontend/src/styles/global.css`:
+
+| Variable | Valor | Uso |
+|---|---|---|
+| `--accent` | `#dc2626` | Botones primarios, enlace activo, bordes de foco y gráficas. Texto blanco encima: 4.8:1 |
+| `--accent-hover` | `#b91c1c` | Botón primario al pasar el mouse |
+| `--accent-text` | `#f05252` | Texto en rojo sobre fondo oscuro: 5.6:1 sobre `--bg-dark` |
+| `--accent-glow`, `--accent-shadow`, `--accent-soft` | `rgba(220, 38, 38, 0.35 / 0.3 / 0.12)` | Brillos, sombras y fondos tenues |
+
+Las variables `--accent-orange*` se renombraron a `--accent*`. Los encabezados de las tablas del PDF de reportes (`frontend/src/utils/reportPdf.js`) también pasan a rojo. Los botones de acciones destructivas conservan su estilo de contorno rosado claro con fondo tenue, distinto del botón principal rojo sólido.
+

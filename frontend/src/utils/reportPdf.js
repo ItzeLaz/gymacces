@@ -10,7 +10,7 @@ import { csvDateTime } from './csv.js';
 const number = new Intl.NumberFormat('es-MX');
 const MARGIN = 40;
 const RESULT_LABELS = { autorizado: 'Autorizado', rechazado: 'Rechazado' };
-const HEAD_STYLE = { fillColor: [240, 90, 36], textColor: 255 };
+const HEAD_STYLE = { fillColor: [220, 38, 38], textColor: 255 };
 
 async function loadLibraries() {
   const [{ jsPDF }, { autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
