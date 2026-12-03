@@ -163,7 +163,7 @@ Como entrenador, quiero registrar rutinas de entrenamiento, para dar seguimiento
 
 **3.9 Rediseño de interfaz** (Sprint 4)
 Como usuario del sistema, quiero una interfaz oscura y consistente con un menú flotante, para navegar entre módulos con facilidad.
-- Criterio: tema "Dark Fitness Luxury" con acento #f05a24 (commit 865d359 y rama rediseno-v2 fusionada).
+- Criterio: tema "Dark Fitness Luxury" con acento #f05a24 (commit 865d359 y rama rediseno-v2 fusionada). Desde el 2 dic 2026 el acento es rojo #dc2626 (cambio CC-02, rama paleta-rojo-negro).
 - Listo · Est. 3 h / Reg. 3 h · 15 oct (est.)
 
 **3.10 Reservas de clases grupales** (Sprint 4) — NO crear: ya existe como GYM-1
@@ -222,8 +222,8 @@ Como director del proyecto, quiero que Jira refleje el avance real con el cronog
 
 **4.7 Sitio de Notion personalizado**
 Como docente, quiero el sitio de Notion del proyecto con logotipo, portada y colores de GymAccess, para identificarlo.
-- Criterio: el sitio tiene ícono, portada y colores negro y naranja (#f05a24).
-- Por hacer · Est. 2 h / Reg. 0 h · 23 nov
+- Criterio: el sitio tiene ícono, portada y colores rojo y negro, sin emojis en el contenido (cambio CC-01 del 2 dic 2026; antes negro y naranja #f05a24).
+- Listo (2 dic 2026) · Est. 2 h / Reg. 0 h · 23 nov
 
 ### PMI 5 - Cierre (Por hacer) · 0 h registradas de 5 h
 
