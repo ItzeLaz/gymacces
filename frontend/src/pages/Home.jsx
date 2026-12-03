@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import { getMenu, roleLabel } from '../components/Navbar.jsx';
+import { getMenu, roleLabel } from '../components/Sidebar.jsx';
 import Dashboard from './Dashboard.jsx';
 import ExpiringAlerts from '../components/ExpiringAlerts.jsx';
 
