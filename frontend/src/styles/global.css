@@ -1,58 +1,94 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
-/* Tema Dark Fitness Luxury: todos los colores salen de estas variables */
+/* GymAccess 2.0, tema Modern Dark SaaS: todos los colores salen de estas variables.
+   Los contrastes indicados son contra --bg-card (#222630) y --bg-elevated (#292e39). */
 :root {
   color-scheme: dark;
 
-  /* Paleta base */
-  --bg-dark: #0a0b0e;
-  --bg-card: rgba(255, 255, 255, 0.03);
-  --bg-elevated: #15171d;
-  --bg-panel: #0f1117;
+  /* Fondos, del más oscuro al más claro */
+  --bg-dark: #111318;
+  --bg-sidebar: #191c23;
+  --bg-card: #222630;
+  --bg-elevated: #292e39;
+  --bg-panel: var(--bg-sidebar);
+  --bg-input: var(--bg-sidebar);
+  --bg-hover: rgba(255, 255, 255, 0.04);
+
+  /* Acento rojo: solo como fondo (texto blanco encima: 4.8:1) o en elementos gráficos (3.1:1).
+     Nunca como texto: sobre las tarjetas da 3.1:1 */
   --accent: #dc2626;
   --accent-hover: #b91c1c;
-  --accent-glow: rgba(220, 38, 38, 0.35);
-  --accent-shadow: rgba(220, 38, 38, 0.3);
   --accent-soft: rgba(220, 38, 38, 0.12);
-  /* Rojo más claro para texto sobre fondo oscuro: 5.6:1 sobre --bg-dark y 5.2:1 sobre --bg-elevated */
-  --accent-text: #f05252;
-  --text-primary: #ffffff;
-  --text-secondary: #9ca3af;
-  /* Blanco sobre el rojo #dc2626 da 4.8:1 (cumple WCAG AA para texto normal) */
+  /* Rojo para texto y enlaces: 5.5:1 sobre --bg-card y 4.9:1 sobre --bg-elevated */
+  --accent-text: #f87171;
+  /* Anillo de foco: el rojo claro se distingue también sobre --bg-elevated (4.9:1) */
+  --focus-ring: var(--accent-text);
+
+  /* Texto: 13.8:1 y 5.9:1 sobre --bg-card */
+  --text-primary: #f3f4f6;
+  --text-secondary: #a1a1aa;
   --text-on-accent: #ffffff;
   --text-on-highlight: var(--bg-dark);
+  --highlight: #f3f4f6;
+
+  /* Bordes: el de los campos da 4.0:1 sobre --bg-card para que el control se distinga (mínimo 3:1) */
   --border-light: rgba(255, 255, 255, 0.08);
-  --border-input: #5b6070;
-  --navbar-bg: rgba(22, 24, 30, 0.75);
-  --highlight: #ffffff;
-  --shadow-card: 0 12px 25px rgba(0, 0, 0, 0.4);
-  --shadow-navbar: 0 10px 30px rgba(0, 0, 0, 0.5);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --border-input: #7c8394;
+
+  /* Sombras discretas, sin brillos de color */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.18);
+  --shadow-overlay: 0 16px 40px rgba(0, 0, 0, 0.5);
   --backdrop: rgba(0, 0, 0, 0.65);
 
-  /* Estados: conservan su color propio para no confundir "autorizado" con un error */
-  --color-success-bg: rgba(34, 197, 94, 0.15);
+  /* Menú superior (se reemplaza por el menú lateral en la fase 3) */
+  --navbar-bg: rgba(25, 28, 35, 0.92);
+  --shadow-navbar: 0 10px 30px rgba(0, 0, 0, 0.45);
+
+  /* Estados. Los colores base sirven para gráficas y bordes; para texto se usan siempre las
+     variantes -text, que superan 7:1 sobre las tarjetas y sobre su propio fondo tenue */
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+  --color-error: #ef4444;
+  --color-info: #3b82f6;
   --color-success-text: #86efac;
-  --color-error-bg: rgba(239, 68, 68, 0.15);
-  --color-error-text: #fca5a5;
-  --color-danger: #fca5a5;
-  --color-warning-bg: rgba(245, 158, 11, 0.15);
   --color-warning-text: #fcd34d;
-  --color-info-bg: rgba(59, 130, 246, 0.15);
+  --color-error-text: #fca5a5;
   --color-info-text: #93c5fd;
+  --color-success-bg: rgba(34, 197, 94, 0.15);
+  --color-warning-bg: rgba(245, 158, 11, 0.15);
+  --color-error-bg: rgba(239, 68, 68, 0.15);
+  --color-info-bg: rgba(59, 130, 246, 0.15);
+  --color-danger: var(--color-error-text);
   --color-inactive-bg: rgba(255, 255, 255, 0.08);
   --color-inactive-text: #d1d5db;
 
-  /* Espaciado y forma */
+  /* Espaciado */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
   --space-4: 1rem;
+  --space-5: 1.25rem;
   --space-6: 1.5rem;
-  --radius: 12px;
-  --radius-card: 20px;
+  --space-8: 2rem;
+
+  /* Forma: tarjetas 14 px, botones 8 px y campos 8 px */
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-btn: 8px;
+  --radius-input: 8px;
+  --radius-card: 14px;
   --radius-pill: 9999px;
+  --control-height: 2.5rem;
   --navbar-offset: 110px;
+
+  /* Tipografía */
   --font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-extrabold: 800;
 }
 
 * {
@@ -65,21 +101,39 @@ body {
   font-family: var(--font);
   font-size: 16px;
   line-height: 1.5;
+  font-weight: var(--weight-regular);
   color: var(--text-primary);
-  background: radial-gradient(circle at 50% 0%, rgba(220, 38, 38, 0.12) 0%, var(--bg-dark) 65%);
-  background-color: var(--bg-dark);
-  background-attachment: fixed;
+  background: var(--bg-dark);
+  -webkit-font-smoothing: antialiased;
 }
 
+/* Jerarquía: títulos 700-800, subtítulos 600, texto 400-500 */
 h1,
 h2,
 h3 {
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  margin: 0 0 var(--space-3);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+h1 {
+  font-size: 1.75rem;
+  font-weight: var(--weight-extrabold);
+}
+
+h2 {
+  font-size: 1.25rem;
+  font-weight: var(--weight-bold);
+}
+
+h3 {
+  font-size: 1.05rem;
+  font-weight: var(--weight-semibold);
 }
 
 a {
   color: var(--accent-text);
+  text-underline-offset: 0.15em;
 }
 
 a:hover {
@@ -87,7 +141,7 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -233,14 +287,18 @@ a:hover {
   }
 }
 
-/* Tarjetas y paneles */
+/* Tarjetas y paneles: superficie sólida, borde discreto y sombra suave, sin desenfoque */
 .card {
   background: var(--bg-card);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border-light);
   border-radius: var(--radius-card);
-  padding: 1.5rem;
+  box-shadow: var(--shadow-card);
+  padding: var(--space-6);
+}
+
+.card > h2:first-child,
+.card > h3:first-child {
+  margin-top: 0;
 }
 
 .card + .card,
@@ -255,17 +313,49 @@ section + .card {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-6);
 }
 
 .page-title h1 {
   margin: 0;
-  font-size: 1.85rem;
+  font-size: 1.75rem;
 }
 
 .page-title p {
-  margin: 0;
+  margin: var(--space-1) 0 0;
   color: var(--text-secondary);
+}
+
+/* Estados vacío y de carga: mismo aspecto en todas las pantallas; siempre llevan texto */
+.state-empty,
+.state-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-8) var(--space-6);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-card);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.state-loading::before {
+  content: '';
+  flex-shrink: 0;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--accent-text);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* Formularios */
@@ -283,26 +373,46 @@ section + .card {
 .field label {
   color: var(--text-secondary);
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 
 .field input,
 .field select,
 .field textarea {
-  padding: 0.6rem var(--space-3);
+  min-height: var(--control-height);
+  padding: 0.55rem var(--space-3);
   border: 1px solid var(--border-input);
-  border-radius: var(--radius);
-  background: rgba(255, 255, 255, 0.04);
+  border-radius: var(--radius-input);
+  background: var(--bg-input);
   color: var(--text-primary);
   font: inherit;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
+.field input::placeholder,
+.field textarea::placeholder {
+  color: var(--text-secondary);
+}
+
+.field input:hover,
+.field select:hover,
+.field textarea:hover {
+  border-color: var(--text-secondary);
+}
+
+/* El campo enfocado cambia de borde y lleva un anillo tenue, además del contorno de foco */
 .field input:focus,
 .field select:focus,
 .field textarea:focus {
-  border-color: var(--accent);
+  border-color: var(--focus-ring);
   box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.field input:disabled,
+.field select:disabled,
+.field textarea:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .field select option {
@@ -316,8 +426,9 @@ section + .card {
 }
 
 .field-error {
-  color: var(--color-danger);
+  color: var(--color-error-text);
   font-size: 0.875rem;
+  font-weight: var(--weight-medium);
 }
 
 .field-hint {
@@ -358,13 +469,14 @@ section + .card {
 }
 
 .tab {
+  margin-bottom: -1px;
   padding: 0.6rem 1.2rem;
   border: none;
   border-bottom: 2px solid transparent;
   background: none;
   color: var(--text-secondary);
   font: inherit;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   cursor: pointer;
 }
 
@@ -407,68 +519,107 @@ section + .card {
   background: var(--accent-soft);
 }
 
-/* Botones */
+/* Botones: esquinas de 8 px, sin brillo ni desplazamiento. El principal es rojo sólido */
 .btn {
-  display: inline-block;
-  padding: 0.65rem 1.5rem;
-  border: none;
-  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0.55rem 1.1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-btn);
   background: var(--accent);
   color: var(--text-on-accent);
   font: inherit;
-  font-weight: 600;
+  font-size: 0.9375rem;
+  font-weight: var(--weight-semibold);
   line-height: 1.2;
   text-decoration: none;
-  box-shadow: 0 4px 15px var(--accent-glow);
+  white-space: nowrap;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .btn:hover {
   background: var(--accent-hover);
   color: var(--text-on-accent);
-  transform: translateY(-2px);
 }
 
 .btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-  transform: none;
+}
+
+/* Botón compacto dentro de tarjetas y tablas (por ejemplo, "Ver datos" de las gráficas) */
+.btn-sm {
+  min-height: 2rem;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8125rem;
+}
+
+/* Ícono dentro de un botón: toma el color del texto */
+.btn-icon {
+  flex-shrink: 0;
+  width: 1.1em;
+  height: 1.1em;
 }
 
 /* Botón compacto del menú (Cerrar sesión) */
 .btn-pill {
-  padding: 0.5rem 1.15rem;
+  min-height: 2.25rem;
+  padding: 0.4rem 0.9rem;
   font-size: 0.875rem;
 }
 
+/* Secundario: contorno neutro, para acciones que no son la principal de la pantalla */
 .btn-secondary {
-  border: 1px solid var(--border-input);
+  border-color: var(--border-input);
   background: transparent;
   color: var(--text-primary);
-  box-shadow: none;
 }
 
 .btn-secondary:hover {
   border-color: var(--text-primary);
-  background: var(--border-light);
+  background: var(--bg-hover);
   color: var(--text-primary);
 }
 
-/* Acciones destructivas: contorno rosado claro y fondo tenue, para distinguirlas del botón principal rojo sólido */
+.btn-secondary:disabled:hover {
+  border-color: var(--border-input);
+  background: transparent;
+}
+
+/* Acciones que quitan o anulan algo (desactivar, anular, revocar, cancelar). Como el acento
+   también es rojo, se distinguen por forma: contorno, fondo transparente e ícono de "prohibido",
+   además de su texto. El ícono es decorativo: el lector de pantalla solo lee el texto */
 .btn-danger {
-  border: 1px solid var(--color-danger);
-  background: var(--color-error-bg);
-  color: var(--color-danger);
-  box-shadow: none;
+  border-color: var(--color-error-text);
+  background: transparent;
+  color: var(--color-error-text);
+}
+
+.btn-danger::before {
+  content: '';
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.25' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M5.6 5.6l12.8 12.8'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.25' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M5.6 5.6l12.8 12.8'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 .btn-danger:hover {
-  background: var(--color-danger);
-  color: var(--bg-dark);
+  border-color: var(--color-error-text);
+  background: var(--color-error-bg);
+  color: var(--color-error-text);
 }
 
-/* Tablas */
+.btn-danger:disabled:hover {
+  background: transparent;
+}
+
+/* Tablas: encabezado discreto, filas separadas por líneas finas y resaltado al pasar el cursor */
 .table {
   width: 100%;
   border-collapse: separate;
@@ -477,6 +628,7 @@ section + .card {
   background: var(--bg-card);
   border: 1px solid var(--border-light);
   border-radius: var(--radius-card);
+  font-size: 0.9375rem;
 }
 
 .table th,
@@ -484,6 +636,7 @@ section + .card {
   padding: var(--space-3) var(--space-4);
   border-bottom: 1px solid var(--border-light);
   text-align: left;
+  vertical-align: middle;
 }
 
 .table tbody tr:last-child td {
@@ -491,37 +644,64 @@ section + .card {
 }
 
 .table th {
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--bg-sidebar);
   color: var(--text-secondary);
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .table tbody tr {
-  transition: background 0.2s ease;
+  transition: background 0.15s ease;
 }
 
 .table tbody tr:hover {
-  background: var(--border-light);
+  background: var(--bg-hover);
+}
+
+/* Contenedor para que las tablas anchas se desplacen en horizontal en pantallas pequeñas */
+.table-wrap {
+  overflow-x: auto;
+  border-radius: var(--radius-card);
+}
+
+.table-wrap > .table {
+  min-width: 640px;
 }
 
 .pagination {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   margin-top: var(--space-4);
   color: var(--text-secondary);
+  font-size: 0.875rem;
 }
 
 /* Estados y mensajes: cada uno lleva texto, no solo color (FR-047) */
 .badge {
-  display: inline-block;
-  padding: 0.1rem var(--space-3);
-  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: var(--radius-sm);
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: var(--weight-semibold);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* Punto de color: refuerza el estado, pero el texto de la insignia es el que lo comunica */
+.badge::before {
+  content: '';
+  flex-shrink: 0;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .badge-activo,
@@ -569,29 +749,38 @@ section + .card {
   white-space: nowrap;
 }
 
+/* Mensajes: fondo tenue, franja lateral del color del estado y texto claro encima */
 .message {
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius);
   margin-bottom: var(--space-4);
   border: 1px solid transparent;
+  border-left-width: 4px;
+  font-weight: var(--weight-medium);
 }
 
 .message-success {
   background: var(--color-success-bg);
-  border-color: var(--color-success-text);
+  border-color: var(--color-success);
   color: var(--color-success-text);
 }
 
 .message-error {
   background: var(--color-error-bg);
-  border-color: var(--color-error-text);
+  border-color: var(--color-error);
   color: var(--color-error-text);
 }
 
 .message-warning {
   background: var(--color-warning-bg);
-  border-color: var(--color-warning-text);
+  border-color: var(--color-warning);
   color: var(--color-warning-text);
+}
+
+.message-info {
+  background: var(--color-info-bg);
+  border-color: var(--color-info);
+  color: var(--color-info-text);
 }
 
 .details-list {
@@ -623,16 +812,29 @@ section + .card {
   place-items: center;
   padding: var(--space-4);
   background: var(--backdrop);
-  backdrop-filter: blur(4px);
 }
 
 .dialog {
-  max-width: 420px;
+  width: 100%;
+  max-width: 440px;
   background: var(--bg-elevated);
-  border: 1px solid var(--border-light);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-card);
   padding: var(--space-6);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-overlay);
+}
+
+.dialog h2 {
+  margin-top: 0;
+}
+
+.dialog p {
+  color: var(--text-secondary);
+}
+
+.dialog .actions {
+  justify-content: flex-end;
+  margin-top: var(--space-6);
 }
 
 /* Inicio de sesión: pantalla dividida 50/50 entre presentación y formulario */
@@ -694,8 +896,6 @@ section + .card {
   max-width: 340px;
   padding: 1.5rem;
   background: var(--bg-card);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border-light);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
@@ -851,7 +1051,6 @@ section + .card {
   margin-top: var(--space-2);
   padding: 0.85rem 1.5rem;
   font-size: 1rem;
-  box-shadow: 0 4px 15px var(--accent-shadow);
 }
 
 .login-support {
@@ -944,23 +1143,35 @@ section + .card {
   margin: var(--space-4) 0;
 }
 
+/* Indicadores y gráficas: misma superficie que .card. Al pasar el cursor solo se aclara el borde;
+   no se mueven ni brillan */
 .stat-card,
 .bar-chart {
   background: var(--bg-card);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border-light);
   border-radius: var(--radius-card);
-  padding: 1.5rem;
-  transition: all 0.3s ease;
+  box-shadow: var(--shadow-card);
+  padding: var(--space-5) var(--space-6);
+  transition: border-color 0.15s ease;
 }
 
-/* Elevación al pasar el cursor solo en tarjetas de consulta; los paneles con formularios no se mueven */
+.stat-card {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Franja roja superior: detalle de marca, no transmite información */
+.stat-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--accent);
+}
+
 .stat-card:hover,
 .bar-chart:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-card);
-  border-color: var(--accent-glow);
+  border-color: var(--border-strong);
 }
 
 .stat-title {
@@ -1021,16 +1232,21 @@ section + .card {
   font-size: 0.75rem;
 }
 
+/* En pantallas táctiles los controles crecen a 44 px de alto para tocarlos con comodidad */
+@media (max-width: 768px), (pointer: coarse) {
+  :root {
+    --control-height: 2.75rem;
+  }
+}
+
 /* Sin animaciones para quien pide movimiento reducido */
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
   }
 
-  .btn:hover,
-  .stat-card:hover,
-  .bar-chart:hover {
-    transform: none;
+  .state-loading::before {
+    animation: none;
   }
 
   .login-showcase-scanline {
@@ -1060,7 +1276,7 @@ section + .card {
   gap: var(--space-2);
   padding: var(--space-2) var(--space-4);
   border: 1px solid var(--border-light);
-  border-radius: 8px;
+  border-radius: var(--radius);
 }
 
 @media (max-width: 480px) {
@@ -1094,7 +1310,7 @@ section + .card {
   gap: 2px;
   padding: var(--space-2) var(--space-4);
   border: 1px solid var(--border-light);
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: var(--bg-card);
   color: var(--text-primary);
   text-decoration: none;
@@ -1128,8 +1344,8 @@ section + .card {
 }
 
 .badge-en-curso {
-  background: rgba(34, 197, 94, 0.15);
-  color: #4ade80;
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
 }
 
 @media (max-width: 480px) {
@@ -1178,7 +1394,7 @@ section + .card {
   margin: var(--space-4) 0;
   padding: var(--space-4);
   border: 1px solid var(--border-light);
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   background: var(--bg-card);
 }
 

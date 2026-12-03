@@ -22,7 +22,7 @@ export default function BarChart({ title, data, format = (valor) => String(valor
     <figure className="bar-chart">
       <figcaption>
         <span>{title}</span>
-        <button type="button" className="btn btn-secondary" onClick={() => setShowTable((value) => !value)}>
+        <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowTable((value) => !value)}>
           {showTable ? 'Ocultar datos' : 'Ver datos'}
         </button>
       </figcaption>
