@@ -32,37 +32,39 @@ const HISTORY_STATES = { vigente: 'Vigente', reemplazado: 'Reemplazado', revocad
 
 // Historial completo del cliente, del más reciente al más antiguo (US6-2, solo administrador)
 function ConsentHistory({ filas }) {
-  if (filas.length === 0) return <p role="status">Sin consentimientos registrados.</p>;
+  if (filas.length === 0) return <p className="state-empty" role="status">Sin consentimientos registrados.</p>;
   return (
-    <table className="table">
-      <caption>Historial de consentimientos</caption>
-      <thead>
-        <tr>
-          <th scope="col">Tipo</th>
-          <th scope="col">Versión</th>
-          <th scope="col">Estado</th>
-          <th scope="col">Aceptado el</th>
-          <th scope="col">Registrado por</th>
-          <th scope="col">Revocado el</th>
-          <th scope="col">Revocado por</th>
-          <th scope="col">Motivo</th>
-        </tr>
-      </thead>
-      <tbody>
-        {filas.map((fila) => (
-          <tr key={fila.id_consentimiento}>
-            <td>{TYPE_LABELS[fila.tipo] ?? fila.tipo}</td>
-            <td>{fila.version === 'previa' ? 'Previa al aviso' : fila.version}</td>
-            <td>{HISTORY_STATES[fila.estado] ?? fila.estado}</td>
-            <td>{formatDateTime(fila.aceptado_en)}</td>
-            <td>{fila.registrado_por?.nombre ?? '—'}</td>
-            <td>{formatDateTime(fila.revocado_en)}</td>
-            <td>{fila.revocado_por?.nombre ?? '—'}</td>
-            <td>{fila.motivo_revocacion ?? '—'}</td>
+    <div className="table-wrap">
+      <table className="table">
+        <caption>Historial de consentimientos</caption>
+        <thead>
+          <tr>
+            <th scope="col">Tipo</th>
+            <th scope="col">Versión</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Aceptado el</th>
+            <th scope="col">Registrado por</th>
+            <th scope="col">Revocado el</th>
+            <th scope="col">Revocado por</th>
+            <th scope="col">Motivo</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {filas.map((fila) => (
+            <tr key={fila.id_consentimiento}>
+              <td>{TYPE_LABELS[fila.tipo] ?? fila.tipo}</td>
+              <td>{fila.version === 'previa' ? 'Previa al aviso' : fila.version}</td>
+              <td>{HISTORY_STATES[fila.estado] ?? fila.estado}</td>
+              <td>{formatDateTime(fila.aceptado_en)}</td>
+              <td>{fila.registrado_por?.nombre ?? '—'}</td>
+              <td>{formatDateTime(fila.revocado_en)}</td>
+              <td>{fila.revocado_por?.nombre ?? '—'}</td>
+              <td>{fila.motivo_revocacion ?? '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

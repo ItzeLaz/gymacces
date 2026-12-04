@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import Message from '../components/Message.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
+import { initials } from '../components/Sidebar.jsx';
 import MembershipsSection from '../components/MembershipsSection.jsx';
 import PaymentsSection from '../components/PaymentsSection.jsx';
 import FaceSection from '../components/FaceSection.jsx';
@@ -68,14 +69,24 @@ export default function ClientDetail() {
   };
 
   return (
-    <section className="card">
+    <section className="detail-page">
+      <p className="back-link">
+        <Link to="/clients">← Volver al listado</Link>
+      </p>
       <Message type={message.type}>{message.text}</Message>
       {client && (
         <>
-          <div className="page-title">
-            <h1>
-              {client.nombre} {client.apellido}
-            </h1>
+          {/* Encabezado: iniciales, nombre, estado y acciones */}
+          <div className="card detail-header">
+            <span className="avatar avatar-lg" aria-hidden="true">
+              {initials(`${client.nombre} ${client.apellido}`)}
+            </span>
+            <div className="detail-header-text">
+              <h1>
+                {client.nombre} {client.apellido}
+              </h1>
+              <StatusBadge estado={client.estado} />
+            </div>
             {canWrite && (
               <div className="actions">
                 <Link to={`/clients/${id}/edit`} className="btn">
@@ -91,49 +102,52 @@ export default function ClientDetail() {
               </div>
             )}
           </div>
-          <dl className="details-list">
-            {Object.entries(LABELS)
-              .filter(([key]) => key in client)
-              .map(([key, label]) => (
-                <div key={key} style={{ display: 'contents' }}>
-                  <dt>{label}</dt>
-                  <dd>
-                    {key === 'estado' ? (
-                      <StatusBadge estado={client.estado} />
-                    ) : key === 'fecha_registro' ? (
-                      formatDate(client.fecha_registro)
-                    ) : (
-                      client[key] ?? '—'
-                    )}
-                  </dd>
-                </div>
-              ))}
-          </dl>
 
-          <MembershipsSection
-            clientId={id}
-            rol={user.rol}
-            clientActive={client.estado === 'activo'}
-            refreshKey={refreshKey}
-            onChange={refresh}
-          />
-          {canWrite && <PaymentsSection clientId={id} rol={user.rol} refreshKey={refreshKey} onChange={refresh} />}
-          {canWrite && (
-            <FaceSection key={`face-${refreshKey}`} clientId={id} clientActive={client.estado === 'activo'} />
-          )}
-          {canWrite && (
-            <ConsentSection
+          <section className="card" aria-labelledby="client-data-title">
+            <h2 id="client-data-title">Datos personales y de contacto</h2>
+            <dl className="details-list">
+              {Object.entries(LABELS)
+                .filter(([key]) => key in client)
+                .map(([key, label]) => (
+                  <div key={key} style={{ display: 'contents' }}>
+                    <dt>{label}</dt>
+                    <dd>
+                      {key === 'estado' ? (
+                        <StatusBadge estado={client.estado} />
+                      ) : key === 'fecha_registro' ? (
+                        formatDate(client.fecha_registro)
+                      ) : (
+                        client[key] ?? '—'
+                      )}
+                    </dd>
+                  </div>
+                ))}
+            </dl>
+          </section>
+
+          <div className="detail-sections">
+            <MembershipsSection
               clientId={id}
-              consentimientos={client.consentimientos}
-              isAdmin={user.rol === 'administrador'}
-              onChange={onConsentChange}
+              rol={user.rol}
+              clientActive={client.estado === 'activo'}
+              refreshKey={refreshKey}
+              onChange={refresh}
             />
-          )}
+            {canWrite && <PaymentsSection clientId={id} rol={user.rol} refreshKey={refreshKey} onChange={refresh} />}
+            {canWrite && (
+              <FaceSection key={`face-${refreshKey}`} clientId={id} clientActive={client.estado === 'activo'} />
+            )}
+            {canWrite && (
+              <ConsentSection
+                clientId={id}
+                consentimientos={client.consentimientos}
+                isAdmin={user.rol === 'administrador'}
+                onChange={onConsentChange}
+              />
+            )}
+          </div>
         </>
       )}
-      <p>
-        <Link to="/clients">Volver al listado</Link>
-      </p>
 
       <ConfirmDialog
         open={confirming}

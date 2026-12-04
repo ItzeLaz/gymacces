@@ -6,7 +6,7 @@ import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import Message from '../components/Message.jsx';
 import Pagination from '../components/Pagination.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
-import { roleLabel } from '../components/Sidebar.jsx';
+import { initials, roleLabel } from '../components/Sidebar.jsx';
 
 const LIMIT = 20;
 
@@ -64,7 +64,10 @@ export default function Users() {
   return (
     <section>
       <div className="page-title">
-        <h1>Usuarios</h1>
+        <div>
+          <h1>Usuarios</h1>
+          <p>Cuentas del personal y de los clientes, con su rol y su estado.</p>
+        </div>
         <Link to="/users/new" className="btn">
           Nuevo usuario
         </Link>
@@ -72,7 +75,7 @@ export default function Users() {
 
       <Message type={message.type}>{message.text}</Message>
 
-      <div className="filters">
+      <div className="filters filters-card">
         <div className="field">
           <label htmlFor="search">Buscar</label>
           <input
@@ -104,47 +107,56 @@ export default function Users() {
       </div>
 
       {loading ? (
-        <p>Cargando usuarios…</p>
+        <p className="state-loading">Cargando usuarios…</p>
       ) : users.length === 0 ? (
-        <p>No se encontraron usuarios.</p>
+        <p className="state-empty">No se encontraron usuarios.</p>
       ) : (
-        <table className="table">
-          <thead>
-            <tr>
-              <th scope="col">Nombre</th>
-              <th scope="col">Correo</th>
-              <th scope="col">Rol</th>
-              <th scope="col">Estado</th>
-              <th scope="col">Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            {users.map((user) => (
-              <tr key={user.id_usuario}>
-                <td>{user.nombre}</td>
-                <td>{user.correo}</td>
-                <td>{roleLabel(user.rol)}</td>
-                <td>
-                  <StatusBadge estado={user.estado} />
-                </td>
-                <td className="actions">
-                  <Link to={`/users/${user.id_usuario}`} className="btn btn-secondary">
-                    Editar
-                  </Link>
-                  {user.id_usuario !== currentUser.id_usuario && (
-                    <button
-                      type="button"
-                      className={user.estado === 'activo' ? 'btn btn-danger' : 'btn'}
-                      onClick={() => setPending(user)}
-                    >
-                      {user.estado === 'activo' ? 'Desactivar' : 'Activar'}
-                    </button>
-                  )}
-                </td>
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th scope="col">Nombre</th>
+                <th scope="col">Correo</th>
+                <th scope="col">Rol</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Acciones</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {users.map((user) => (
+                <tr key={user.id_usuario}>
+                  <td>
+                    <span className="cell-person">
+                      <span className="avatar avatar-sm" aria-hidden="true">
+                        {initials(user.nombre)}
+                      </span>
+                      {user.nombre}
+                    </span>
+                  </td>
+                  <td>{user.correo}</td>
+                  <td>{roleLabel(user.rol)}</td>
+                  <td>
+                    <StatusBadge estado={user.estado} />
+                  </td>
+                  <td className="actions">
+                    <Link to={`/users/${user.id_usuario}`} className="btn btn-secondary">
+                      Editar
+                    </Link>
+                    {user.id_usuario !== currentUser.id_usuario && (
+                      <button
+                        type="button"
+                        className={user.estado === 'activo' ? 'btn btn-danger' : 'btn'}
+                        onClick={() => setPending(user)}
+                      >
+                        {user.estado === 'activo' ? 'Desactivar' : 'Activar'}
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
       <Pagination page={page} limit={LIMIT} total={total} onChange={setPage} />

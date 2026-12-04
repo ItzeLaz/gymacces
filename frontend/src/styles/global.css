@@ -1563,6 +1563,10 @@ section + .card {
   margin-top: var(--space-8);
 }
 
+.dashboard-panels > * {
+  min-width: 0;
+}
+
 .dashboard-panels .card + .card,
 .dashboard-recent {
   margin-top: 0;
@@ -1637,6 +1641,182 @@ section + .card {
 
   .stat-grid-main .stat-value {
     font-size: 1.85rem;
+  }
+}
+
+/* Módulos administrativos (fase 5) */
+
+/* Acciones dentro de una celda: la celda sigue siendo celda de tabla y los botones van en fila */
+.table td.actions {
+  display: table-cell;
+  white-space: nowrap;
+}
+
+.table td.actions > * + * {
+  margin-left: var(--space-2);
+}
+
+/* Botones dentro de tablas: compactos para no agrandar las filas */
+.table .btn {
+  min-height: 2.1rem;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.875rem;
+}
+
+/* Persona en una celda: iniciales decorativas y el nombre en texto */
+.cell-person {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.avatar-sm {
+  width: 2rem;
+  height: 2rem;
+  font-size: 0.75rem;
+}
+
+.avatar-lg {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  font-size: 1.15rem;
+}
+
+/* Total destacado junto al título (pagos, adeudos, perfil) */
+.page-summary .money {
+  color: var(--text-primary);
+  font-size: 1.2rem;
+  font-weight: var(--weight-extrabold);
+}
+
+/* Detalle (cliente y perfil): encabezado y una tarjeta por sección */
+.detail-page > .card + .card,
+.detail-page > .card + .detail-sections,
+.detail-page > .page-title + .card {
+  margin-top: var(--space-4);
+}
+
+.back-link {
+  margin: 0 0 var(--space-4);
+  font-size: 0.9rem;
+}
+
+.back-link a {
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.back-link a:hover {
+  color: var(--text-primary);
+}
+
+.detail-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.detail-header-text {
+  display: grid;
+  flex: 1;
+  justify-items: start;
+  gap: var(--space-2);
+  min-width: 12rem;
+}
+
+.detail-header-text h1 {
+  margin: 0;
+}
+
+.detail-sections {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+/* Cada sección del detalle (membresías, pagos, rostro, consentimientos, accesos) es una tarjeta */
+.detail-sections > section {
+  /* Sin min-width: 0, una tabla ancha agranda la tarjeta y toda la página en celular */
+  min-width: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-6);
+}
+
+.detail-sections > section > h2:first-child,
+.card > .page-title:first-child h2,
+.detail-sections .page-title h2 {
+  margin: 0;
+}
+
+.detail-sections .page-title,
+.card > .page-title:first-child {
+  margin-bottom: var(--space-4);
+}
+
+.details-list dd {
+  overflow-wrap: anywhere;
+}
+
+/* Formularios: las acciones quedan al pie, separadas por una línea */
+.form > .actions:last-child {
+  margin-top: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-light);
+}
+
+.card > h1:first-child {
+  margin-top: 0;
+}
+
+/* Página de formulario: la tarjeta se ajusta al ancho del formulario en lugar de estirarse */
+section.card:has(> form.form),
+section.card:has(> .form) {
+  max-width: 640px;
+}
+
+section.card:has(> .form) > .form {
+  max-width: none;
+}
+
+/* Filtros en pantallas angostas: cada campo ocupa el ancho disponible */
+@media (max-width: 600px) {
+  .filters .field {
+    flex: 1 1 9rem;
+  }
+
+  .filters .field input,
+  .filters .field select {
+    width: 100%;
+  }
+}
+
+/* Tablas desplazables en pantallas angostas: el texto de cada celda queda en una línea */
+@media (max-width: 768px) {
+  .table-wrap .table th,
+  .table-wrap .table td {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 600px) {
+  .details-list {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .details-list dd {
+    margin-bottom: var(--space-3);
+  }
+
+  .detail-sections > section,
+  .card {
+    padding: var(--space-4);
   }
 }
 

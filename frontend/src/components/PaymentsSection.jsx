@@ -52,52 +52,54 @@ export default function PaymentsSection({ clientId, rol, refreshKey, onChange })
       <Message type={message.type}>{message.text}</Message>
 
       {!data ? (
-        <p>Cargando pagos…</p>
+        <p className="state-loading">Cargando pagos…</p>
       ) : (
         <>
           <p>
             <strong>Adeudo total:</strong> <Money value={data.adeudo} />
           </p>
           {data.pagos.length === 0 ? (
-            <p role="status">El cliente no tiene pagos registrados.</p>
+            <p className="state-empty" role="status">El cliente no tiene pagos registrados.</p>
           ) : (
-            <table className="table">
-              <thead>
-                <tr>
-                  <th scope="col">Fecha</th>
-                  <th scope="col">Monto</th>
-                  <th scope="col">Método</th>
-                  <th scope="col">Estado</th>
-                  <th scope="col">Registró</th>
-                  {isAdmin && <th scope="col">Acciones</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {data.pagos.map((pago) => (
-                  <tr key={pago.id_pago}>
-                    <td>{formatDateTime(pago.fecha_pago)}</td>
-                    <td>
-                      <Money value={pago.monto} />
-                    </td>
-                    <td>{METHOD_LABELS[pago.metodo_pago] ?? pago.metodo_pago}</td>
-                    <td>
-                      <StatusBadge estado={pago.estado} />
-                      {pago.motivo_anulacion && <div className="field-hint">{pago.motivo_anulacion}</div>}
-                    </td>
-                    <td>{pago.registrado_por?.nombre ?? '—'}</td>
-                    {isAdmin && (
-                      <td>
-                        {pago.estado === 'pagado' && (
-                          <button type="button" className="btn btn-danger" onClick={() => setPending(pago)}>
-                            Anular
-                          </button>
-                        )}
-                      </td>
-                    )}
+            <div className="table-wrap">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th scope="col">Fecha</th>
+                    <th scope="col">Monto</th>
+                    <th scope="col">Método</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col">Registró</th>
+                    {isAdmin && <th scope="col">Acciones</th>}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {data.pagos.map((pago) => (
+                    <tr key={pago.id_pago}>
+                      <td>{formatDateTime(pago.fecha_pago)}</td>
+                      <td>
+                        <Money value={pago.monto} />
+                      </td>
+                      <td>{METHOD_LABELS[pago.metodo_pago] ?? pago.metodo_pago}</td>
+                      <td>
+                        <StatusBadge estado={pago.estado} />
+                        {pago.motivo_anulacion && <div className="field-hint">{pago.motivo_anulacion}</div>}
+                      </td>
+                      <td>{pago.registrado_por?.nombre ?? '—'}</td>
+                      {isAdmin && (
+                        <td>
+                          {pago.estado === 'pagado' && (
+                            <button type="button" className="btn btn-danger" onClick={() => setPending(pago)}>
+                              Anular
+                            </button>
+                          )}
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </>
       )}

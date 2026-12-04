@@ -51,70 +51,76 @@ export default function Classes() {
   return (
     <section>
       <div className="page-title">
-        <h1>Clases</h1>
+        <div>
+          <h1>Clases</h1>
+          <p>
+            Horario semanal de clases grupales. Para reservar lugares, abre el <Link to="/schedule">Horario</Link>.
+          </p>
+        </div>
         <Link to="/classes/new" className="btn">
           Nueva clase
         </Link>
       </div>
-      <p className="field-hint">
-        Horario semanal de clases grupales. Para reservar lugares, abre el <Link to="/schedule">Horario</Link>.
-      </p>
 
-      <div className="field">
-        <label htmlFor="filtro-estado">Estado</label>
-        <select id="filtro-estado" value={estado} onChange={(event) => setEstado(event.target.value)}>
-          <option value="">Todas</option>
-          <option value="activa">Activas</option>
-          <option value="inactiva">Inactivas</option>
-        </select>
+      <div className="filters filters-card">
+        <div className="field">
+          <label htmlFor="filtro-estado">Estado</label>
+          <select id="filtro-estado" value={estado} onChange={(event) => setEstado(event.target.value)}>
+            <option value="">Todas</option>
+            <option value="activa">Activas</option>
+            <option value="inactiva">Inactivas</option>
+          </select>
+        </div>
       </div>
 
       <Message type={message.type}>{message.text}</Message>
 
       {loading ? (
-        <p>Cargando clases…</p>
+        <p className="state-loading">Cargando clases…</p>
       ) : classes.length === 0 ? (
-        <p role="status">Todavía no hay clases registradas.</p>
+        <p className="state-empty" role="status">Todavía no hay clases registradas.</p>
       ) : (
-        <table className="table">
-          <thead>
-            <tr>
-              <th scope="col">Día</th>
-              <th scope="col">Horario</th>
-              <th scope="col">Clase</th>
-              <th scope="col">Instructor</th>
-              <th scope="col">Cupo</th>
-              <th scope="col">Estado</th>
-              <th scope="col">Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            {classes.map((clase) => (
-              <tr key={clase.id_clase}>
-                <td>{dayName(clase.dia_semana)}</td>
-                <td>
-                  {clase.hora_inicio}–{clase.hora_fin}
-                </td>
-                <td>{clase.nombre}</td>
-                <td>{clase.instructor.nombre}</td>
-                <td>{clase.cupo_maximo} lugares</td>
-                <td>
-                  <StatusBadge estado={clase.estado} />
-                </td>
-                <td className="actions">
-                  <Link to={`/classes/${clase.id_clase}`} className="btn btn-secondary">
-                    Editar
-                  </Link>
-                  {clase.estado === 'activa' && (
-                    <button type="button" className="btn btn-secondary" onClick={() => setPending(clase)}>
-                      Desactivar
-                    </button>
-                  )}
-                </td>
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th scope="col">Día</th>
+                <th scope="col">Horario</th>
+                <th scope="col">Clase</th>
+                <th scope="col">Instructor</th>
+                <th scope="col">Cupo</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Acciones</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {classes.map((clase) => (
+                <tr key={clase.id_clase}>
+                  <td>{dayName(clase.dia_semana)}</td>
+                  <td>
+                    {clase.hora_inicio}–{clase.hora_fin}
+                  </td>
+                  <td>{clase.nombre}</td>
+                  <td>{clase.instructor.nombre}</td>
+                  <td>{clase.cupo_maximo} lugares</td>
+                  <td>
+                    <StatusBadge estado={clase.estado} />
+                  </td>
+                  <td className="actions">
+                    <Link to={`/classes/${clase.id_clase}`} className="btn btn-secondary">
+                      Editar
+                    </Link>
+                    {clase.estado === 'activa' && (
+                      <button type="button" className="btn btn-secondary" onClick={() => setPending(clase)}>
+                        Desactivar
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
       <ConfirmDialog

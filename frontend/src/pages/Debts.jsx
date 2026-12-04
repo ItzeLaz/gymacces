@@ -47,17 +47,19 @@ export default function Debts() {
   return (
     <section>
       <div className="page-title">
-        <h1>Adeudos</h1>
-        <p>
-          Total adeudado: <Money value={meta.total_adeudo} />
-        </p>
+        <div>
+          <h1>Adeudos</h1>
+          <p className="page-summary">
+            Total adeudado: <Money value={meta.total_adeudo} />
+          </p>
+        </div>
         <Link to="/payments" className="btn btn-secondary">
           Volver a pagos
         </Link>
       </div>
       <Message type="error">{error}</Message>
 
-      <div className="filters">
+      <div className="filters filters-card">
         <div className="field">
           <label htmlFor="debt-search">Buscar cliente</label>
           <input
@@ -71,42 +73,44 @@ export default function Debts() {
       </div>
 
       {loading ? (
-        <p>Cargando adeudos…</p>
+        <p className="state-loading">Cargando adeudos…</p>
       ) : debtors.length === 0 ? (
-        <p role="status">No hay clientes con adeudo.</p>
+        <p className="state-empty" role="status">No hay clientes con adeudo.</p>
       ) : (
-        <table className="table">
-          <thead>
-            <tr>
-              <th scope="col">Cliente</th>
-              <th scope="col">Adeudo</th>
-              <th scope="col">Detalle por membresía</th>
-            </tr>
-          </thead>
-          <tbody>
-            {debtors.map((deudor) => (
-              <tr key={deudor.id_cliente}>
-                <td>
-                  <Link to={`/clients/${deudor.id_cliente}`}>
-                    {deudor.nombre} {deudor.apellido}
-                  </Link>
-                </td>
-                <td>
-                  <Money value={deudor.adeudo} />
-                </td>
-                <td>
-                  <ul className="plain-list">
-                    {deudor.membresias.map((membresia) => (
-                      <li key={membresia.id_membresia}>
-                        {membresia.tipo}: <Money value={membresia.saldo} />
-                      </li>
-                    ))}
-                  </ul>
-                </td>
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th scope="col">Cliente</th>
+                <th scope="col">Adeudo</th>
+                <th scope="col">Detalle por membresía</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {debtors.map((deudor) => (
+                <tr key={deudor.id_cliente}>
+                  <td>
+                    <Link to={`/clients/${deudor.id_cliente}`}>
+                      {deudor.nombre} {deudor.apellido}
+                    </Link>
+                  </td>
+                  <td>
+                    <Money value={deudor.adeudo} />
+                  </td>
+                  <td>
+                    <ul className="plain-list">
+                      {deudor.membresias.map((membresia) => (
+                        <li key={membresia.id_membresia}>
+                          {membresia.tipo}: <Money value={membresia.saldo} />
+                        </li>
+                      ))}
+                    </ul>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
       <Pagination page={page} limit={LIMIT} total={meta.total} onChange={setPage} />

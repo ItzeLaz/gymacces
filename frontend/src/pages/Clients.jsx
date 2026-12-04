@@ -75,7 +75,10 @@ export default function Clients() {
   return (
     <section>
       <div className="page-title">
-        <h1>Clientes</h1>
+        <div>
+          <h1>Clientes</h1>
+          <p>Socios del gimnasio, su estado y su membresía actual.</p>
+        </div>
         {canWrite && (
           <Link to="/clients/new" className="btn">
             Nuevo cliente
@@ -85,7 +88,7 @@ export default function Clients() {
 
       <Message type="error">{error}</Message>
 
-      <div className="filters">
+      <div className="filters filters-card">
         <div className="field">
           <label htmlFor="client-search">Buscar</label>
           <input
@@ -130,44 +133,46 @@ export default function Clients() {
       </div>
 
       {loading ? (
-        <p>Cargando clientes…</p>
+        <p className="state-loading">Cargando clientes…</p>
       ) : clients.length === 0 ? (
-        <p role="status">No se encontraron clientes con esa búsqueda.</p>
+        <p className="state-empty" role="status">No se encontraron clientes con esa búsqueda.</p>
       ) : (
-        <table className="table">
-          <thead>
-            <tr>
-              {visibleColumns.map((column) => (
-                <th key={column.key} scope="col">
-                  {column.label}
-                </th>
-              ))}
-              <th scope="col">Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            {clients.map((client) => (
-              <tr key={client.id_cliente}>
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
                 {visibleColumns.map((column) => (
-                  <td key={column.key}>
-                    {column.key === 'estado' ? (
-                      <StatusBadge estado={client.estado} />
-                    ) : column.key === 'membresia_actual' ? (
-                      <MembershipCell membresia={client.membresia_actual} />
-                    ) : (
-                      client[column.key] ?? '—'
-                    )}
-                  </td>
+                  <th key={column.key} scope="col">
+                    {column.label}
+                  </th>
                 ))}
-                <td>
-                  <Link to={`/clients/${client.id_cliente}`} className="btn btn-secondary">
-                    Ver
-                  </Link>
-                </td>
+                <th scope="col">Acciones</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {clients.map((client) => (
+                <tr key={client.id_cliente}>
+                  {visibleColumns.map((column) => (
+                    <td key={column.key}>
+                      {column.key === 'estado' ? (
+                        <StatusBadge estado={client.estado} />
+                      ) : column.key === 'membresia_actual' ? (
+                        <MembershipCell membresia={client.membresia_actual} />
+                      ) : (
+                        client[column.key] ?? '—'
+                      )}
+                    </td>
+                  ))}
+                  <td>
+                    <Link to={`/clients/${client.id_cliente}`} className="btn btn-secondary">
+                      Ver
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
       <Pagination page={page} limit={LIMIT} total={total} onChange={setPage} />

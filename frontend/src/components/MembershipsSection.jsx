@@ -82,71 +82,73 @@ export default function MembershipsSection({ clientId, rol, clientActive, refres
       <Message type={message.type}>{message.text}</Message>
 
       {!data ? (
-        <p>Cargando membresías…</p>
+        <p className="state-loading">Cargando membresías…</p>
       ) : !actual ? (
-        <p role="status">El cliente no tiene membresías.</p>
+        <p className="state-empty" role="status">El cliente no tiene membresías.</p>
       ) : (
         <>
           <p>
             <strong>Actual:</strong> {actual.tipo.nombre} · <StatusBadge estado={membershipBadge(actual)} /> ·{' '}
             {formatDay(actual.fecha_inicio)} al {formatDay(actual.fecha_fin)}
           </p>
-          <table className="table">
-            <thead>
-              <tr>
-                <th scope="col">Tipo</th>
-                <th scope="col">Periodo</th>
-                <th scope="col">Estado</th>
-                {showMoney && <th scope="col">Monto</th>}
-                {showMoney && <th scope="col">Saldo</th>}
-                {isAdmin && <th scope="col">Acciones</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {data.historial.map((membresia) => (
-                <tr key={membresia.id_membresia} className={membresia.por_vencer ? 'row-warning' : undefined}>
-                  <td>{membresia.tipo.nombre}</td>
-                  <td>
-                    {formatDay(membresia.fecha_inicio)} al {formatDay(membresia.fecha_fin)}
-                  </td>
-                  <td>
-                    <StatusBadge estado={membershipBadge(membresia)} />
-                    {membresia.por_vencer && (
-                      <>
-                        {' '}
-                        <StatusBadge estado="por_vencer" /> {daysLeftLabel(membresia.dias_restantes)}
-                      </>
-                    )}
-                    {membresia.motivo_estado && <div className="field-hint">{membresia.motivo_estado}</div>}
-                  </td>
-                  {showMoney && (
-                    <td>
-                      <Money value={membresia.monto} />
-                    </td>
-                  )}
-                  {showMoney && (
-                    <td>
-                      <Money value={membresia.saldo} /> <StatusBadge estado={membresia.estado_pago} />
-                    </td>
-                  )}
-                  {isAdmin && (
-                    <td className="actions">
-                      {availableActions(membresia).map((estado) => (
-                        <button
-                          key={estado}
-                          type="button"
-                          className={estado === 'cancelada' ? 'btn btn-danger' : 'btn btn-secondary'}
-                          onClick={() => setPending({ membresia, estado })}
-                        >
-                          {ACTIONS[estado].label}
-                        </button>
-                      ))}
-                    </td>
-                  )}
+          <div className="table-wrap">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th scope="col">Tipo</th>
+                  <th scope="col">Periodo</th>
+                  <th scope="col">Estado</th>
+                  {showMoney && <th scope="col">Monto</th>}
+                  {showMoney && <th scope="col">Saldo</th>}
+                  {isAdmin && <th scope="col">Acciones</th>}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {data.historial.map((membresia) => (
+                  <tr key={membresia.id_membresia} className={membresia.por_vencer ? 'row-warning' : undefined}>
+                    <td>{membresia.tipo.nombre}</td>
+                    <td>
+                      {formatDay(membresia.fecha_inicio)} al {formatDay(membresia.fecha_fin)}
+                    </td>
+                    <td>
+                      <StatusBadge estado={membershipBadge(membresia)} />
+                      {membresia.por_vencer && (
+                        <>
+                          {' '}
+                          <StatusBadge estado="por_vencer" /> {daysLeftLabel(membresia.dias_restantes)}
+                        </>
+                      )}
+                      {membresia.motivo_estado && <div className="field-hint">{membresia.motivo_estado}</div>}
+                    </td>
+                    {showMoney && (
+                      <td>
+                        <Money value={membresia.monto} />
+                      </td>
+                    )}
+                    {showMoney && (
+                      <td>
+                        <Money value={membresia.saldo} /> <StatusBadge estado={membresia.estado_pago} />
+                      </td>
+                    )}
+                    {isAdmin && (
+                      <td className="actions">
+                        {availableActions(membresia).map((estado) => (
+                          <button
+                            key={estado}
+                            type="button"
+                            className={estado === 'cancelada' ? 'btn btn-danger' : 'btn btn-secondary'}
+                            onClick={() => setPending({ membresia, estado })}
+                          >
+                            {ACTIONS[estado].label}
+                          </button>
+                        ))}
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </>
       )}
 
