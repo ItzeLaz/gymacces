@@ -11,21 +11,34 @@
 
 | Indicador | Valor | Cómo se calcula |
 |---|---|---|
-| Funcionalidades terminadas | 10 de 13 (77 %) | Historias de PMI 3 en Listo |
-| Avance de Ejecución por horas | 74 % | 32 h hechas de 43 h estimadas |
-| Avance total del proyecto por horas | 71 % | 60 h registradas de 84 h estimadas |
-| Costo real a la fecha | $9,000 MXN | 60 h × $150 por hora |
-| Costo estimado al cierre | $12,600 MXN | 84 h × $150 por hora |
+| Funcionalidades terminadas | 14 de 15 (93 %) | Historias de PMI 3 en Listo o validado |
+| Avance de Ejecución por horas | 77 % | 37 h hechas de 48 h estimadas |
+| Avance total del proyecto por horas | 73 % | 65 h registradas de 89 h estimadas |
+| Costo real a la fecha | $9,750 MXN | 65 h × $150 por hora |
+| Costo estimado al cierre | $13,350 MXN | 89 h × $150 por hora |
 | Presupuesto de horas aprobado | 60 h ($9,000) | 35 h de prompting + 25 h de depuración |
-| Desviación | +24 h (+$3,600) | Privacidad, despliegue y cierre no estaban presupuestados |
+| Desviación | +29 h (+$4,350) | Privacidad, despliegue, cierre y el rediseño 2.0 no estaban presupuestados |
 
-Faltan 3 funcionalidades: los criterios EARS de membresías, el aviso de privacidad con consentimiento y el despliegue en un servidor.
+Falta 1 funcionalidad: los criterios EARS de membresías.
+
+Horas y costo al 4 dic 2026, según Jira:
+
+| Épica | Registradas | Estimadas | Costo real | Costo estimado |
+|---|---|---|---|---|
+| PMI 1 - Inicio | 7 h | 7 h | $1,050 | $1,050 |
+| PMI 2 - Planificación | 15 h | 15 h | $2,250 | $2,250 |
+| PMI 3 - Ejecución | 37 h | 48 h | $5,550 | $7,200 |
+| PMI 4 - Monitoreo y control | 6 h | 14 h | $900 | $2,100 |
+| PMI 5 - Cierre | 0 h | 5 h | $0 | $750 |
+| **Total** | **65 h** | **89 h** | **$9,750** | **$13,350** |
+
+Las 8 h de la 3.10 (reservas de clases) se cuentan aunque no estén cargadas en Jira: sus historias GYM-2 a GYM-15 no tienen horas. Todo lo demás coincide con la estimación y el tiempo registrado de cada historia en Jira.
 
 ## 2. Reglas para la IA
 
 - Tarifa: $150 MXN por hora.
 - Cada historia lleva **estimación original** y **tiempo registrado** (worklog). En las historias Por hacer solo va la estimación.
-- **Estados:** Por hacer, En curso, Listo.
+- **Estados:** Por hacer, En curso, Listo y validado (el estado final en Jira).
 - Las fechas marcadas con (est.) son estimadas: se corrigen antes de subir.
 - La historia 3.10 no se desglosa ni se crea: su detalle está en GYM-1.
 
@@ -49,10 +62,10 @@ Los sprints se crean a mano en Jira, como los espacios: el MCP puede no tener pe
 | Sprint 1 - Usuarios y clientes (001) | 22 sep a 28 sep (est.) | 3.1 y 3.2 |
 | Sprint 2 - Membresías, pagos y acceso (002) | 29 sep a 5 oct (est.) | 3.3 a 3.6 |
 | Sprint 3 - Dashboard y entrenadores (003) | 6 oct a 11 oct (est.) | 3.7 y 3.8 |
-| Sprint 4 - Rediseños y reservas (004) | 12 oct a 19 oct | 3.9, 3.10 y 4.1 |
+| Sprint 4 - Rediseños y reservas (004) | 12 oct a 19 oct | 3.9, 3.10, 3.14 y 4.1 |
 | QA Pre - Reservas de clases | 2 nov a 9 nov | 4.2 (ya existe, con GYM-2 a GYM-15) |
 | Sprint 5 - Control y privacidad | 10 nov a 23 nov | 3.11, 3.12, 4.3 a 4.7 |
-| Sprint 6 - Despliegue y cierre | 24 nov a 30 nov | 3.13 y 5.1 a 5.4 |
+| Sprint 6 - Despliegue y cierre | 24 nov a 30 nov | 3.13, 3.15 y 5.1 a 5.4 |
 
 ## 5. Historias de usuario
 
@@ -119,7 +132,7 @@ Como director del proyecto, quiero una matriz de riesgos con su respuesta, para 
 - Criterio: la matriz tiene 7 riesgos, entre ellos prompts ambiguos, crecimiento del alcance y horas de depuración no previstas.
 - Listo · Est. 1 h / Reg. 1 h · 21 sep (est.)
 
-### PMI 3 - Ejecución (En curso) · 32 h registradas de 43 h
+### PMI 3 - Ejecución (En curso) · 37 h registradas de 48 h
 
 **3.1 Inicio de sesión y roles** (Sprint 1)
 Como administrador, quiero que cada usuario inicie sesión con su rol (administrador, recepción o entrenador), para que solo vea los módulos que le corresponden.
@@ -179,14 +192,19 @@ Como recepcionista, quiero que las reglas de membresías tengan criterios EARS m
 **3.12 Aviso de privacidad y consentimiento** (Sprint 5)
 Como cliente, quiero leer el aviso de privacidad y aceptar expresamente el uso de mis datos y de mi rostro antes de que me registren, para saber cómo se protege mi información.
 - Criterio: el registro no se guarda si la casilla de aceptación no está marcada; la casilla aparece desmarcada; se guardan la fecha, la versión del aviso y quién capturó; el rostro tiene su propia aceptación por ser un dato sensible.
-- Por hacer · Est. 4 h / Reg. 0 h · 23 nov
+- validado · Est. 4 h / Reg. 0 h · 23 nov
 
 **3.13 Despliegue en un servidor** (Sprint 6)
 Como dueño del gimnasio, quiero el sistema publicado en un servidor (gratuito o de paga), para usarlo fuera de la computadora de desarrollo.
 - Criterio: URL pública con el frontend, la API y la base de datos funcionando.
-- Por hacer · Est. 5 h / Reg. 0 h · 28 nov
+- validado · Est. 5 h / Reg. 0 h · 28 nov
 
-**3.14 Rediseño GymAccess 2.0** (fuera de los sprints; cambio CC-03)
+**3.14 Reportes, alertas y exportación** (Sprint 4) — en Jira: GYM-55
+Como administrador, quiero reportes financieros y de accesos, alertas de vencimiento de membresías y exportación a PDF y CSV, para dar seguimiento al gimnasio y compartir la información.
+- Criterio: reportes financieros y de accesos, alertas de vencimiento y exportación a PDF y CSV (spec 005). Fusionado en main con el PR #3.
+- validado · Est. — / Reg. — (horas no registradas en su momento) · 28 nov
+
+**3.15 Rediseño GymAccess 2.0** (Sprint 6; cambio CC-03)
 Como usuario del sistema, quiero una interfaz con la marca GymAccess, un menú lateral agrupado por secciones y pantallas que se adapten a computadora, tableta y celular, para encontrar cada módulo rápido y trabajar cómodo desde cualquier dispositivo.
 - Criterio: rediseño visual en 7 fases sin cambiar el backend, los permisos ni la lógica; 180 pruebas en verde (antes 134) y build sin errores; 4 roles revisados a 1440, 1024, 768 y 375 px; navegación con teclado con el foco visible; documentado en `docs/diseno.md` ("Rediseño 3: GymAccess 2.0"). Rama `feature/gymaccess-redesign`, fusionada a `main` con el PR #11. En Jira: GYM-56.
 - Listo · Est. 5 h / Reg. 5 h · 4 dic 2026
