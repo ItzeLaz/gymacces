@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { registerAccessAttempt } from '../api/access.js';
 import CameraView from '../components/CameraView.jsx';
+import { BrandMark } from '../components/Sidebar.jsx';
 import { analyzeFrame, loadFaceEngine } from '../face/faceEngine.js';
 
 // Ciclo de la estación (research R-07): rostro estable ~1 s → validar → mostrar el resultado ~4 s →
@@ -102,24 +103,36 @@ export default function AccessStation({ timing = DEFAULT_TIMING }) {
   return (
     <div className="station">
       <header className="station-header">
-        <h1>Control de acceso</h1>
+        <div className="station-title">
+          <BrandMark />
+          <h1>Control de acceso</h1>
+        </div>
         <Link to="/" className="btn btn-secondary">
           Salir de la estación
         </Link>
       </header>
 
-      <CameraView className="camera-view station-camera" onReady={setVideo} onError={setError} />
+      <div className="scan-frame station-frame">
+        <CameraView className="camera-view station-camera" onReady={setVideo} onError={setError} />
+      </div>
 
       {error && !result && (
         <p className="message message-error" role="alert">
           {error}
         </p>
       )}
-      {!error && phase === 'loading' && <p role="status">Preparando la cámara…</p>}
+      {!error && phase === 'loading' && (
+        <p className="state-loading" role="status">
+          Preparando la cámara…
+        </p>
+      )}
 
       <div aria-live="assertive">
         {result ? (
           <div className={`station-result station-${result.type}`}>
+            <span className="station-result-icon" aria-hidden="true">
+              {result.type === 'authorized' ? '✓' : '✕'}
+            </span>
             <p>{result.text}</p>
           </div>
         ) : (

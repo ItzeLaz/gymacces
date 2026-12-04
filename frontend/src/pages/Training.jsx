@@ -9,9 +9,12 @@ export default function Training() {
   return (
     <>
       <div className="page-title">
-        <h1>Entrenamiento</h1>
+        <div>
+          <h1>Entrenamiento</h1>
+          <p>Entrenadores, clientes asignados y rutinas.</p>
+        </div>
       </div>
-      <div className="card">
+      <div className="card card-notice">
         <h2>Módulo en preparación</h2>
         <p>
           La gestión de entrenadores, la asignación de clientes y las rutinas todavía no están

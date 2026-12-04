@@ -22,6 +22,22 @@ const REPORTS = {
   },
 };
 
+// Ícono de descarga; es decorativo porque el texto del botón ya dice qué hace
+function DownloadIcon() {
+  return (
+    <svg className="btn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path
+        d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 // Botones "Exportar PDF" y "Exportar CSV" de un reporte ya generado (feature 005, historia 4).
 // Si la sesión expira (401), apiRequest avisa a AuthContext y aquí no se descarga nada.
 export default function ExportButtons({ tipo, filtros, meta }) {
@@ -48,6 +64,7 @@ export default function ExportButtons({ tipo, filtros, meta }) {
   return (
     <>
       <button type="button" className="btn btn-secondary" disabled={sinRegistros || Boolean(busy)} onClick={() => exportar('pdf')}>
+        <DownloadIcon />
         {busy === 'pdf' ? 'Generando PDF…' : 'Exportar PDF'}
       </button>
       <button
@@ -56,6 +73,7 @@ export default function ExportButtons({ tipo, filtros, meta }) {
         disabled={sinRegistros || csvDemasiado || Boolean(busy)}
         onClick={() => exportar('csv')}
       >
+        <DownloadIcon />
         {busy === 'csv' ? 'Generando CSV…' : 'Exportar CSV'}
       </button>
       {csvDemasiado && <p className="field-hint">{TOO_MANY_ROWS}</p>}

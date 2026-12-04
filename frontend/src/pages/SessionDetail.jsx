@@ -63,7 +63,7 @@ export default function SessionDetail() {
     return (
       <section>
         <Message type="error">{error}</Message>
-        {!error && <p>Cargando sesión…</p>}
+        {!error && <p className="state-loading">Cargando sesión…</p>}
         <Link to="/schedule">Volver al horario</Link>
       </section>
     );
@@ -81,21 +81,24 @@ export default function SessionDetail() {
   else if (!asistenciaAbierta) avisoAsistencia = `La asistencia se podrá marcar a partir de las ${sesion.hora_inicio}.`;
 
   return (
-    <section>
-      <div className="page-title">
-        <h1>{sesion.nombre}</h1>
+    <section className="detail-page">
+      <div className="card detail-header">
+        <div className="detail-header-text">
+          <h1>{sesion.nombre}</h1>
+          <p className="session-meta">
+            {formatWeekdayDay(sesion.fecha_sesion)}, {sesion.hora_inicio}–{sesion.hora_fin} · Instructor:{' '}
+            {sesion.instructor.nombre}
+          </p>
+          <p className={`session-places${sesion.llena ? ' session-full' : ''}`}>
+            <strong>{textoLugares}</strong>
+            {sesion.llena && <span className="badge badge-llena">Llena</span>}
+            {sesion.estado_sesion === 'en_curso' && <span className="badge badge-en-curso">En curso</span>}
+          </p>
+        </div>
         <Link to="/schedule" className="btn btn-secondary">
           Volver al horario
         </Link>
       </div>
-      <p>
-        {formatWeekdayDay(sesion.fecha_sesion)}, {sesion.hora_inicio}–{sesion.hora_fin} · Instructor: {sesion.instructor.nombre}
-      </p>
-      <p className={`session-places${sesion.llena ? ' session-full' : ''}`}>
-        <strong>{textoLugares}</strong>
-        {sesion.llena && <span className="badge badge-llena">Llena</span>}
-        {sesion.estado_sesion === 'en_curso' && <span className="badge badge-en-curso">En curso</span>}
-      </p>
 
       <Message type="error">{error}</Message>
       <Message type={message.type}>{message.text}</Message>
@@ -109,8 +112,11 @@ export default function SessionDetail() {
       <h2>Reservados</h2>
       {avisoAsistencia && reservas.length > 0 && <p className="field-hint">{avisoAsistencia}</p>}
       {reservas.length === 0 ? (
-        <p role="status">Todavía no hay reservas en esta sesión.</p>
+        <p className="state-empty" role="status">
+          Todavía no hay reservas en esta sesión.
+        </p>
       ) : (
+        <div className="table-wrap">
         <table className="table">
           <thead>
             <tr>
@@ -152,6 +158,7 @@ export default function SessionDetail() {
             ))}
           </tbody>
         </table>
+        </div>
       )}
 
       <ConfirmDialog

@@ -46,17 +46,19 @@ export default function Payments() {
   return (
     <section>
       <div className="page-title">
-        <h1>Pagos</h1>
-        <p>
-          Total pagado en el filtro: <Money value={meta.total_pagado} />
-        </p>
+        <div>
+          <h1>Pagos</h1>
+          <p className="page-summary">
+            Total pagado en el filtro: <Money value={meta.total_pagado} />
+          </p>
+        </div>
         <Link to="/debts" className="btn btn-secondary">
           Ver adeudos
         </Link>
       </div>
       <Message type="error">{error}</Message>
 
-      <div className="filters">
+      <div className="filters filters-card">
         <div className="field">
           <label htmlFor="pay-desde">Desde</label>
           <input id="pay-desde" type="date" value={filters.desde} onChange={update('desde')} />
@@ -87,42 +89,44 @@ export default function Payments() {
       </div>
 
       {loading ? (
-        <p>Cargando pagos…</p>
+        <p className="state-loading">Cargando pagos…</p>
       ) : payments.length === 0 ? (
-        <p role="status">No hay pagos con esos filtros.</p>
+        <p className="state-empty" role="status">No hay pagos con esos filtros.</p>
       ) : (
-        <table className="table">
-          <thead>
-            <tr>
-              <th scope="col">Fecha</th>
-              <th scope="col">Cliente</th>
-              <th scope="col">Monto</th>
-              <th scope="col">Método</th>
-              <th scope="col">Estado</th>
-              <th scope="col">Registró</th>
-            </tr>
-          </thead>
-          <tbody>
-            {payments.map((pago) => (
-              <tr key={pago.id_pago}>
-                <td>{formatDateTime(pago.fecha_pago)}</td>
-                <td>
-                  <Link to={`/clients/${pago.id_cliente}`}>
-                    {pago.cliente.nombre} {pago.cliente.apellido}
-                  </Link>
-                </td>
-                <td>
-                  <Money value={pago.monto} />
-                </td>
-                <td>{METHOD_LABELS[pago.metodo_pago] ?? pago.metodo_pago}</td>
-                <td>
-                  <StatusBadge estado={pago.estado} />
-                </td>
-                <td>{pago.registrado_por?.nombre ?? '—'}</td>
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th scope="col">Fecha</th>
+                <th scope="col">Cliente</th>
+                <th scope="col">Monto</th>
+                <th scope="col">Método</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Registró</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {payments.map((pago) => (
+                <tr key={pago.id_pago}>
+                  <td>{formatDateTime(pago.fecha_pago)}</td>
+                  <td>
+                    <Link to={`/clients/${pago.id_cliente}`}>
+                      {pago.cliente.nombre} {pago.cliente.apellido}
+                    </Link>
+                  </td>
+                  <td>
+                    <Money value={pago.monto} />
+                  </td>
+                  <td>{METHOD_LABELS[pago.metodo_pago] ?? pago.metodo_pago}</td>
+                  <td>
+                    <StatusBadge estado={pago.estado} />
+                  </td>
+                  <td>{pago.registrado_por?.nombre ?? '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
       <Pagination page={page} limit={LIMIT} total={meta.total} onChange={setPage} />

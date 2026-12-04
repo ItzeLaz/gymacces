@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getDashboard } from '../api/dashboard.js';
 import Message from '../components/Message.jsx';
+import { useCurrentUser } from '../context/AuthContext.jsx';
 import { formatMoney } from '../components/Money.jsx';
 import BarChart from '../components/BarChart.jsx';
 import StatCard from '../components/StatCard.jsx';
@@ -39,6 +40,7 @@ function isEmpty(data) {
 
 // Dashboard administrativo: solo resumen, sin datos sensibles (FR-002 a FR-007, FR-012)
 export default function Dashboard() {
+  const user = useCurrentUser();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -78,85 +80,110 @@ export default function Dashboard() {
     load();
   }, [load]);
 
-  if (loading && !data) return <p>Cargando el dashboard…</p>;
+  if (loading && !data) return <p className="state-loading">Cargando el dashboard…</p>;
   if (error && !data) return <Message type="error">{error}</Message>;
   if (!data) return null;
 
   const resuelto = data.periodo;
+  const motivos = Object.entries(data.accesos.rechazos_por_motivo);
+  const maxMotivo = Math.max(...motivos.map(([, total]) => total), 0);
 
   return (
-    <section>
+    <section className="dashboard">
       <div className="page-title">
-        <h1>Dashboard</h1>
-        <p>
-          Periodo: {formatDay(resuelto.desde)} al {formatDay(resuelto.hasta)}
-          {loading && ' · Actualizando…'}
-        </p>
+        <div>
+          <h1>Dashboard</h1>
+          <p>
+            {user ? `Hola, ${user.nombre}. ` : ''}Resumen del gimnasio del {formatDay(resuelto.desde)} al{' '}
+            {formatDay(resuelto.hasta)}
+            {loading && ' · Actualizando…'}
+          </p>
+        </div>
+        <div className="page-actions">
+          <form className="filters filters-inline" onSubmit={applyRange}>
+            <div className="field">
+              <label htmlFor="dash-periodo">Periodo</label>
+              <select id="dash-periodo" value={periodo} onChange={(event) => changePeriod(event.target.value)}>
+                {PERIODS.map((item) => (
+                  <option key={item.value} value={item.value}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {periodo === 'rango' && (
+              <>
+                <div className="field">
+                  <label htmlFor="dash-desde">Desde</label>
+                  <input id="dash-desde" type="date" value={desde} onChange={(event) => setDesde(event.target.value)} />
+                </div>
+                <div className="field">
+                  <label htmlFor="dash-hasta">Hasta</label>
+                  <input id="dash-hasta" type="date" value={hasta} onChange={(event) => setHasta(event.target.value)} />
+                </div>
+                <button type="submit" className="btn" disabled={loading}>
+                  Aplicar
+                </button>
+              </>
+            )}
+          </form>
+          <Link to="/reports" className="btn btn-secondary">
+            Ver reportes
+          </Link>
+        </div>
       </div>
 
-      <form className="filters" onSubmit={applyRange}>
-        <div className="field">
-          <label htmlFor="dash-periodo">Periodo</label>
-          <select id="dash-periodo" value={periodo} onChange={(event) => changePeriod(event.target.value)}>
-            {PERIODS.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
-          </select>
-        </div>
-        {periodo === 'rango' && (
-          <>
-            <div className="field">
-              <label htmlFor="dash-desde">Desde</label>
-              <input id="dash-desde" type="date" value={desde} onChange={(event) => setDesde(event.target.value)} />
-            </div>
-            <div className="field">
-              <label htmlFor="dash-hasta">Hasta</label>
-              <input id="dash-hasta" type="date" value={hasta} onChange={(event) => setHasta(event.target.value)} />
-            </div>
-            <button type="submit" className="btn" disabled={loading}>
-              Aplicar
-            </button>
-          </>
-        )}
-      </form>
-
       <Message type="error">{error}</Message>
-      {isEmpty(data) && <p role="status">Todavía no hay datos para mostrar.</p>}
+      {isEmpty(data) && (
+        <p className="state-empty" role="status">
+          Todavía no hay datos para mostrar.
+        </p>
+      )}
 
-      <h2>Clientes y membresías</h2>
-      <div className="stat-grid">
+      <h2 className="section-title">Indicadores principales</h2>
+      <div className="stat-grid stat-grid-main">
         <StatCard
           title="Clientes activos"
           value={number.format(data.clientes.activos)}
           detail={`${number.format(data.clientes.inactivos)} inactivos`}
         />
-        <StatCard title="Clientes con membresía vigente" value={number.format(data.membresias.vigentes)} />
-        <StatCard title="Clientes con membresía vencida" value={number.format(data.membresias.vencidas)} />
+        <StatCard
+          title="Ingresos"
+          value={formatMoney(data.pagos.ingresos)}
+          detail={`${number.format(data.pagos.cantidad)} pagos en el periodo`}
+          tone="success"
+        />
         <StatCard
           title="Clientes con membresía por vencer"
           value={number.format(data.membresias.por_vencer)}
           detail="En los próximos 5 días, sin renovación"
+          tone="warning"
         />
-      </div>
-
-      <h2>Finanzas y accesos del periodo</h2>
-      <div className="stat-grid">
         <StatCard
-          title="Ingresos"
-          value={formatMoney(data.pagos.ingresos)}
-          detail={`${number.format(data.pagos.cantidad)} pagos`}
+          title="Accesos autorizados"
+          value={number.format(data.accesos.autorizados)}
+          detail="En el periodo"
         />
-        <StatCard title="Adeudo total" value={formatMoney(data.adeudo_total)} detail="Saldo pendiente actual" />
-        <StatCard title="Accesos autorizados" value={number.format(data.accesos.autorizados)} />
-        <StatCard title="Accesos rechazados" value={number.format(data.accesos.rechazados)} />
       </div>
 
-      <h2>Evolución diaria</h2>
+      <h2 className="section-title">Membresías, adeudos y rechazos</h2>
+      <div className="stat-grid">
+        <StatCard title="Clientes con membresía vigente" value={number.format(data.membresias.vigentes)} tone="success" />
+        <StatCard title="Clientes con membresía vencida" value={number.format(data.membresias.vencidas)} tone="error" />
+        <StatCard title="Adeudo total" value={formatMoney(data.adeudo_total)} detail="Saldo pendiente actual" tone="warning" />
+        <StatCard
+          title="Accesos rechazados"
+          value={number.format(data.accesos.rechazados)}
+          detail="En el periodo"
+          tone="error"
+        />
+      </div>
+
+      <h2 className="section-title">Evolución diaria</h2>
       <div className="chart-grid">
         <BarChart
           title="Ingresos por día"
+          className="bar-chart-wide"
           data={data.tendencia.map((dia) => ({ fecha: dia.fecha, valor: Number(dia.ingresos) }))}
           format={formatMoney}
         />
@@ -172,67 +199,85 @@ export default function Dashboard() {
         />
       </div>
 
-      <h2>Membresías por vencer</h2>
-      {data.por_vencer.length === 0 ? (
-        <p>No hay membresías por vencer en los próximos 5 días.</p>
-      ) : (
-        <table className="table">
-          <thead>
-            <tr>
-              <th scope="col">Cliente</th>
-              <th scope="col">Membresía</th>
-              <th scope="col">Termina</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.por_vencer.map((fila) => (
-              <tr key={fila.id_cliente}>
-                <td>
-                  <Link to={`/clients/${fila.id_cliente}`}>
-                    {fila.nombre} {fila.apellido}
-                  </Link>
-                </td>
-                <td>{fila.tipo}</td>
-                <td>{formatDay(fila.fecha_fin)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+      <div className="dashboard-panels">
+        <section className="card" aria-labelledby="dash-por-vencer">
+          <h2 id="dash-por-vencer">Membresías por vencer</h2>
+          {data.por_vencer.length === 0 ? (
+            <p className="state-empty">No hay membresías por vencer en los próximos 5 días.</p>
+          ) : (
+            <div className="table-wrap">
+              <table className="table table-compact">
+                <thead>
+                  <tr>
+                    <th scope="col">Cliente</th>
+                    <th scope="col">Membresía</th>
+                    <th scope="col">Termina</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.por_vencer.map((fila) => (
+                    <tr key={fila.id_cliente}>
+                      <td>
+                        <Link to={`/clients/${fila.id_cliente}`}>
+                          {fila.nombre} {fila.apellido}
+                        </Link>
+                      </td>
+                      <td>{fila.tipo}</td>
+                      <td>{formatDay(fila.fecha_fin)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
 
-      <h2>Rechazos por motivo</h2>
-      <ul className="plain-list">
-        {Object.entries(data.accesos.rechazos_por_motivo).map(([motivo, total]) => (
-          <li key={motivo}>
-            {REASON_LABELS[motivo] ?? motivo}: {number.format(total)}
-          </li>
-        ))}
-      </ul>
-
-      <h2>Rechazos recientes</h2>
-      {data.rechazos_recientes.length === 0 ? (
-        <p>No hay accesos rechazados.</p>
-      ) : (
-        <table className="table">
-          <thead>
-            <tr>
-              <th scope="col">Fecha y hora</th>
-              <th scope="col">Cliente</th>
-              <th scope="col">Motivo</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.rechazos_recientes.map((fila) => (
-              <tr key={fila.id_acceso}>
-                <td>{formatDateTime(fila.fecha_hora)}</td>
-                <td>{fila.cliente ? `${fila.cliente.nombre} ${fila.cliente.apellido}` : 'No identificado'}</td>
-                <td>{REASON_LABELS[fila.motivo] ?? fila.motivo}</td>
-              </tr>
+        {/* Cada motivo lleva su nombre y su número en texto; la barra solo compara tamaños */}
+        <section className="card" aria-labelledby="dash-motivos">
+          <h2 id="dash-motivos">Rechazos por motivo</h2>
+          <ul className="meter-list">
+            {motivos.map(([motivo, total]) => (
+              <li key={motivo}>
+                <span className="meter-label">{REASON_LABELS[motivo] ?? motivo}</span>
+                <span className="meter-value">{number.format(total)}</span>
+                <span className="meter-track" aria-hidden="true">
+                  <span className="meter-fill" style={{ width: `${maxMotivo === 0 ? 0 : (total / maxMotivo) * 100}%` }} />
+                </span>
+              </li>
             ))}
-          </tbody>
-        </table>
-      )}
+          </ul>
+        </section>
+      </div>
+
+      <section className="card dashboard-recent" aria-labelledby="dash-rechazos">
+        <h2 id="dash-rechazos">Rechazos recientes</h2>
+        {data.rechazos_recientes.length === 0 ? (
+          <p className="state-empty">No hay accesos rechazados.</p>
+        ) : (
+          <div className="table-wrap">
+            <table className="table table-compact">
+              <thead>
+                <tr>
+                  <th scope="col">Fecha y hora</th>
+                  <th scope="col">Cliente</th>
+                  <th scope="col">Motivo</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.rechazos_recientes.map((fila) => (
+                  <tr key={fila.id_acceso}>
+                    <td>{formatDateTime(fila.fecha_hora)}</td>
+                    <td>{fila.cliente ? `${fila.cliente.nombre} ${fila.cliente.apellido}` : 'No identificado'}</td>
+                    <td>
+                      <span className="badge badge-rechazado">{REASON_LABELS[fila.motivo] ?? fila.motivo}</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </section>
   );
 }
-

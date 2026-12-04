@@ -66,7 +66,7 @@ export default function AccessReport({ renderActions }) {
 
   return (
     <div>
-      <form className="filters" onSubmit={submit}>
+      <form className="filters filters-card" onSubmit={submit}>
         <div className="field">
           <label htmlFor="acc-desde">Desde</label>
           <input id="acc-desde" type="date" value={desde} onChange={(event) => setDesde(event.target.value)} />
@@ -116,11 +116,15 @@ export default function AccessReport({ renderActions }) {
       </form>
 
       <Message type="error">{error}</Message>
-      {loading && <p role="status">Generando el reporte…</p>}
+      {loading && (
+        <p className="state-loading" role="status">
+          Generando el reporte…
+        </p>
+      )}
 
       {data && (
         <>
-          <div className="actions report-actions">{renderActions?.({ filtros, data, meta })}</div>
+          <div className="actions report-actions" aria-label="Exportar reporte">{renderActions?.({ filtros, data, meta })}</div>
 
           <div className="stat-grid">
             <StatCard title="Total de accesos" value={number.format(data.totales.total)} />
@@ -129,10 +133,13 @@ export default function AccessReport({ renderActions }) {
           </div>
 
           {meta.total === 0 ? (
-            <p role="status">No hay registros para este periodo.</p>
+            <p className="state-empty" role="status">
+              No hay registros para este periodo.
+            </p>
           ) : (
             <>
               <h2>Rechazos por motivo</h2>
+              <div className="table-wrap">
               <table className="table">
                 <thead>
                   <tr>
@@ -149,8 +156,10 @@ export default function AccessReport({ renderActions }) {
                   ))}
                 </tbody>
               </table>
+              </div>
 
               <h2 id="acc-por-hora">Accesos por hora</h2>
+              <div className="table-wrap">
               <table className="table" aria-labelledby="acc-por-hora">
                 <thead>
                   <tr>
@@ -169,8 +178,10 @@ export default function AccessReport({ renderActions }) {
                   ))}
                 </tbody>
               </table>
+              </div>
 
               <h2>Detalle de accesos</h2>
+              <div className="table-wrap">
               <table className="table">
                 <thead>
                   <tr>
@@ -191,6 +202,7 @@ export default function AccessReport({ renderActions }) {
                   ))}
                 </tbody>
               </table>
+              </div>
               <Pagination page={meta.page} limit={meta.limit} total={meta.total} onChange={(page) => load(filtros, page)} />
             </>
           )}

@@ -60,7 +60,10 @@ export default function MembershipTypes() {
   return (
     <section>
       <div className="page-title">
-        <h1>Membresías</h1>
+        <div>
+          <h1>Membresías</h1>
+          <p>Tipos de membresía con su duración, precio y estado.</p>
+        </div>
         {isAdmin && (
           <Link to="/memberships/new" className="btn">
             Nuevo tipo
@@ -77,48 +80,50 @@ export default function MembershipTypes() {
       <Message type={message.type}>{message.text}</Message>
 
       {loading ? (
-        <p>Cargando tipos de membresía…</p>
+        <p className="state-loading">Cargando tipos de membresía…</p>
       ) : types.length === 0 ? (
-        <p role="status">Todavía no hay tipos de membresía registrados.</p>
+        <p className="state-empty" role="status">Todavía no hay tipos de membresía registrados.</p>
       ) : (
-        <table className="table">
-          <thead>
-            <tr>
-              <th scope="col">Nombre</th>
-              <th scope="col">Duración</th>
-              <th scope="col">Precio</th>
-              <th scope="col">Estado</th>
-              {isAdmin && <th scope="col">Acciones</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {types.map((tipo) => (
-              <tr key={tipo.id_tipo_membresia}>
-                <td>
-                  {tipo.nombre}
-                  {tipo.descripcion && <div className="field-hint">{tipo.descripcion}</div>}
-                </td>
-                <td>{tipo.duracion_dias === 1 ? '1 día' : `${tipo.duracion_dias} días`}</td>
-                <td>
-                  <Money value={tipo.precio} />
-                </td>
-                <td>
-                  <StatusBadge estado={tipo.estado} />
-                </td>
-                {isAdmin && (
-                  <td className="actions">
-                    <Link to={`/memberships/${tipo.id_tipo_membresia}`} className="btn btn-secondary">
-                      Editar
-                    </Link>
-                    <button type="button" className="btn btn-secondary" onClick={() => setPending(tipo)}>
-                      {tipo.estado === 'activo' ? 'Desactivar' : 'Activar'}
-                    </button>
-                  </td>
-                )}
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th scope="col">Nombre</th>
+                <th scope="col">Duración</th>
+                <th scope="col">Precio</th>
+                <th scope="col">Estado</th>
+                {isAdmin && <th scope="col">Acciones</th>}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {types.map((tipo) => (
+                <tr key={tipo.id_tipo_membresia}>
+                  <td>
+                    {tipo.nombre}
+                    {tipo.descripcion && <div className="field-hint">{tipo.descripcion}</div>}
+                  </td>
+                  <td>{tipo.duracion_dias === 1 ? '1 día' : `${tipo.duracion_dias} días`}</td>
+                  <td>
+                    <Money value={tipo.precio} />
+                  </td>
+                  <td>
+                    <StatusBadge estado={tipo.estado} />
+                  </td>
+                  {isAdmin && (
+                    <td className="actions">
+                      <Link to={`/memberships/${tipo.id_tipo_membresia}`} className="btn btn-secondary">
+                        Editar
+                      </Link>
+                      <button type="button" className="btn btn-secondary" onClick={() => setPending(tipo)}>
+                        {tipo.estado === 'activo' ? 'Desactivar' : 'Activar'}
+                      </button>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
       <Pagination page={page} limit={LIMIT} total={total} onChange={setPage} />

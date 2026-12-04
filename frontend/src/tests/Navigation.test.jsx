@@ -1,14 +1,37 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, act } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import App from '../App.jsx';
-import Navbar, { getMenu } from '../components/Navbar.jsx';
+import Sidebar, { getMenu, getMenuSections, initials } from '../components/Sidebar.jsx';
+import { sectionTitle } from '../components/Topbar.jsx';
 import Layout from '../components/Layout.jsx';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 // Vitest no procesa CSS y se ejecuta desde frontend/: la hoja se lee como texto para revisar sus reglas
-const css = readFileSync(path.resolve(process.cwd(), 'src/styles/global.css'), 'utf8');
+const css = readFileSync(path.resolve(process.cwd(), 'src/styles/global.css'), 'utf8').replace(/\r\n/g, '\n');
+
+// Cuerpo de la primera regla que empieza exactamente con el selector dado
+function bloque(selector) {
+  const inicio = css.indexOf(`\n${selector} {`);
+  if (inicio < 0) return '';
+  return css.slice(inicio, css.indexOf('}', inicio));
+}
+
+// Cuerpo de un @media completo, hasta la llave que lo cierra en la columna 0
+function media(condicion) {
+  const inicio = css.indexOf(`@media ${condicion} {`);
+  if (inicio < 0) return '';
+  return css.slice(inicio, css.indexOf('\n}', inicio));
+}
+
+function renderLayout(path = '/clients') {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <Layout />
+    </MemoryRouter>,
+  );
+}
 
 const auth = { user: null };
 
@@ -115,10 +138,10 @@ describe('navegación por módulos', () => {
     }
   });
 
-  it('el_navbar_marca_el_modulo_activo_y_ofrece_cerrar_sesion', () => {
+  it('el_menu_lateral_marca_el_modulo_activo_y_ofrece_cerrar_sesion', () => {
     render(
       <MemoryRouter initialEntries={['/clients']}>
-        <Navbar />
+        <Sidebar />
       </MemoryRouter>,
     );
     expect(screen.getByRole('link', { name: 'Clientes' })).toHaveClass('active');
@@ -144,72 +167,124 @@ describe('navegación por módulos', () => {
     expect(screen.getByText('Acceso restringido')).toBeInTheDocument();
   });
 
-  it('sin_sesion_no_se_muestra_el_navbar', () => {
+  it('sin_sesion_no_se_muestra_el_menu_lateral', () => {
     auth.user = null;
     renderAt('/login');
     expect(screen.queryByRole('navigation', { name: 'Menú principal' })).not.toBeInTheDocument();
   });
 
-  // Hallazgo de T104 (captura 11): con 9 opciones el menú del administrador se desplazaba en
-  // horizontal sin barra visible y ocultaba "Dashboard", "Horario" y "Entrenamiento".
-  it('el_menu_pasa_a_otra_linea_en_lugar_de_ocultar_opciones', () => {
-    const bloque = css.match(/^\.navbar-links \{([^}]*)\}/m)[1];
-    expect(bloque).toMatch(/flex-wrap:\s*wrap/);
-    expect(bloque).not.toMatch(/overflow-x:\s*auto/);
-    expect(getMenu('administrador')).toHaveLength(10);
+  // Hallazgo de T104 (captura 11): con el menú superior, las opciones que no cabían se ocultaban.
+  // En el menú lateral todas las opciones se muestran; si no caben en la altura, el menú se
+  // desplaza en vertical, pero ninguna se oculta.
+  it('el_menu_lateral_muestra_las_10_opciones_del_administrador_sin_ocultar_ninguna', () => {
+    renderLayout();
+    const menu = screen.getByRole('navigation', { name: 'Menú principal' });
+    const enlaces = within(menu).getAllByRole('link').map((enlace) => enlace.textContent);
+    expect(enlaces).toEqual(getMenu('administrador').map((item) => item.label));
+    expect(enlaces).toHaveLength(10);
+    expect(bloque('.sidebar-nav')).toMatch(/overflow-y:\s*auto/);
+    expect(bloque('.sidebar-link'), 'las opciones no deben ocultarse').not.toMatch(/display:\s*none/);
   });
 
-  it('el_contenido_se_desplaza_segun_la_altura_real_del_menu', () => {
-    let notificar;
-    const observar = vi.fn();
-    globalThis.ResizeObserver = vi.fn(function ResizeObserver(callback) {
-      notificar = callback;
-      this.observe = observar;
-      this.disconnect = vi.fn();
-    });
-    render(
-      <MemoryRouter>
-        <Layout />
-      </MemoryRouter>,
-    );
-    const barra = document.querySelector('.navbar');
-    expect(observar).toHaveBeenCalledWith(barra);
-
-    // El menú ocupa dos líneas: su borde inferior queda en 130 px
-    barra.getBoundingClientRect = () => ({ bottom: 130 });
-    act(() => notificar());
-    expect(document.documentElement.style.getPropertyValue('--navbar-offset')).toBe('146px');
-    delete globalThis.ResizeObserver;
-    document.documentElement.style.removeProperty('--navbar-offset');
+  it('el_menu_del_administrador_se_agrupa_por_categorias_en_el_orden_del_plan', () => {
+    expect(getMenuSections('administrador').map((seccion) => [seccion.title, seccion.items.map((i) => i.label)])).toEqual([
+      ['General', ['Dashboard', 'Reportes']],
+      ['Administración', ['Usuarios', 'Clientes']],
+      ['Servicios', ['Membresías', 'Pagos']],
+      ['Operaciones', ['Acceso', 'Clases', 'Horario']],
+      ['Entrenamiento', ['Entrenamiento']],
+    ]);
   });
 
-  // El menú puede moverse sin cambiar de tamaño (otro punto de corte): también se recalcula al
-  // redimensionar la ventana
-  it('el_desplazamiento_se_recalcula_al_redimensionar_la_ventana', () => {
-    globalThis.ResizeObserver = vi.fn(function ResizeObserver() {
-      this.observe = vi.fn();
-      this.disconnect = vi.fn();
-    });
-    render(
-      <MemoryRouter>
-        <Layout />
-      </MemoryRouter>,
-    );
-    const barra = document.querySelector('.navbar');
-    barra.getBoundingClientRect = () => ({ bottom: 70 });
-    act(() => window.dispatchEvent(new Event('resize')));
-    expect(document.documentElement.style.getPropertyValue('--navbar-offset')).toBe('86px');
-    delete globalThis.ResizeObserver;
-    document.documentElement.style.removeProperty('--navbar-offset');
+  it('agrupar_por_categorias_no_agrega_ni_quita_opciones_de_ningun_rol', () => {
+    for (const rol of ['administrador', 'recepcionista', 'entrenador', 'cliente']) {
+      const agrupadas = getMenuSections(rol).flatMap((seccion) => seccion.items);
+      expect(agrupadas, `${rol} debe ver exactamente su menú`).toHaveLength(getMenu(rol).length);
+      expect(new Set(agrupadas.map((item) => item.to)), `${rol}`).toEqual(new Set(getMenu(rol).map((item) => item.to)));
+    }
   });
 
-  it('el_menu_se_compacta_para_caber_en_una_linea_en_pantallas_de_1366_px', () => {
-    const bloque = css.match(/@media \(min-width: 1280px\) \{([\s\S]*?)\n\}/)[1];
-    expect(bloque).toMatch(/\.navbar \{[^}]*max-width:\s*1320px/);
-    expect(bloque).toMatch(/\.navbar-links a \{[^}]*padding/);
-    // El nombre del usuario se oculta hasta 1699 px para dejar espacio a las 10 opciones
-    expect(css).toMatch(/@media \(max-width: 1699px\) \{\s*\.navbar-user-name \{\s*display: none;/);
-    // La vista móvil se conserva
-    expect(css).toMatch(/@media \(max-width: 820px\) \{\s*\.navbar \{\s*flex-wrap: wrap;/);
+  it('el_menu_lateral_muestra_el_nombre_y_el_rol_del_usuario', () => {
+    auth.user = { nombre: 'Ana López', rol: 'recepcionista' };
+    renderLayout('/clients');
+    const barra = screen.getByRole('complementary', { name: 'Barra lateral' });
+    expect(within(barra).getByText('Ana López')).toBeInTheDocument();
+    expect(within(barra).getByText('Recepcionista')).toBeInTheDocument();
+    expect(initials('Ana López')).toBe('AL');
+  });
+
+  it('el_encabezado_muestra_la_seccion_actual_segun_la_ruta', () => {
+    expect(sectionTitle('/', 'recepcionista')).toBe('Inicio');
+    expect(sectionTitle('/clients', 'administrador')).toBe('Clientes');
+    expect(sectionTitle('/clients/7/edit', 'administrador')).toBe('Clientes');
+    expect(sectionTitle('/debts', 'administrador')).toBe('Adeudos');
+    expect(sectionTitle('/ruta-inexistente', 'cliente')).toBe('GymAccess');
+    renderLayout('/memberships');
+    expect(screen.getByRole('banner')).toHaveTextContent('Membresías');
+  });
+
+  it('el_boton_de_menu_abre_y_cierra_el_panel_lateral', () => {
+    renderLayout();
+    const boton = screen.getByRole('button', { name: 'Abrir menú' });
+    expect(boton).toHaveAttribute('aria-expanded', 'false');
+    expect(boton).toHaveAttribute('aria-controls', 'sidebar');
+
+    fireEvent.click(boton);
+    expect(boton).toHaveAttribute('aria-expanded', 'true');
+    expect(boton).toHaveAccessibleName('Cerrar menú');
+    expect(document.getElementById('sidebar')).toHaveClass('sidebar-open');
+
+    fireEvent.click(boton);
+    expect(document.getElementById('sidebar')).not.toHaveClass('sidebar-open');
+  });
+
+  it('esc_cierra_el_panel_y_devuelve_el_foco_al_boton_de_menu', () => {
+    renderLayout();
+    const boton = screen.getByRole('button', { name: 'Abrir menú' });
+    fireEvent.click(boton);
+    // Al abrirse, el foco pasa al primer enlace del panel (la marca)
+    expect(document.activeElement).toBe(screen.getByRole('link', { name: 'GymAccess' }));
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(document.getElementById('sidebar')).not.toHaveClass('sidebar-open');
+    expect(document.activeElement).toBe(boton);
+  });
+
+  it('al_elegir_una_opcion_el_panel_se_cierra', () => {
+    renderLayout('/clients');
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir menú' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Pagos' }));
+    expect(document.getElementById('sidebar')).not.toHaveClass('sidebar-open');
+    expect(screen.getByRole('link', { name: 'Pagos' })).toHaveClass('active');
+  });
+
+  it('el_contenido_empieza_a_la_derecha_del_menu_y_en_pantallas_angostas_el_menu_se_oculta', () => {
+    // Escritorio: la columna principal deja el ancho del menú fijo
+    expect(bloque('.app-main')).toMatch(/margin-left:\s*var\(--sidebar-width\)/);
+    expect(bloque('.sidebar')).toMatch(/position:\s*fixed/);
+    // Tablet y celular: el menú sale de la pantalla, no se puede enfocar y aparece el botón de menú
+    const angosta = media('(max-width: 1023px)');
+    expect(angosta).toMatch(/\.app-main \{\s*margin-left: 0;/);
+    expect(angosta).toMatch(/\.sidebar \{[^}]*visibility: hidden;/);
+    expect(angosta).toMatch(/\.sidebar-open \{[^}]*visibility: visible;/);
+    expect(angosta).toMatch(/\.topbar-menu-button \{\s*display: grid;/);
+  });
+
+  // Revisión de la usuaria antes de la fase 4: la opción activa debe verse claramente en rojo,
+  // en computadora y en celular (el menú usa las mismas reglas en ambos tamaños)
+  it('la_opcion_activa_se_resalta_con_fondo_rojo_y_barra_roja_a_la_izquierda', () => {
+    expect(bloque('.sidebar-link.active')).toMatch(/background:\s*var\(--sidebar-active-bg\)/);
+    const alfa = Number(css.match(/--sidebar-active-bg:\s*rgba\(220, 38, 38, ([\d.]+)\)/)[1]);
+    expect(alfa, 'el fondo rojo debe ser más intenso que el tenue de 0.12').toBeGreaterThanOrEqual(0.2);
+    const barra = bloque('.sidebar-link.active::before');
+    expect(barra).toMatch(/width:\s*4px/);
+    expect(barra).toMatch(/background:\s*var\(--accent\)/);
+    expect(media('(max-width: 1023px)'), 'en celular no se debe quitar el resaltado').not.toMatch(/\.sidebar-link\.active/);
+  });
+
+  it('el_enlace_para_saltar_al_contenido_lleva_al_main', () => {
+    renderLayout();
+    expect(screen.getByRole('link', { name: 'Saltar al contenido' })).toHaveAttribute('href', '#contenido');
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'contenido');
   });
 });

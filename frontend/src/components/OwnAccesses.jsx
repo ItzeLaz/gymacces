@@ -29,30 +29,32 @@ export default function OwnAccesses() {
       <h2 id="own-access-title">Mis accesos</h2>
       <Message type="error">{error}</Message>
       {!accesses ? (
-        !error && <p>Cargando accesos…</p>
+        !error && <p className="state-loading">Cargando accesos…</p>
       ) : accesses.length === 0 ? (
-        <p>Todavía no tienes accesos registrados.</p>
+        <p className="state-empty">Todavía no tienes accesos registrados.</p>
       ) : (
-        <table className="table">
-          <thead>
-            <tr>
-              <th scope="col">Fecha y hora</th>
-              <th scope="col">Resultado</th>
-              <th scope="col">Motivo</th>
-            </tr>
-          </thead>
-          <tbody>
-            {accesses.map((acceso) => (
-              <tr key={acceso.id_acceso}>
-                <td>{formatDateTime(acceso.fecha_hora)}</td>
-                <td>
-                  <StatusBadge estado={acceso.resultado} />
-                </td>
-                <td>{acceso.motivo ? REASON_LABELS[acceso.motivo] : '—'}</td>
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th scope="col">Fecha y hora</th>
+                <th scope="col">Resultado</th>
+                <th scope="col">Motivo</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {accesses.map((acceso) => (
+                <tr key={acceso.id_acceso}>
+                  <td>{formatDateTime(acceso.fecha_hora)}</td>
+                  <td>
+                    <StatusBadge estado={acceso.resultado} />
+                  </td>
+                  <td>{acceso.motivo ? REASON_LABELS[acceso.motivo] : '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       <Pagination page={page} limit={LIMIT} total={total} onChange={setPage} />
     </section>

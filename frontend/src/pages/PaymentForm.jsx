@@ -78,7 +78,7 @@ export default function PaymentForm() {
       <Message type={message.type}>{message.text}</Message>
 
       {!pendientes ? (
-        <p>Cargando membresías…</p>
+        <p className="state-loading">Cargando membresías…</p>
       ) : pendientes.length === 0 ? (
         <p role="status">El cliente no tiene membresías con saldo pendiente.</p>
       ) : (

@@ -106,6 +106,37 @@ describe('dashboard administrativo', () => {
     expect(globalThis.fetch).toHaveBeenCalledTimes(1);
   });
 
+  it('agrupa_los_cuatro_indicadores_principales_del_plan', async () => {
+    mockApi(200, { data: DATA });
+    const { container } = renderDashboard();
+    await screen.findByText('412');
+    const principales = [...container.querySelectorAll('.stat-grid-main .stat-title')].map((nodo) => nodo.textContent);
+    expect(principales).toEqual(['Clientes activos', 'Ingresos', 'Clientes con membresía por vencer', 'Accesos autorizados']);
+  });
+
+  it('cada_motivo_de_rechazo_muestra_su_numero_en_texto', async () => {
+    mockApi(200, { data: DATA });
+    renderDashboard();
+    const motivos = await screen.findByRole('heading', { name: 'Rechazos por motivo' });
+    const lista = motivos.parentElement.querySelector('.meter-list');
+    const fila = [...lista.querySelectorAll('li')].find((li) => li.textContent.startsWith('Membresía vencida'));
+    expect(fila).toHaveTextContent('Membresía vencida25');
+  });
+
+  it('ofrece_ir_a_reportes_desde_el_encabezado', async () => {
+    mockApi(200, { data: DATA });
+    renderDashboard();
+    expect(await screen.findByRole('link', { name: 'Ver reportes' })).toHaveAttribute('href', '/reports');
+  });
+
+  it('sin_datos_muestra_un_estado_vacio_y_no_cifras_de_ejemplo', async () => {
+    mockApi(200, { data: EMPTY });
+    renderDashboard();
+    expect(await screen.findByText('Todavía no hay datos para mostrar.')).toHaveClass('state-empty');
+    expect(screen.getByText('No hay membresías por vencer en los próximos 5 días.')).toHaveClass('state-empty');
+    expect(screen.getByText('No hay accesos rechazados.')).toHaveClass('state-empty');
+  });
+
   it('valida_el_limite_de_366_dias', () => {
     expect(validateRange('2025-01-01', '2026-01-03')).toBe('El rango de fechas no puede superar 366 días.');
     expect(validateRange('2025-01-01', '2026-01-02')).toBe('');

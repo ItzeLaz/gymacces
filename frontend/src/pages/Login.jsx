@@ -3,18 +3,41 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import Message from '../components/Message.jsx';
 import PrivacyLink from '../components/PrivacyLink.jsx';
+import { DumbbellIcon } from '../components/Sidebar.jsx';
 
-// Icono de mancuerna de la marca; decorativo porque el texto ya la nombra
-function DumbbellIcon() {
+// Funciones reales del sistema que se presentan en el panel de bienvenida
+const FEATURES = ['Acceso con reconocimiento facial', 'Membresías, pagos y adeudos', 'Clases, horarios y reportes'];
+
+// Logotipo: mancuerna blanca sobre cuadro rojo, el mismo del menú lateral y del favicon
+function BrandMark() {
   return (
-    <svg className="login-brand-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path
-        d="M2 10v4M5 7v10M8 9v6M16 9v6M19 7v10M22 10v4M8 12h8"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.25"
-        strokeLinecap="round"
-      />
+    <div className="login-brand">
+      <span className="sidebar-brand-mark">
+        <DumbbellIcon />
+      </span>
+      <span>GymAccess</span>
+    </div>
+  );
+}
+
+// A tamaño grande, la coma y el punto de Plus Jakarta Sans traen margen propio a la izquierda y
+// parecen separados de la palabra: se envuelven para acercarlos sin cambiar el texto
+export function TightPunctuation({ text }) {
+  return text.split(/([,.])/).map((parte, index) =>
+    parte === ',' || parte === '.' ? (
+      <span key={index} className="tight-punct">
+        {parte}
+      </span>
+    ) : (
+      parte
+    ),
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg className="login-feature-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -89,15 +112,24 @@ export default function Login() {
     <div className="login-page">
       {/* Panel de presentación: solo visual, se oculta en pantallas pequeñas */}
       <aside className="login-hero-section" aria-hidden="true">
-        <div className="login-brand">
-          <DumbbellIcon />
-          <span>ACCESS GYM</span>
-        </div>
+        <BrandMark />
 
         <div className="login-hero-body">
           <p className="login-hero-title">
-            Controla quién entra, <span className="login-hero-accent">sin filas.</span>
+            <TightPunctuation text="Tu gimnasio, bajo control. " />
+            <span className="login-hero-accent">
+              <TightPunctuation text="Tu acceso, inteligente." />
+            </span>
           </p>
+          <ul className="login-features">
+            {FEATURES.map((feature) => (
+              <li key={feature}>
+                <CheckIcon />
+                {feature}
+              </li>
+            ))}
+          </ul>
+          {/* Ilustración del reconocimiento facial; no muestra datos reales */}
           <div className="login-showcase">
             <FaceScanIcon />
             <div>
@@ -107,16 +139,16 @@ export default function Login() {
           </div>
         </div>
 
-        <div className="login-dots">
-          <span className="login-dot login-dot-active" />
-          <span className="login-dot" />
-          <span className="login-dot" />
-        </div>
+        <p className="login-hero-footer">Gimnasio Vida Fitness</p>
       </aside>
 
       <main className="login-form-section">
         <div className="login-form-wrapper">
-          <h1 className="login-title">Iniciar sesión en Access Gym</h1>
+          {/* En celular el panel de presentación se oculta: la marca se muestra sobre el formulario */}
+          <div className="login-mobile-brand">
+            <BrandMark />
+          </div>
+          <h1 className="login-title">Iniciar sesión en GymAccess</h1>
           <p className="login-subtitle">Ingresa con tu correo y contraseña para continuar.</p>
           <Message type="error">{serverError}</Message>
           <form className="form login-form" onSubmit={handleSubmit} noValidate>
