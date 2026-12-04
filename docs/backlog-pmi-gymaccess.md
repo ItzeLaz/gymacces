@@ -188,8 +188,8 @@ Como dueño del gimnasio, quiero el sistema publicado en un servidor (gratuito o
 
 **3.14 Rediseño GymAccess 2.0** (fuera de los sprints; cambio CC-03)
 Como usuario del sistema, quiero una interfaz con la marca GymAccess, un menú lateral agrupado por secciones y pantallas que se adapten a computadora, tableta y celular, para encontrar cada módulo rápido y trabajar cómodo desde cualquier dispositivo.
-- Criterio: rediseño visual en 7 fases sin cambiar el backend, los permisos ni la lógica; 180 pruebas en verde (antes 134) y build sin errores; 4 roles revisados a 1440, 1024, 768 y 375 px; navegación con teclado con el foco visible; documentado en `docs/diseno.md` ("Rediseño 3: GymAccess 2.0"). Rama `feature/gymaccess-redesign`, PR a `main` en revisión.
-- En curso · Est. y Reg.: por registrar en Jira · 4 dic 2026
+- Criterio: rediseño visual en 7 fases sin cambiar el backend, los permisos ni la lógica; 180 pruebas en verde (antes 134) y build sin errores; 4 roles revisados a 1440, 1024, 768 y 375 px; navegación con teclado con el foco visible; documentado en `docs/diseno.md` ("Rediseño 3: GymAccess 2.0"). Rama `feature/gymaccess-redesign`, fusionada a `main` con el PR #11. En Jira: GYM-56.
+- Listo · Est. 5 h / Reg. 5 h · 4 dic 2026
 
 ### PMI 4 - Monitoreo y control (En curso) · 6 h registradas de 14 h
 
