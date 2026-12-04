@@ -47,7 +47,7 @@ export default function FinancialReport({ renderActions }) {
 
   return (
     <div>
-      <form className="filters" onSubmit={submit}>
+      <form className="filters filters-card" onSubmit={submit}>
         <div className="field">
           <label htmlFor="fin-desde">Desde</label>
           <input id="fin-desde" type="date" value={desde} onChange={(event) => setDesde(event.target.value)} />
@@ -73,21 +73,28 @@ export default function FinancialReport({ renderActions }) {
       </form>
 
       <Message type="error">{error}</Message>
-      {loading && <p role="status">Generando el reporte…</p>}
+      {loading && (
+        <p className="state-loading" role="status">
+          Generando el reporte…
+        </p>
+      )}
 
       {data && (
         <>
-          <div className="actions report-actions">{renderActions?.({ filtros, data, meta })}</div>
+          <div className="actions report-actions" aria-label="Exportar reporte">{renderActions?.({ filtros, data, meta })}</div>
 
           <div className="stat-grid">
             <StatCard title="Total de ingresos" value={formatMoney(data.total)} detail={`${number.format(data.cantidad)} pagos`} />
           </div>
 
           {meta.total === 0 ? (
-            <p role="status">No hay registros para este periodo.</p>
+            <p className="state-empty" role="status">
+              No hay registros para este periodo.
+            </p>
           ) : (
             <>
               <h2>Por método de pago</h2>
+              <div className="table-wrap">
               <table className="table">
                 <thead>
                   <tr>
@@ -106,8 +113,10 @@ export default function FinancialReport({ renderActions }) {
                   ))}
                 </tbody>
               </table>
+              </div>
 
               <h2>Por tipo de membresía</h2>
+              <div className="table-wrap">
               <table className="table">
                 <thead>
                   <tr>
@@ -126,8 +135,10 @@ export default function FinancialReport({ renderActions }) {
                   ))}
                 </tbody>
               </table>
+              </div>
 
               <h2>Detalle de pagos</h2>
+              <div className="table-wrap">
               <table className="table">
                 <thead>
                   <tr>
@@ -154,6 +165,7 @@ export default function FinancialReport({ renderActions }) {
                   ))}
                 </tbody>
               </table>
+              </div>
               <Pagination page={meta.page} limit={meta.limit} total={meta.total} onChange={(page) => load(filtros, page)} />
             </>
           )}

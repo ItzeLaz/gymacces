@@ -270,6 +270,18 @@ describe('navegación por módulos', () => {
     expect(angosta).toMatch(/\.topbar-menu-button \{\s*display: grid;/);
   });
 
+  // Revisión de la usuaria antes de la fase 4: la opción activa debe verse claramente en rojo,
+  // en computadora y en celular (el menú usa las mismas reglas en ambos tamaños)
+  it('la_opcion_activa_se_resalta_con_fondo_rojo_y_barra_roja_a_la_izquierda', () => {
+    expect(bloque('.sidebar-link.active')).toMatch(/background:\s*var\(--sidebar-active-bg\)/);
+    const alfa = Number(css.match(/--sidebar-active-bg:\s*rgba\(220, 38, 38, ([\d.]+)\)/)[1]);
+    expect(alfa, 'el fondo rojo debe ser más intenso que el tenue de 0.12').toBeGreaterThanOrEqual(0.2);
+    const barra = bloque('.sidebar-link.active::before');
+    expect(barra).toMatch(/width:\s*4px/);
+    expect(barra).toMatch(/background:\s*var\(--accent\)/);
+    expect(media('(max-width: 1023px)'), 'en celular no se debe quitar el resaltado').not.toMatch(/\.sidebar-link\.active/);
+  });
+
   it('el_enlace_para_saltar_al_contenido_lleva_al_main', () => {
     renderLayout();
     expect(screen.getByRole('link', { name: 'Saltar al contenido' })).toHaveAttribute('href', '#contenido');

@@ -89,3 +89,9 @@ export function useAuth() {
   if (!context) throw new Error('useAuth debe usarse dentro de AuthProvider');
   return context;
 }
+
+// Usuario actual o null si el componente se dibuja fuera de AuthProvider. Solo para detalles
+// visuales (por ejemplo, el saludo del dashboard); los permisos siguen usando useAuth
+export function useCurrentUser() {
+  return useContext(AuthContext)?.user ?? null;
+}

@@ -19,6 +19,8 @@
   --accent: #dc2626;
   --accent-hover: #b91c1c;
   --accent-soft: rgba(220, 38, 38, 0.12);
+  /* Fondo de la opción activa del menú lateral: rojo más visible que --accent-soft */
+  --sidebar-active-bg: rgba(220, 38, 38, 0.24);
   /* Rojo para texto y enlaces: 5.5:1 sobre --bg-card y 4.9:1 sobre --bg-elevated */
   --accent-text: #f87171;
   /* Anillo de foco: el rojo claro se distingue también sobre --bg-elevated (4.9:1) */
@@ -285,10 +287,11 @@ a:hover {
   color: var(--text-primary);
 }
 
-/* Opción activa: fondo rojo tenue, texto blanco en negritas y barra roja a la izquierda.
-   La sección activa se distingue por la barra y el peso del texto, no solo por el color */
+/* Opción activa, igual en computadora y en celular: fondo rojo (texto 12.8:1 encima), barra roja
+   a la izquierda (3.5:1 contra el menú) y texto en negritas. Se distingue por la barra y el peso
+   del texto, no solo por el color */
 .sidebar-link.active {
-  background: var(--accent-soft);
+  background: var(--sidebar-active-bg);
   color: var(--text-primary);
   font-weight: var(--weight-bold);
 }
@@ -296,11 +299,11 @@ a:hover {
 .sidebar-link.active::before {
   content: '';
   position: absolute;
-  top: 0.5rem;
-  bottom: 0.5rem;
+  top: 0.35rem;
+  bottom: 0.35rem;
   left: 0;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
   background: var(--accent);
 }
 
@@ -1040,47 +1043,83 @@ section + .card {
   background: var(--bg-dark);
 }
 
-/* La base del 50% reparte el ancho total; con flex: 1 el padding desigual descuadra la división */
+/* La base del 50% reparte el ancho total; con flex: 1 el padding desigual descuadra la división.
+   La cuadrícula de fondo es decorativa y muy tenue para no competir con el texto */
 .login-hero-section {
+  position: relative;
   flex: 1 1 50%;
   min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 4rem 3.5rem;
-  background: radial-gradient(circle at 0% 0%, var(--accent-soft) 0%, transparent 60%);
+  gap: var(--space-8);
+  padding: 3.5rem;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px) 0 0 / 40px 40px,
+    var(--bg-dark);
+}
+
+/* Franja roja vertical en el borde: detalle de marca */
+.login-hero-section::after {
+  content: '';
+  position: absolute;
+  top: 3.5rem;
+  bottom: 3.5rem;
+  right: 0;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--accent);
+  opacity: 0.8;
 }
 
 .login-brand {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  font-size: 1.15rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-}
-
-.login-brand-icon {
-  width: 1.75rem;
-  height: 1.75rem;
-  color: var(--accent-text);
+  gap: var(--space-3);
+  font-size: 1.2rem;
+  font-weight: var(--weight-extrabold);
+  letter-spacing: -0.01em;
 }
 
 .login-hero-body {
   display: grid;
-  gap: 2.5rem;
-  max-width: 480px;
+  gap: var(--space-8);
+  max-width: 500px;
 }
 
 .login-hero-title {
   margin: 0;
-  font-size: clamp(2.25rem, 4vw, 3.5rem);
-  font-weight: 800;
+  font-size: clamp(2.1rem, 3.6vw, 3.25rem);
+  font-weight: var(--weight-extrabold);
   line-height: 1.1;
   letter-spacing: -0.03em;
 }
 
 .login-hero-accent {
+  display: block;
+  color: var(--accent-text);
+}
+
+.login-features {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-secondary);
+}
+
+.login-features li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.login-feature-icon {
+  flex-shrink: 0;
+  width: 1.1rem;
+  height: 1.1rem;
   color: var(--accent-text);
 }
 
@@ -1089,7 +1128,7 @@ section + .card {
   align-items: center;
   gap: 1.25rem;
   max-width: 340px;
-  padding: 1.5rem;
+  padding: var(--space-5) var(--space-6);
   background: var(--bg-card);
   border: 1px solid var(--border-light);
   border-radius: var(--radius-card);
@@ -1122,20 +1161,19 @@ section + .card {
   margin: 0 0 var(--space-2);
   color: var(--text-secondary);
   font-size: 0.85rem;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 
 .login-showcase-badge {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 0.3rem var(--space-3);
-  border-radius: var(--radius-pill);
+  padding: 0.25rem var(--space-3);
+  border-radius: var(--radius-sm);
   background: var(--color-success-bg);
   color: var(--color-success-text);
   font-size: 0.85rem;
-  font-weight: 700;
-  box-shadow: 0 0 18px var(--color-success-bg);
+  font-weight: var(--weight-bold);
 }
 
 .login-showcase-badge::before {
@@ -1146,21 +1184,10 @@ section + .card {
   background: currentColor;
 }
 
-.login-dots {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.login-dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: var(--radius-pill);
-  background: var(--border-input);
-}
-
-.login-dot-active {
-  width: 1.75rem;
-  background: var(--accent);
+.login-hero-footer {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
 }
 
 .login-form-section {
@@ -1170,13 +1197,18 @@ section + .card {
   align-items: center;
   justify-content: center;
   padding: var(--space-6);
-  background: var(--bg-panel);
-  border-left: 1px solid var(--border-light);
+  background: var(--bg-sidebar);
 }
 
 .login-form-wrapper {
   width: 100%;
   max-width: 400px;
+}
+
+/* La marca sobre el formulario solo aparece cuando se oculta el panel de presentación */
+.login-mobile-brand {
+  display: none;
+  margin-bottom: var(--space-8);
 }
 
 .login-title {
@@ -1196,14 +1228,9 @@ section + .card {
 
 .login-form .field input {
   width: 100%;
-  padding: 0.8rem var(--space-4);
-  border-color: var(--border-light);
-  background: rgba(255, 255, 255, 0.04);
-}
-
-.login-form .field input::placeholder {
-  color: var(--text-secondary);
-  opacity: 0.6;
+  min-height: 2.875rem;
+  padding: 0.7rem var(--space-4);
+  background: var(--bg-dark);
 }
 
 .password-input {
@@ -1217,22 +1244,22 @@ section + .card {
 .password-toggle {
   position: absolute;
   top: 50%;
-  right: var(--space-2);
+  right: var(--space-1);
   transform: translateY(-50%);
   display: grid;
   place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2.5rem;
+  height: 2.5rem;
   padding: 0;
   border: none;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius);
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
 }
 
 .password-toggle:hover {
-  background: var(--border-light);
+  background: var(--bg-hover);
   color: var(--text-primary);
 }
 
@@ -1243,8 +1270,8 @@ section + .card {
 
 .login-submit {
   width: 100%;
+  min-height: 2.875rem;
   margin-top: var(--space-2);
-  padding: 0.85rem 1.5rem;
   font-size: 1rem;
 }
 
@@ -1255,14 +1282,30 @@ section + .card {
   text-align: center;
 }
 
-/* En pantallas pequeñas solo queda el formulario a pantalla completa */
+.login-support + .login-support {
+  margin-top: var(--space-2);
+}
+
+/* Tablet: el panel de presentación se compacta */
+@media (max-width: 1023px) {
+  .login-hero-section {
+    padding: 2.5rem;
+  }
+}
+
+/* En pantallas pequeñas solo queda el formulario a pantalla completa, con la marca arriba */
 @media (max-width: 768px) {
   .login-hero-section {
     display: none;
   }
 
+  .login-mobile-brand {
+    display: block;
+  }
+
   .login-form-section {
-    border-left: none;
+    align-items: flex-start;
+    padding: var(--space-8) var(--space-5);
   }
 }
 
@@ -1425,6 +1468,161 @@ section + .card {
   justify-content: space-between;
   color: var(--text-secondary);
   font-size: 0.75rem;
+}
+
+/* Encabezado de página con acciones a la derecha (periodo, enlaces) */
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.filters-inline {
+  margin: 0;
+}
+
+/* En una fila de filtros, campos de fecha, texto y selectores miden lo mismo */
+.filters .field input,
+.filters .field select {
+  height: var(--control-height);
+}
+
+/* Filtros de reportes dentro de un panel */
+.filters-card {
+  padding: var(--space-5);
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-card);
+}
+
+.section-title {
+  margin: var(--space-8) 0 var(--space-3);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Franja superior de cada indicador según su tono; el título dice qué significa la cifra */
+.stat-card-success::before {
+  background: var(--color-success);
+}
+
+.stat-card-warning::before {
+  background: var(--color-warning);
+}
+
+.stat-card-error::before {
+  background: var(--color-error);
+}
+
+.stat-grid-main .stat-value {
+  font-size: 2.25rem;
+}
+
+.stat-grid {
+  margin-top: 0;
+}
+
+/* La gráfica de ingresos ocupa todo el ancho; las de accesos se reparten la fila siguiente */
+.bar-chart-wide {
+  grid-column: 1 / -1;
+}
+
+.bar-chart-wide svg {
+  height: 180px;
+}
+
+.bar-chart-empty {
+  margin: var(--space-2) 0 0;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.dashboard-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+}
+
+.dashboard-panels .card + .card,
+.dashboard-recent {
+  margin-top: 0;
+}
+
+.dashboard-recent {
+  margin-top: var(--space-4);
+}
+
+.dashboard-panels .card h2,
+.dashboard-recent h2 {
+  font-size: 1.05rem;
+}
+
+/* Tablas dentro de tarjetas: sin borde propio y con celdas más compactas */
+.card .table {
+  border: none;
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+
+.table-compact th,
+.table-compact td {
+  padding: var(--space-2) var(--space-3);
+}
+
+/* Lista con barras de comparación: el número siempre va en texto */
+.meter-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.meter-list li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-1) var(--space-3);
+  font-size: 0.9rem;
+}
+
+.meter-value {
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.meter-track {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--bg-elevated);
+  overflow: hidden;
+}
+
+.meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--color-error);
+}
+
+.report-actions {
+  justify-content: flex-end;
+}
+
+@media (max-width: 600px) {
+  .page-actions,
+  .page-actions .filters-inline {
+    width: 100%;
+  }
+
+  .stat-grid-main .stat-value {
+    font-size: 1.85rem;
+  }
 }
 
 /* En pantallas táctiles los controles crecen a 44 px de alto para tocarlos con comodidad */
