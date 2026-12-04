@@ -32,7 +32,7 @@ Horas y costo al 4 dic 2026, según Jira:
 | PMI 5 - Cierre | 0 h | 5 h | $0 | $750 |
 | **Total** | **65 h** | **89 h** | **$9,750** | **$13,350** |
 
-Las 8 h de la 3.10 (reservas de clases) se cuentan aunque no estén cargadas en Jira: sus historias GYM-2 a GYM-15 no tienen horas. Todo lo demás coincide con la estimación y el tiempo registrado de cada historia en Jira.
+Las 8 h de la 3.10 (reservas de clases) están registradas en GYM-1. Todo lo demás coincide con la estimación y el tiempo registrado de cada historia en Jira.
 
 ## 2. Reglas para la IA
 
@@ -182,7 +182,7 @@ Como usuario del sistema, quiero una interfaz oscura y consistente con un menú 
 **3.10 Reservas de clases grupales** (Sprint 4) — NO crear: ya existe como GYM-1
 Como cliente, quiero reservar clases grupales con cupo máximo, para asegurar mi lugar.
 - Criterio: 108 de 108 tareas y 246 + 75 pruebas en verde. El detalle está en GYM-1 (GYM-2 a GYM-15).
-- Listo · Est. 8 h / Reg. 8 h · 19 oct
+- Listo · Est. 8 h / Reg. 8 h · 16 oct 2026
 
 **3.11 Membresías con criterios EARS** (Sprint 5)
 Como recepcionista, quiero que las reglas de membresías tengan criterios EARS medibles, para poder verificarlas con pruebas.
