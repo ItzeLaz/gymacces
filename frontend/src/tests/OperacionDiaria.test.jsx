@@ -54,3 +54,10 @@ describe('operación diaria (fase 6)', () => {
     expect(css).toMatch(/@media \(max-width: 900px\) \{\s*\.face-layout \{\s*grid-template-columns: 1fr;/);
   });
 });
+
+describe('ajustes de la fase 7', () => {
+  it('el_enlace_al_aviso_queda_en_su_propia_linea_bajo_el_boton_del_consentimiento', () => {
+    expect(css).toMatch(/\.consent-box > a \{\s*display: block;/);
+    expect(css).toMatch(/\.consent-box > \.btn \{\s*margin-bottom: var\(--space-3\);/);
+  });
+});

@@ -2,6 +2,9 @@ import { useState } from 'react';
 
 const BAR_WIDTH = 10;
 const HEIGHT = 100;
+// Con pocos días, cada barra conserva el ancho que tendría con MIN_SLOTS días: así no se estira
+// hasta parecer un bloque. Las barras se reparten a lo ancho, centradas en su espacio.
+export const MIN_SLOTS = 20;
 
 // "2026-10-12" → "12 oct"
 function shortDay(fecha) {
@@ -16,7 +19,12 @@ function shortDay(fecha) {
 export default function BarChart({ title, data, format = (valor) => String(valor), className = '' }) {
   const [showTable, setShowTable] = useState(false);
   const max = Math.max(...data.map((dia) => dia.valor), 0);
-  const width = Math.max(data.length, 1) * BAR_WIDTH;
+  const width = Math.max(data.length, MIN_SLOTS) * BAR_WIDTH;
+  const slot = width / Math.max(data.length, 1);
+  const barWidth = BAR_WIDTH - 2;
+  const offset = (slot - barWidth) / 2;
+  // Las fechas del eje quedan bajo la primera y la última barra
+  const axisPadding = `0 ${((offset / width) * 100).toFixed(2)}%`;
 
   return (
     <figure className={`bar-chart ${className}`.trim()}>
@@ -33,9 +41,9 @@ export default function BarChart({ title, data, format = (valor) => String(valor
             <rect
               key={dia.fecha}
               className="bar"
-              x={index * BAR_WIDTH + 1}
+              x={index * slot + offset}
               y={HEIGHT - height}
-              width={BAR_WIDTH - 2}
+              width={barWidth}
               height={height}
             >
               <title>{`${shortDay(dia.fecha)}: ${format(dia.valor)}`}</title>
@@ -44,7 +52,7 @@ export default function BarChart({ title, data, format = (valor) => String(valor
         })}
       </svg>
       {data.length > 0 && (
-        <div className="bar-chart-axis">
+        <div className="bar-chart-axis" style={{ padding: axisPadding }}>
           <span>{shortDay(data[0].fecha)}</span>
           <span>{shortDay(data.at(-1).fecha)}</span>
         </div>

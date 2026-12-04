@@ -23,7 +23,11 @@ export default function ProtectedRoute({ roles, children }) {
 
   if (roles && !roles.includes(user.rol)) {
     return (
-      <div className="card" role="alert">
+      // Solo cambia el aspecto (mismo diseño que la página 404); la regla de permisos es la de arriba
+      <div className="card not-found" role="alert">
+        <p className="not-found-code" aria-hidden="true">
+          403
+        </p>
         <h1>Acceso restringido</h1>
         <p>No tienes permiso para ver esta página</p>
       </div>

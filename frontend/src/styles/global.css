@@ -1701,7 +1701,8 @@ section + .card {
 /* Dashboard administrativo */
 .stat-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  /* 15rem por tarjeta: 4 columnas en escritorio y 2×2 en tableta, sin una tarjeta sola al final */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   gap: var(--space-4);
   margin: var(--space-4) 0;
 }
@@ -2305,4 +2306,14 @@ section.card:has(> .form) > .form {
   display: flex;
   gap: var(--space-2);
   align-items: flex-start;
+}
+
+/* El botón y el enlace al aviso van cada uno en su línea, sin encimarse */
+.consent-box > .btn {
+  margin-bottom: var(--space-3);
+}
+
+.consent-box > a {
+  display: block;
+  width: fit-content;
 }

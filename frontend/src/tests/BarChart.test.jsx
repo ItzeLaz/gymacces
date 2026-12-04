@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import BarChart from '../components/BarChart.jsx';
+import BarChart, { MIN_SLOTS } from '../components/BarChart.jsx';
 
 const DATA = [
   { fecha: '2026-10-10', valor: 3 },
@@ -27,5 +27,18 @@ describe('gráfica de barras', () => {
   it('con_todos_los_valores_en_cero_no_falla', () => {
     const { container } = render(<BarChart title="Vacía" data={DATA.map((d) => ({ ...d, valor: 0 }))} />);
     expect(container.querySelectorAll('rect.bar')).toHaveLength(3);
+  });
+
+  it('con_pocos_dias_cada_barra_conserva_un_ancho_limitado', () => {
+    const { container } = render(<BarChart title="Ingresos por día" data={DATA} />);
+    const ancho = Number(container.querySelector('svg').getAttribute('viewBox').split(' ')[2]);
+    const barras = [...container.querySelectorAll('rect.bar')];
+    barras.forEach((barra) => {
+      const proporcion = Number(barra.getAttribute('width')) / ancho;
+      expect(proporcion, 'una barra no debe ocupar más que con el mínimo de días').toBeLessThanOrEqual(1 / MIN_SLOTS);
+    });
+    // Las barras se reparten a lo ancho: la última queda en el último tramo, centrada en su espacio
+    const ultima = barras.at(-1);
+    expect(Number(ultima.getAttribute('x')) + Number(ultima.getAttribute('width'))).toBeGreaterThan(ancho * 0.8);
   });
 });
