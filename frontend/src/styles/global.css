@@ -131,6 +131,16 @@ h3 {
   font-weight: var(--weight-semibold);
 }
 
+/* Separación entre secciones: un título que sigue a otro contenido (una tabla, una lista, un
+   párrafo) deja espacio arriba. El primer título de una tarjeta o diálogo no lo necesita */
+h2:not(:first-child) {
+  margin-top: var(--space-8);
+}
+
+h3:not(:first-child) {
+  margin-top: var(--space-6);
+}
+
 a {
   color: var(--accent-text);
   text-underline-offset: 0.15em;
@@ -1099,6 +1109,11 @@ section + .card {
 .login-hero-accent {
   display: block;
   color: var(--accent-text);
+}
+
+/* Compensa el margen izquierdo propio de la coma y el punto (≈0.1em) a este tamaño */
+.tight-punct {
+  margin-left: -0.1em;
 }
 
 .login-features {

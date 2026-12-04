@@ -42,6 +42,21 @@ describe('marca GymAccess', () => {
     expect(screen.queryByText(/olvidaste/i), 'no existe la recuperación de contraseña').not.toBeInTheDocument();
   });
 
+  it('la_frase_del_login_no_tiene_espacios_antes_de_la_coma_ni_del_punto', () => {
+    const { container } = renderLogin();
+    const frase = container.querySelector('.login-hero-title');
+    expect(frase.textContent).toBe('Tu gimnasio, bajo control. Tu acceso, inteligente.');
+    expect(frase.textContent, 'no debe haber espacio antes de un signo').not.toMatch(/\s[,.]/);
+    // Cada signo se acerca a la palabra para compensar el margen propio de la tipografía
+    expect(frase.querySelectorAll('.tight-punct')).toHaveLength(4);
+  });
+
+  it('los_titulos_de_seccion_dejan_espacio_despues_de_una_tabla', () => {
+    const css = leer('src/styles/global.css').replace(/\r\n/g, '\n');
+    expect(css).toMatch(/h2:not\(:first-child\) \{\s*margin-top: var\(--space-8\);/);
+    expect(css).toMatch(/\.tight-punct \{\s*margin-left: -0\.1em;/);
+  });
+
   it('el_titulo_del_navegador_y_el_favicon_son_los_de_gymaccess', () => {
     const html = leer('index.html');
     expect(html).toContain('<title>GymAccess — Control de acceso y gestión</title>');

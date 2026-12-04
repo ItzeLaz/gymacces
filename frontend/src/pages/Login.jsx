@@ -20,6 +20,20 @@ function BrandMark() {
   );
 }
 
+// A tamaño grande, la coma y el punto de Plus Jakarta Sans traen margen propio a la izquierda y
+// parecen separados de la palabra: se envuelven para acercarlos sin cambiar el texto
+export function TightPunctuation({ text }) {
+  return text.split(/([,.])/).map((parte, index) =>
+    parte === ',' || parte === '.' ? (
+      <span key={index} className="tight-punct">
+        {parte}
+      </span>
+    ) : (
+      parte
+    ),
+  );
+}
+
 function CheckIcon() {
   return (
     <svg className="login-feature-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -102,7 +116,10 @@ export default function Login() {
 
         <div className="login-hero-body">
           <p className="login-hero-title">
-            Tu gimnasio, bajo control. <span className="login-hero-accent">Tu acceso, inteligente.</span>
+            <TightPunctuation text="Tu gimnasio, bajo control. " />
+            <span className="login-hero-accent">
+              <TightPunctuation text="Tu acceso, inteligente." />
+            </span>
           </p>
           <ul className="login-features">
             {FEATURES.map((feature) => (
