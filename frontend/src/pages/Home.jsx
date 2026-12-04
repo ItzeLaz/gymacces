@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import { getMenu, roleLabel } from '../components/Sidebar.jsx';
+import { getMenu, MenuIcon, roleLabel } from '../components/Sidebar.jsx';
 import Dashboard from './Dashboard.jsx';
 import ExpiringAlerts from '../components/ExpiringAlerts.jsx';
 
@@ -23,19 +23,26 @@ export default function Home() {
   return (
     <>
       {SEES_ALERTS.includes(user.rol) && <ExpiringAlerts />}
-      <div className="card">
-        <h1>Hola, {user.nombre}</h1>
-        <p>Rol: {roleLabel(user.rol)}</p>
-        {shortcuts.length > 0 && (
-          <div className="actions">
-            {shortcuts.map((item) => (
-              <Link key={item.to} to={item.to} className="btn">
-                {item.label}
-              </Link>
-            ))}
-          </div>
-        )}
+      <div className="page-title">
+        <div>
+          <h1>Hola, {user.nombre}</h1>
+          <p>Rol: {roleLabel(user.rol)}</p>
+        </div>
       </div>
+      {shortcuts.length > 0 && (
+        <nav aria-label="Accesos directos">
+          <ul className="shortcut-grid">
+            {shortcuts.map((item) => (
+              <li key={item.to}>
+                <Link to={item.to} className="shortcut-card">
+                  <MenuIcon to={item.to} className="shortcut-icon" />
+                  <span>{item.label}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </>
   );
 }

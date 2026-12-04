@@ -96,4 +96,35 @@ describe('registro facial con consentimiento biométrico', () => {
     expect(screen.queryByTestId('camara')).toBeNull();
     expect(screen.queryByLabelText(CASILLA)).toBeNull();
   });
+
+  // Rediseño GymAccess 2.0: la nueva disposición conserva la regla de consentimiento (FR-008)
+  it('sin_consentimiento_biometrico_muestra_el_aviso_en_lugar_de_la_camara_y_no_permite_capturar', async () => {
+    mockApi(cliente(estado('vigente'), estado('sin_consentimiento')));
+    renderPage();
+    await screen.findByLabelText(CASILLA);
+    expect(
+      screen.getByText('La cámara se activa después de registrar el consentimiento de datos biométricos.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId('camara'), 'la cámara no debe montarse sin consentimiento').toBeNull();
+    expect(screen.getByRole('button', { name: 'Capturar' })).toBeDisabled();
+  });
+
+  it('el_paso_actual_es_el_consentimiento_mientras_no_se_registra', async () => {
+    mockApi(cliente(estado('vigente'), estado('sin_consentimiento')));
+    renderPage();
+    await screen.findByLabelText(CASILLA);
+    const pasos = screen.getByRole('list', { name: 'Pasos del registro facial' });
+    const actual = pasos.querySelector('[aria-current="step"]');
+    expect(actual).toHaveTextContent('Registrar el consentimiento biométrico');
+    expect(pasos).toHaveTextContent('Aceptar el aviso de privacidad (completado)');
+  });
+
+  it('un_consentimiento_biometrico_de_otra_version_no_activa_la_camara', async () => {
+    mockApi(cliente(estado('vigente'), estado('por_actualizar', '0.9')));
+    renderPage();
+    await screen.findByLabelText(CASILLA);
+    expect(screen.queryByTestId('camara'), 'solo el consentimiento vigente activa la cámara').toBeNull();
+    expect(screen.getByLabelText(CASILLA)).not.toBeChecked();
+    expect(screen.getByRole('button', { name: 'Registrar consentimiento y activar cámara' })).toBeDisabled();
+  });
 });

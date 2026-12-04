@@ -30,16 +30,20 @@ export default function Schedule() {
   return (
     <section>
       <div className="page-title">
-        <h1>Horario</h1>
+        <div>
+          <h1>Horario</h1>
+          <p>Clases de hoy y de los próximos 7 días. Abre una sesión para ver a los reservados y reservar.</p>
+        </div>
       </div>
-      <p className="field-hint">Clases de hoy y de los próximos 7 días. Abre una sesión para ver a los reservados y reservar.</p>
 
       <Message type="error">{error}</Message>
 
       {loading ? (
-        <p>Cargando horario…</p>
+        <p className="state-loading">Cargando horario…</p>
       ) : !error && sessions.length === 0 ? (
-        <p role="status">No hay clases programadas en los próximos 7 días.</p>
+        <p className="state-empty" role="status">
+          No hay clases programadas en los próximos 7 días.
+        </p>
       ) : (
         <div className="schedule">
           {groupByDay(sessions).map(([fecha, sesionesDelDia]) => (

@@ -1388,6 +1388,316 @@ section + .card {
   color: var(--color-error-text);
 }
 
+/* ---- Fase 6: operación diaria ---- */
+
+/* Marca en pantallas sin menú lateral */
+.brand-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 1.15rem;
+  font-weight: var(--weight-bold, 700);
+  color: var(--text-primary);
+}
+
+/* Marco de escaneo alrededor de la cámara: esquinas rojas, sin tocar el video */
+.scan-frame {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  padding: var(--space-3);
+  border-radius: calc(var(--radius-card) + 4px);
+  background:
+    linear-gradient(var(--accent), var(--accent)) top left / 28px 3px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) top left / 3px 28px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) top right / 28px 3px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) top right / 3px 28px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) bottom left / 28px 3px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) bottom left / 3px 28px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) bottom right / 28px 3px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) bottom right / 3px 28px no-repeat;
+}
+
+.scan-frame .camera-view {
+  margin: 0;
+}
+
+.scan-frame video {
+  display: block;
+}
+
+/* Registro facial: cámara a la izquierda y pasos a la derecha */
+.face-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+  margin-top: var(--space-4);
+}
+
+.face-camera,
+.face-panel {
+  min-width: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-card);
+  padding: var(--space-5);
+}
+
+.face-camera {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+}
+
+.camera-placeholder {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-card);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.camera-placeholder p {
+  margin: 0;
+  max-width: 32ch;
+}
+
+.camera-placeholder-icon {
+  width: 3.5rem;
+  height: 3.5rem;
+  color: var(--accent-text);
+}
+
+.steps {
+  list-style: none;
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text-secondary);
+}
+
+.step-number {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.step-current {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.step-current .step-number {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.step-done {
+  color: var(--color-success-text);
+}
+
+.step-done .step-number {
+  border-color: var(--color-success-text);
+  background: var(--color-success-bg);
+}
+
+.face-panel .consent-box {
+  margin: 0 0 var(--space-4);
+}
+
+.capture-progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.capture-progress p {
+  margin: 0;
+}
+
+.face-panel .capture-progress {
+  margin-bottom: var(--space-3);
+}
+
+/* En la estación, el error de la cámara ya se anuncia debajo del marco: no se repite dentro */
+.station-frame .camera-view .message {
+  display: none;
+}
+
+.capture-dots {
+  display: inline-flex;
+  gap: var(--space-2);
+}
+
+.capture-dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+}
+
+.capture-dot-done {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+@media (max-width: 900px) {
+  .face-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Estación de acceso */
+.station-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+}
+
+.station-title h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.station-frame {
+  max-width: 760px;
+}
+
+.station-result {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.station-result-icon {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  font-size: 1.6rem;
+}
+
+@media (max-width: 600px) {
+  .station {
+    padding: var(--space-4);
+  }
+
+  .station-header {
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .station-hint {
+    font-size: 1.15rem;
+    text-align: center;
+  }
+
+  .station-result {
+    font-size: 1.35rem;
+    padding: var(--space-4);
+  }
+}
+
+/* Detalle de sesión */
+.session-meta {
+  color: var(--text-secondary);
+  margin: var(--space-1) 0 var(--space-2);
+}
+
+.detail-header .session-places {
+  margin: 0;
+}
+
+/* Inicio de los roles sin dashboard: accesos directos como tarjetas */
+.shortcut-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-4);
+}
+
+.shortcut-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 4.5rem;
+  padding: var(--space-4) var(--space-5);
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-card);
+  color: var(--text-primary);
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.15s ease;
+}
+
+.shortcut-card:hover {
+  border-color: var(--accent);
+}
+
+.shortcut-icon {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--accent-text);
+}
+
+/* Aviso de módulo no disponible: barra informativa a la izquierda */
+.card-notice {
+  border-left: 4px solid var(--color-info-text);
+}
+
+/* Aviso de privacidad (pantallas sin menú) */
+.privacy-brand {
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto var(--space-4);
+}
+
+/* Página no encontrada */
+.not-found {
+  max-width: 520px;
+  margin: var(--space-8) auto;
+  text-align: center;
+}
+
+.not-found-code {
+  margin: 0;
+  font-size: 4rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--accent-text);
+}
+
 /* Dashboard administrativo */
 .stat-grid {
   display: grid;
@@ -1748,7 +2058,12 @@ section + .card {
   padding: var(--space-6);
 }
 
-.detail-sections > section > h2:first-child,
+/* Un título suelto al inicio de la sección conserva su espacio inferior; dentro de un encabezado
+   con acciones, el espacio lo da el encabezado */
+.detail-sections > section > h2:first-child {
+  margin-top: 0;
+}
+
 .card > .page-title:first-child h2,
 .detail-sections .page-title h2 {
   margin: 0;

@@ -46,7 +46,10 @@ export default function Accesses() {
   return (
     <section>
       <div className="page-title">
-        <h1>Accesos</h1>
+        <div>
+          <h1>Accesos</h1>
+          <p>Intentos de entrada al gimnasio con su resultado y motivo.</p>
+        </div>
         {user.rol !== 'entrenador' && (
           <Link to="/access/station" className="btn">
             Abrir estación de acceso
@@ -55,7 +58,7 @@ export default function Accesses() {
       </div>
       <Message type="error">{error}</Message>
 
-      <div className="filters">
+      <div className="filters filters-card">
         <div className="field">
           <label htmlFor="acc-desde">Desde</label>
           <input id="acc-desde" type="date" value={filters.desde} onChange={update('desde')} />
@@ -86,10 +89,13 @@ export default function Accesses() {
       </div>
 
       {loading ? (
-        <p>Cargando accesos…</p>
+        <p className="state-loading">Cargando accesos…</p>
       ) : accesses.length === 0 ? (
-        <p role="status">No hay accesos con esos filtros.</p>
+        <p className="state-empty" role="status">
+          No hay accesos con esos filtros.
+        </p>
       ) : (
+        <div className="table-wrap">
         <table className="table">
           <thead>
             <tr>
@@ -116,6 +122,7 @@ export default function Accesses() {
             ))}
           </tbody>
         </table>
+        </div>
       )}
 
       <Pagination page={page} limit={LIMIT} total={total} onChange={setPage} />

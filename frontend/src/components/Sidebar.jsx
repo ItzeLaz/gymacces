@@ -102,9 +102,9 @@ const ICONS = {
   '/profile': 'M4 5h16v14H4zM9 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 16a3 3 0 0 1 6 0M14 9h4M14 13h4',
 };
 
-function MenuIcon({ to }) {
+export function MenuIcon({ to, className = 'sidebar-icon' }) {
   return (
-    <svg className="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <svg className={className} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <path
         d={ICONS[to] ?? ICONS['/']}
         fill="none"
@@ -118,6 +118,18 @@ function MenuIcon({ to }) {
 }
 
 // Icono de mancuerna; es decorativo porque el texto de la marca ya la nombra
+// Logotipo con nombre, para pantallas sin menú lateral (estación, aviso de privacidad)
+export function BrandMark() {
+  return (
+    <span className="brand-inline">
+      <span className="sidebar-brand-mark">
+        <DumbbellIcon />
+      </span>
+      <span>GymAccess</span>
+    </span>
+  );
+}
+
 export function DumbbellIcon({ className = 'sidebar-brand-icon' }) {
   return (
     <svg className={className} viewBox="0 0 24 24" aria-hidden="true" focusable="false">

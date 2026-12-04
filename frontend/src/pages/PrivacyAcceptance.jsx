@@ -4,6 +4,7 @@ import { acceptPrivacyNotice, getPrivacyNotice } from '../api/privacyNotice.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import Message from '../components/Message.jsx';
 import NoticeText from '../components/NoticeText.jsx';
+import { BrandMark } from '../components/Sidebar.jsx';
 import { formatShortDate } from '../utils/dates.js';
 
 // El personal acepta la versión vigente del aviso antes de usar el sistema (feature 006, US5)
@@ -42,6 +43,9 @@ export default function PrivacyAcceptance() {
 
   return (
     <main className="privacy-page">
+      <div className="privacy-brand">
+        <BrandMark />
+      </div>
       <article className="card privacy-card">
         <h1>Aviso de privacidad</h1>
         <p>Para continuar, lee y acepta el aviso de privacidad vigente.</p>
